@@ -1813,16 +1813,15 @@
         var sx = Math.cos(jack.rotation.y);
         var sz = -Math.sin(jack.rotation.y);
         updateCamera.griddyCam = {
-          x: player.position.x - fx * 5.6 - sx * 2.0,
-          z: player.position.z - fz * 5.6 - sz * 2.0
+          x: player.position.x - fx * 4.0 + sx * 1.8,
+          z: player.position.z - fz * 4.0 + sz * 1.8
         };
       }
       var gcam = updateCamera.griddyCam;
-      camPos.set(gcam.x, player.position.y + 1.7, gcam.z);
-      camLook.set(player.position.x, player.position.y + 0.8, player.position.z);
+      camPos.set(gcam.x, player.position.y + 1.45, gcam.z);
+      camLook.set(player.position.x, player.position.y + 0.88, player.position.z);
       camera.position.copy(camPos);
       camera.lookAt(camLook);
-      jack.rotation.y = Math.atan2(player.position.x - gcam.x, player.position.z - gcam.z);
       return;
     } else if (phase === 'stumble' || phase === 'fall' || phase === 'stuck') {
       updateCamera.griddyCam = null;
