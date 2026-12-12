@@ -367,6 +367,59 @@
     text-align: center;
   }
   body.touch-device.portrait #turnOverlay { display: flex; }
+  #pauseBtn {
+    position: fixed;
+    top: calc(10px + env(safe-area-inset-top));
+    right: calc(10px + env(safe-area-inset-right));
+    z-index: 28;
+    appearance: none;
+    margin: 0;
+    min-height: 36px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 3px solid rgba(20, 49, 92, 0.9);
+    background: rgba(255, 253, 246, 0.9);
+    color: #14315c;
+    font: 800 0.85rem "Trebuchet MS", "Segoe UI", sans-serif;
+    letter-spacing: 0.04em;
+    box-shadow: 0 3px 0 rgba(20, 49, 92, 0.35);
+  }
+  #pauseOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(20, 49, 92, 0.35);
+  }
+  .pause-card {
+    background: #fffdf6;
+    color: #14315c;
+    border: 8px solid #1d4e89;
+    border-radius: 28px;
+    padding: 28px 32px 32px;
+    box-shadow: 0 12px 0 #1d4e89;
+    text-align: center;
+  }
+  .pause-card h2 {
+    margin: 0 0 18px;
+    font-size: clamp(2.6rem, 8vw, 4.2rem);
+    letter-spacing: 0.04em;
+  }
+  #resumeBtn {
+    appearance: none;
+    cursor: pointer;
+    min-height: 68px;
+    min-width: 210px;
+    padding: 10px 36px;
+    border: 4px solid #0d5c34;
+    border-radius: 999px;
+    background: #19a15a;
+    color: #fff;
+    font: 800 clamp(1.3rem, 4vw, 1.8rem) "Trebuchet MS", "Segoe UI", sans-serif;
+  }
   .turn-card {
     background: #fffdf6;
     border: 8px solid #1d4e89;
@@ -428,6 +481,13 @@
     <div class="turn-icon"></div>
     <h2>Turn your phone sideways</h2>
     <p>Web Jack likes a wide screen.</p>
+  </div>
+</div>
+<button type="button" id="pauseBtn" hidden>Pause</button>
+<div id="pauseOverlay" hidden>
+  <div class="pause-card">
+    <h2>Paused</h2>
+    <button type="button" id="resumeBtn">Resume</button>
   </div>
 </div>
 
@@ -597,6 +657,7 @@
   var orbitAng = 0.4;
   var danceT = 0;
   var playing = false;
+  var paused = false;
   var justStarted = false;
   var celebrated = false;
   var whoopsT = 0;
@@ -693,9 +754,21 @@
 
   playBtn.addEventListener('click', function () { beginPlay(); });
   againBtn.addEventListener('click', function () { restart(); });
+  document.getElementById('pauseBtn').addEventListener('click', function () {
+    if (playing) setPaused(!paused);
+  });
+  document.getElementById('resumeBtn').addEventListener('click', function () {
+    setPaused(false);
+  });
 
   window.addEventListener('resize', onResize);
   window.addEventListener('keydown', function (e) {
+    if (e.code === 'Tab') {
+      e.preventDefault();
+      if (playing) setPaused(!paused);
+      return;
+    }
+    if (paused) return;
     if (!down[e.code]) pressed[e.code] = true;
     down[e.code] = true;
     var block = {
@@ -704,13 +777,17 @@
     };
     if (block[e.code]) e.preventDefault();
   });
-  window.addEventListener('keyup', function (e) { down[e.code] = false; });
+  window.addEventListener('keyup', function (e) {
+    if (e.code === 'Tab') e.preventDefault();
+    down[e.code] = false;
+  });
   window.addEventListener('mousemove', function (e) {
     if (!playing || boss.phase !== 'fight') return;
     mouse.dx += e.movementX || 0;
   });
   window.addEventListener('mousedown', function (e) {
     if (e.target && e.target.closest && e.target.closest('button')) return;
+    if (paused) return;
     if (e.button === 0) {
       mouse.left = true;
       mouse.leftAt = performance.now();
@@ -832,7 +909,7 @@
 
   document.addEventListener('touchstart', function (e) {
     if (!touchDevice) return;
-    if (e.target && e.target.closest && e.target.closest('#startScreen, #againBtn')) return;
+    if (e.target && e.target.closest && e.target.closest('#startScreen, #againBtn, #pauseBtn, #pauseOverlay')) return;
     if (e.cancelable) e.preventDefault();
     var i;
     for (i = 0; i < e.changedTouches.length; i++) beginTouch(e.changedTouches[i]);
@@ -877,6 +954,7 @@
       startScreen.hidden = true;
       startScreen.style.display = 'none';
     }
+    syncPauseBtn();
     var gesture = !navigator.userActivation || navigator.userActivation.isActive;
     if (gesture) {
       try {
@@ -1749,8 +1827,10 @@
     var moveX = 0;
     var moveZ = 0;
     if (!freeze) {
-      if (held('KeyA') || held('ArrowLeft')) moveX -= 1;
-      if (held('KeyD') || held('ArrowRight')) moveX += 1;
+      // Keys use the opposite strafe sign from the touch stick. joy.x is already
+      // negated, and that stick feels correct, so A/D and the arrows match it.
+      if (held('KeyA') || held('ArrowLeft')) moveX += 1;
+      if (held('KeyD') || held('ArrowRight')) moveX -= 1;
       if (held('KeyW') || held('ArrowUp')) moveZ += 1;
       if (held('KeyS') || held('ArrowDown')) moveZ -= 1;
       moveX += gp.x + joy.x;
@@ -1763,7 +1843,8 @@
       var blend = dt / ramp;
       moveSm.x = approach(moveSm.x, moveX, blend);
       moveSm.z = approach(moveSm.z, moveZ, blend);
-      player.yaw += mouse.dx * 0.0032;
+      // Mouse right yaws the same way as a touch drag to the right.
+      player.yaw -= mouse.dx * 0.0032;
       player.yaw -= lookTouch.dx * 0.0065;
       player.yaw += gp.look * dt * 2.3;
     } else {
@@ -2002,11 +2083,54 @@
     pressed = {};
   }
 
+  function releasePointerLock() {
+    var locked = document.pointerLockElement || document.webkitPointerLockElement;
+    if (!locked) return;
+    var exit = document.exitPointerLock || document.webkitExitPointerLock;
+    if (!exit) return;
+    try { exit.call(document); } catch (err) {}
+  }
+
+  function syncPauseBtn() {
+    var btn = document.getElementById('pauseBtn');
+    if (btn) btn.hidden = !(touchDevice && playing);
+  }
+
+  function setPaused(next) {
+    if (!playing) return;
+    next = !!next;
+    if (next === paused) return;
+    paused = next;
+    var overlay = document.getElementById('pauseOverlay');
+    if (overlay) overlay.hidden = !paused;
+    if (paused) releasePointerLock();
+  }
+
+  function dropPausedGestures() {
+    mouse.dx = 0;
+    mouse.tap = false;
+    mouse.right = false;
+    mouse.mid = false;
+    lookTouch.dx = 0;
+    touchEdge.jump = false;
+    touchEdge.punch = false;
+    touchEdge.zap = false;
+    touchEdge.yank = false;
+    touchEdge.heal = false;
+    touchEdge.bike = false;
+    pressed = {};
+  }
+
   var last = performance.now();
   function frame(now) {
     requestAnimationFrame(frame);
     var dt = (now - last) / 1000;
     last = now;
+    if (paused) {
+      dropPausedGestures();
+      renderer.render(scene, camera);
+      return;
+    }
     if (!isFinite(dt) || dt < 0) dt = 0;
     if (dt > 0.05) dt = 0.05;
     update(dt);
