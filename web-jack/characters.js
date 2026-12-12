@@ -233,12 +233,15 @@
     var beard = box(0.12, 0.05, 0.04, SKIN_DEEP, 'cloth');
     beard.position.set(0, 0.07, 0.13);
     head.add(beard);
-    var grin = box(0.08, 0.018, 0.02, 0x3a2416, 'flat');
-    grin.position.set(0, 0.1, 0.15);
+    var grin = box(0.09, 0.028, 0.02, 0x3a2416, 'flat');
+    grin.position.set(0, 0.09, 0.16);
     head.add(grin);
+    var nose = box(0.05, 0.045, 0.06, SKIN, 'cloth');
+    nose.position.set(0, 0.15, 0.175);
+    head.add(nose);
 
-    var shade = box(0.16, 0.028, 0.04, VEST, 'cloth');
-    shade.position.set(0, 0.3, 0.08);
+    var shade = box(0.17, 0.035, 0.045, VEST, 'cloth');
+    shade.position.set(0, 0.2, 0.15);
     head.add(shade);
 
     var earL = sphere(0.04, SKIN_DEEP, 'cloth');
@@ -503,8 +506,8 @@
     if (legL) legL.rotation.set(step === 0 ? heel : plant, 0, step === 0 ? 0.05 : 0);
     if (legR) legR.rotation.set(step === 1 ? heel : plant, 0, step === 1 ? -0.05 : 0);
     if (goggles) {
-      if (armL) armL.rotation.set(-2.25, 0.2, -0.78);
-      if (armR) armR.rotation.set(-2.25, -0.2, 0.78);
+      if (armL) armL.rotation.set(-2.35, 0.12, -0.22);
+      if (armR) armR.rotation.set(-2.35, -0.12, 0.22);
     } else {
       var swing = Math.sin(beat * Math.PI);
       var ax = 0.45 - swing * 1.05;

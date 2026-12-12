@@ -1408,14 +1408,9 @@
     if (boss.phase === 'done') {
       danceT += dt;
       Chars.setDancePose(jack, danceT);
-      if (!jack.getObjectByName('faceProbe')) {
-        var probeHead = jack.getObjectByName('head');
-        if (probeHead) {
-          var faceProbe = new T.Object3D();
-          faceProbe.name = 'faceProbe';
-          faceProbe.position.set(0, 0.1, 0.22);
-          probeHead.add(faceProbe);
-        }
+      if (!updateCamera.griddyTurned) {
+        jack.rotation.y += Math.PI;
+        updateCamera.griddyTurned = true;
       }
       if (crosshairEl) crosshairEl.hidden = true;
       if (weaponChipEl) weaponChipEl.classList.remove('aiming');
@@ -1816,44 +1811,35 @@
     var phase = boss.phase;
     eye.set(player.position.x, player.position.y + 1.5, player.position.z);
     if (phase === 'done') {
-      var probe = jack.getObjectByName('faceProbe');
-      var head = jack.getObjectByName('head');
-      if (probe && head) {
-        var probePos = updateCamera._probe || (updateCamera._probe = new T.Vector3());
-        var headPos = updateCamera._head || (updateCamera._head = new T.Vector3());
-        probe.updateMatrixWorld(true);
-        probe.getWorldPosition(probePos);
-        head.getWorldPosition(headPos);
-        if (!updateCamera.griddyCam) {
-          var flatX = probePos.x - headPos.x;
-          var flatZ = probePos.z - headPos.z;
-          var flatLen = Math.sqrt(flatX * flatX + flatZ * flatZ) || 1;
-          flatX /= flatLen;
-          flatZ /= flatLen;
-          updateCamera.griddyCam = {
-            x: probePos.x + flatX * 2.5,
-            y: probePos.y - 0.55,
-            z: probePos.z + flatZ * 2.5,
-            lx: player.position.x,
-            ly: probePos.y + 0.35,
-            lz: player.position.z
-          };
-        }
-        var gcam = updateCamera.griddyCam;
-        camPos.set(gcam.x, gcam.y, gcam.z);
-        camLook.set(gcam.lx, gcam.ly, gcam.lz);
-        camera.position.copy(camPos);
-        camera.lookAt(camLook);
+      if (!updateCamera.griddyCam) {
+        var yaw = jack.rotation.y;
+        var fx = Math.sin(yaw);
+        var fz = Math.cos(yaw);
+        updateCamera.griddyCam = {
+          x: player.position.x + fx * 3.15,
+          y: player.position.y + 1.36,
+          z: player.position.z + fz * 3.15,
+          lx: player.position.x,
+          ly: player.position.y + 1.22,
+          lz: player.position.z
+        };
       }
+      var gcam = updateCamera.griddyCam;
+      camPos.set(gcam.x, gcam.y, gcam.z);
+      camLook.set(gcam.lx, gcam.ly, gcam.lz);
+      camera.position.copy(camPos);
+      camera.lookAt(camLook);
       return;
     } else if (phase === 'stumble' || phase === 'fall' || phase === 'stuck') {
       updateCamera.griddyCam = null;
+      updateCamera.griddyTurned = false;
       var focus = phase === 'stumble' ? arena.glassCenter : arena.spikeTip;
       var lift = phase === 'stuck' ? 5.5 : 9;
       desired.set(focus.x + 14, focus.y + lift, focus.z + 14);
       look.set(focus.x, focus.y + (phase === 'stuck' ? 1.2 : 2), focus.z);
     } else {
       updateCamera.griddyCam = null;
+      updateCamera.griddyTurned = false;
       var dist = 8.1;
       var fx = Math.sin(player.yaw);
       var fz = Math.cos(player.yaw);
