@@ -61,6 +61,7 @@
 
     var cage = buildCage(scene, cageX, cageZ);
     var house = buildSafehouse(scene, city);
+    var shop = buildGunShop(scene, city);
     var bike = buildBike(scene, house.park);
     var airport = buildAirport(scene, city);
     var peds = buildPeds(scene);
@@ -72,6 +73,7 @@
       interior: house.interior,
       safeWalls: house.walls,
       keepOut: house.keepOut,
+      shop: shop,
       cage: { x: cageX, z: cageZ },
       bike: bike,
       bikePark: house.park.clone(),
@@ -183,6 +185,142 @@
       walls: walls,
       park: new T.Vector3(minX - 3.4, 0.22, cz),
       lintel: lintel
+    };
+  }
+
+  function labelPlane(text, w, h) {
+    var canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 64;
+    var g = canvas.getContext('2d');
+    g.fillStyle = '#ffe566';
+    g.fillRect(0, 0, 256, 64);
+    g.fillStyle = '#14315c';
+    g.font = '900 40px sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(text, 128, 34);
+    var tex = new T.CanvasTexture(canvas);
+    var mesh = new T.Mesh(
+      new T.PlaneGeometry(w, h),
+      new T.MeshBasicMaterial({ map: tex })
+    );
+    mesh.userData.decorative = true;
+    return mesh;
+  }
+
+  function gunProp(kind) {
+    var g = new T.Group();
+    function part(w, h, d, color, x, y, z) {
+      var m = box(w, h, d, color);
+      m.position.set(x, y, z);
+      m.userData.decorative = true;
+      g.add(m);
+    }
+    if (kind === 'pistol') {
+      part(0.12, 0.16, 0.34, 0x2a2a2a, 0, 0.1, 0.08);
+      part(0.1, 0.1, 0.28, 0x4a4a4a, 0, 0.16, 0.22);
+      part(0.08, 0.18, 0.1, 0x1a1a1a, 0, 0.02, -0.02);
+    } else if (kind === 'shotgun') {
+      part(0.1, 0.1, 0.7, 0x6b3a1f, 0, 0.08, -0.05);
+      part(0.08, 0.08, 0.62, 0x2c2c2c, -0.05, 0.16, 0.22);
+      part(0.08, 0.08, 0.62, 0xc0c4c8, 0.05, 0.16, 0.22);
+    } else {
+      part(0.1, 0.12, 0.85, 0x1c2a22, 0, 0.1, 0.05);
+      part(0.06, 0.06, 0.4, 0x111111, 0, 0.16, 0.42);
+      part(0.12, 0.16, 0.16, 0x333333, 0, 0.02, 0.12);
+    }
+    return g;
+  }
+
+  function buildGunShop(scene, city) {
+    var minX = 174;
+    var maxX = 192;
+    var minZ = 8;
+    var maxZ = 28;
+    var h = 6.2;
+    var wall = 0x1d4e89;
+    var cx = (minX + maxX) / 2;
+    var cz = 18;
+    var walls = [];
+    var doorZ = 18;
+    var gap0 = doorZ - 3.2;
+    var gap1 = doorZ + 3.2;
+
+    function solid(w, height, d, x, y, z, color) {
+      var mesh = box(w, height, d, color || wall);
+      mesh.position.set(x, y, z);
+      mesh.userData.kind = 'building';
+      mesh.userData.role = 'gunshop';
+      scene.add(mesh);
+      city.buildings.push(mesh);
+      walls.push(mesh);
+      return mesh;
+    }
+
+    var westSouth = gap0 - minZ;
+    var westNorth = maxZ - gap1;
+    solid(0.5, h, westSouth, minX, h / 2, minZ + westSouth / 2);
+    solid(0.5, h, westNorth, minX, h / 2, gap1 + westNorth / 2);
+    solid(0.5, 1.5, gap1 - gap0, minX, h - 0.75, doorZ);
+    solid(maxX - minX, h, 0.5, cx, h / 2, minZ);
+    solid(maxX - minX, h, 0.5, cx, h / 2, maxZ);
+    var southLen = gap0 - minZ;
+    var northLen = maxZ - gap1;
+    solid(0.5, h, southLen, maxX, h / 2, minZ + southLen / 2);
+    solid(0.5, h, northLen, maxX, h / 2, gap1 + northLen / 2);
+    solid(0.5, 1.5, gap1 - gap0, maxX, h - 0.75, doorZ);
+    var roof = solid(maxX - minX + 0.8, 0.35, maxZ - minZ + 0.8, cx, h + 0.18, (minZ + maxZ) / 2, 0x14315c);
+    roof.userData.kind = 'roof';
+    roof.userData.surfaceY = h + 0.36;
+    city.roofs.push(roof);
+
+    var floorMat = new T.Mesh(
+      new T.BoxGeometry(maxX - minX - 1.2, 0.08, maxZ - minZ - 1.2),
+      new T.MeshLambertMaterial({ color: 0x6b4428 })
+    );
+    floorMat.position.set(cx, 0.36, (minZ + maxZ) / 2);
+    floorMat.userData.decorative = true;
+    scene.add(floorMat);
+
+    var awning = box(1.4, 0.16, gap1 - gap0 + 0.4, 0xffe566);
+    awning.position.set(maxX + 0.7, 4.15, doorZ);
+    awning.userData.decorative = true;
+    scene.add(awning);
+
+    var sign = labelPlane('GUNS', 6.2, 1.45);
+    sign.position.set(maxX + 0.35, 5.05, doorZ);
+    sign.rotation.y = Math.PI / 2;
+    scene.add(sign);
+
+    var spots = [
+      { id: 'pistol', name: 'PISTOL', x: 188.4, z: 15.8 },
+      { id: 'shotgun', name: 'SHOTGUN', x: 187.2, z: 18 },
+      { id: 'rifle', name: 'RIFLE', x: 188.4, z: 20.2 }
+    ];
+    var guns = [];
+    var i;
+    for (i = 0; i < spots.length; i++) {
+      var spot = spots[i];
+      var stand = box(0.7, 0.85, 0.7, 0xfffdf6);
+      stand.position.set(spot.x, 0.78, spot.z);
+      stand.userData.decorative = true;
+      scene.add(stand);
+      var prop = gunProp(spot.id);
+      prop.position.set(spot.x, 1.28, spot.z);
+      prop.rotation.y = Math.PI / 2;
+      scene.add(prop);
+      var tag = labelPlane(spot.name, 1.5, 0.38);
+      tag.position.set(spot.x, 1.85, spot.z);
+      tag.rotation.y = Math.PI / 2;
+      scene.add(tag);
+      guns.push({ id: spot.id, x: spot.x, y: 1.28, z: spot.z, mesh: prop });
+    }
+
+    return {
+      floor: { minX: minX + 0.8, maxX: maxX - 0.8, minZ: minZ + 0.8, maxZ: maxZ - 0.8, y: 0.42 },
+      walls: walls,
+      guns: guns
     };
   }
 

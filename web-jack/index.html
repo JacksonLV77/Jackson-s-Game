@@ -326,6 +326,71 @@
     overflow: hidden;
   }
   #hpFill { height: 100%; width: 100%; background: #19a15a; }
+  #weaponChip {
+    position: absolute;
+    top: 148px;
+    left: 16px;
+    z-index: 20;
+    min-width: 148px;
+    background: #fffdf6;
+    color: #14315c;
+    border: 4px solid #1d4e89;
+    border-radius: 14px;
+    padding: 4px 10px 6px;
+    font-weight: 900;
+    font-size: 0.95rem;
+    box-shadow: 0 3px 0 #1d4e89;
+  }
+  #weaponChip.aiming { background: #ffe566; }
+  #crosshair {
+    position: fixed;
+    left: 50%;
+    top: 46%;
+    z-index: 22;
+    width: 28px;
+    height: 28px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  #crosshair:before, #crosshair:after {
+    content: "";
+    position: absolute;
+    background: #fffdf6;
+    box-shadow: 0 0 0 2px #14315c;
+  }
+  #crosshair:before { left: 0; right: 0; top: 12px; height: 4px; }
+  #crosshair:after { top: 0; bottom: 0; left: 12px; width: 4px; }
+  #gunDock { display: none; }
+  body.touch-device #gunDock {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: fixed;
+    right: calc(28px + min(236px, 36vw) + env(safe-area-inset-right));
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    z-index: 27;
+    width: 118px;
+  }
+  #btnFire {
+    min-height: 52px;
+    font-size: 1.15rem;
+    background: rgba(255, 59, 107, 0.88);
+    color: #fff;
+  }
+  #gunPick { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  #gunPick button {
+    appearance: none;
+    margin: 0;
+    min-height: 36px;
+    padding: 2px 4px;
+    border-radius: 12px;
+    border: 3px solid rgba(20, 49, 92, 0.9);
+    background: rgba(255, 253, 246, 0.72);
+    color: #14315c;
+    font: 800 0.72rem "Trebuchet MS", "Segoe UI", sans-serif;
+  }
+  #gunPick button.on { background: #ffe566; }
+  #gunPick button.locked { opacity: 0.45; }
   #startScreen { align-items: flex-start !important; padding-top: 12px !important; }
   #startScreen > div { max-height: calc(100vh - 24px); overflow: auto; }
   #controlsHelp {
@@ -367,6 +432,59 @@
     text-align: center;
   }
   body.touch-device.portrait #turnOverlay { display: flex; }
+  #pauseBtn {
+    position: fixed;
+    top: calc(10px + env(safe-area-inset-top));
+    right: calc(10px + env(safe-area-inset-right));
+    z-index: 28;
+    appearance: none;
+    margin: 0;
+    min-height: 36px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 3px solid rgba(20, 49, 92, 0.9);
+    background: rgba(255, 253, 246, 0.9);
+    color: #14315c;
+    font: 800 0.85rem "Trebuchet MS", "Segoe UI", sans-serif;
+    letter-spacing: 0.04em;
+    box-shadow: 0 3px 0 rgba(20, 49, 92, 0.35);
+  }
+  #pauseOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(20, 49, 92, 0.35);
+  }
+  .pause-card {
+    background: #fffdf6;
+    color: #14315c;
+    border: 8px solid #1d4e89;
+    border-radius: 28px;
+    padding: 28px 32px 32px;
+    box-shadow: 0 12px 0 #1d4e89;
+    text-align: center;
+  }
+  .pause-card h2 {
+    margin: 0 0 18px;
+    font-size: clamp(2.6rem, 8vw, 4.2rem);
+    letter-spacing: 0.04em;
+  }
+  #resumeBtn {
+    appearance: none;
+    cursor: pointer;
+    min-height: 68px;
+    min-width: 210px;
+    padding: 10px 36px;
+    border: 4px solid #0d5c34;
+    border-radius: 999px;
+    background: #19a15a;
+    color: #fff;
+    font: 800 clamp(1.3rem, 4vw, 1.8rem) "Trebuchet MS", "Segoe UI", sans-serif;
+  }
   .turn-card {
     background: #fffdf6;
     border: 8px solid #1d4e89;
@@ -396,12 +514,13 @@
 <div id="hud">
   <div id="titleChip">WEB JACK<span>Save Miami</span></div>
   <div id="hpChip">YOU <span id="hpText">200</span><div id="hpTrack"><div id="hpFill"></div></div></div>
+  <div id="weaponChip">GUN <span id="weaponName">FISTS</span></div>
   <div id="bossBar">
     <div id="bossName">BIG HORN</div>
     <div id="bossTrack"><div id="bossFill"></div></div>
   </div>
   <div id="prompt">Follow the arrow to Big Horn!</div>
-  <div id="helpbar">Arrows or WASD run &nbsp;·&nbsp; Space jump &nbsp;·&nbsp; Hold Shift or left mouse to swing<br>Q punch &nbsp;·&nbsp; F heal &nbsp;·&nbsp; V bike &nbsp;·&nbsp; R zap &nbsp;·&nbsp; E yank</div>
+  <div id="helpbar">Arrows or WASD run &nbsp;·&nbsp; Space jump &nbsp;·&nbsp; Hold Shift to swing<br>Q punch &nbsp;·&nbsp; 1 2 3 guns &nbsp;·&nbsp; 4 fists &nbsp;·&nbsp; Hold right mouse, left mouse fires</div>
   <div id="whoops" hidden>Whoops! Back to the safehouse!</div>
 </div>
 <div id="pointer" hidden>
@@ -422,12 +541,29 @@
     <button type="button" class="tbtn" id="btnHeal" data-touch="heal">HEAL</button>
     <button type="button" class="tbtn" id="btnBike" data-touch="bike">BIKE</button>
   </div>
+  <div id="gunDock">
+    <button type="button" class="tbtn" id="btnFire" data-touch="fire">FIRE</button>
+    <div id="gunPick">
+      <button type="button" data-touch="gun" data-gun="fists">FISTS</button>
+      <button type="button" data-touch="gun" data-gun="pistol" class="locked">PISTOL</button>
+      <button type="button" data-touch="gun" data-gun="shotgun" class="locked">SHOTGUN</button>
+      <button type="button" data-touch="gun" data-gun="rifle" class="locked">RIFLE</button>
+    </div>
+  </div>
 </div>
+<div id="crosshair" hidden></div>
 <div id="turnOverlay">
   <div class="turn-card">
     <div class="turn-icon"></div>
     <h2>Turn your phone sideways</h2>
     <p>Web Jack likes a wide screen.</p>
+  </div>
+</div>
+<button type="button" id="pauseBtn" hidden>Pause</button>
+<div id="pauseOverlay" hidden>
+  <div class="pause-card">
+    <h2>Paused</h2>
+    <button type="button" id="resumeBtn">Resume</button>
   </div>
 </div>
 
@@ -597,6 +733,7 @@
   var orbitAng = 0.4;
   var danceT = 0;
   var playing = false;
+  var paused = false;
   var justStarted = false;
   var celebrated = false;
   var whoopsT = 0;
@@ -610,12 +747,12 @@
 
   var down = {};
   var pressed = {};
-  var mouse = { left: false, leftAt: 0, dx: 0, tap: false, right: false, mid: false };
+  var mouse = { left: false, leftAt: 0, leftEdge: false, dx: 0, tap: false, right: false, mid: false, aim: false };
   var gpPrev = {};
   var joy = { id: null, x: 0, y: 0 };
   var lookTouch = { id: null, lastX: 0, dx: 0 };
-  var touchHold = { swing: false };
-  var touchEdge = { jump: false, punch: false, zap: false, yank: false, heal: false, bike: false };
+  var touchHold = { swing: false, fire: false };
+  var touchEdge = { jump: false, punch: false, zap: false, yank: false, heal: false, bike: false, fire: false };
   var moveSm = { x: 0, z: 0 };
   var playerHp = 200;
   var maxHp = 200;
@@ -650,11 +787,13 @@
       '<div>Arrows or W A S D — run</div>' +
       '<div>Mouse — look around</div>' +
       '<div>Space — jump</div>' +
-      '<div>Hold Shift, C, or left mouse — web swing</div>' +
+      '<div>Hold Shift — web swing</div>' +
       '<div>Q or a quick click — punch</div>' +
+      '<div>1 2 3 — pistol, shotgun, rifle. 4 — fists</div>' +
+      '<div>Hold right mouse to aim. Left mouse fires while aiming</div>' +
       '<div>F — heal 5</div>' +
       '<div>V or G — motorcycle</div>' +
-      '<div>R or right mouse — web zap</div>' +
+      '<div>R — web zap</div>' +
       '<div>E or middle mouse — web yank</div>' +
       '<div>Gamepad — stick, A jump, X punch, B zap, Y yank, trigger swing, Back heal, Start bike</div>' +
       '<div style="margin-top:8px;font-weight:800;">Big Horn is caged for 30 seconds.</div>' +
@@ -693,9 +832,21 @@
 
   playBtn.addEventListener('click', function () { beginPlay(); });
   againBtn.addEventListener('click', function () { restart(); });
+  document.getElementById('pauseBtn').addEventListener('click', function () {
+    if (playing) setPaused(!paused);
+  });
+  document.getElementById('resumeBtn').addEventListener('click', function () {
+    setPaused(false);
+  });
 
   window.addEventListener('resize', onResize);
   window.addEventListener('keydown', function (e) {
+    if (e.code === 'Tab') {
+      e.preventDefault();
+      if (playing) setPaused(!paused);
+      return;
+    }
+    if (paused) return;
     if (!down[e.code]) pressed[e.code] = true;
     down[e.code] = true;
     var block = {
@@ -704,18 +855,23 @@
     };
     if (block[e.code]) e.preventDefault();
   });
-  window.addEventListener('keyup', function (e) { down[e.code] = false; });
+  window.addEventListener('keyup', function (e) {
+    if (e.code === 'Tab') e.preventDefault();
+    down[e.code] = false;
+  });
   window.addEventListener('mousemove', function (e) {
     if (!playing || boss.phase !== 'fight') return;
     mouse.dx += e.movementX || 0;
   });
   window.addEventListener('mousedown', function (e) {
     if (e.target && e.target.closest && e.target.closest('button')) return;
+    if (paused) return;
     if (e.button === 0) {
       mouse.left = true;
       mouse.leftAt = performance.now();
+      mouse.leftEdge = true;
     } else if (e.button === 2) {
-      mouse.right = true;
+      mouse.aim = true;
     } else if (e.button === 1) {
       mouse.mid = true;
     }
@@ -724,9 +880,12 @@
     if (e.button === 0) {
       if (mouse.left && performance.now() - mouse.leftAt < 220) mouse.tap = true;
       mouse.left = false;
+    } else if (e.button === 2) {
+      mouse.aim = false;
     }
   });
   window.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   window.addEventListener('blur', function () {
     down = {};
     mouse.left = false;
@@ -771,6 +930,7 @@
     resetStick();
     lookTouch.id = null;
     touchHold.swing = false;
+    touchHold.fire = false;
     touchMap = {};
     var heldBtns = document.querySelectorAll('.tbtn.held');
     var i;
@@ -789,10 +949,17 @@
     var area = zone && zone.getAttribute('data-zone');
     if (kind) {
       touchMap[touch.identifier] = kind;
-      var btn = document.querySelector('[data-touch="' + kind + '"]');
+      var btn = kind === 'gun' ? zone : document.querySelector('[data-touch="' + kind + '"]');
       if (btn) btn.classList.add('held');
       if (kind === 'swing') touchHold.swing = true;
-      else if (touchEdge.hasOwnProperty(kind)) touchEdge[kind] = true;
+      else if (kind === 'fire') {
+        touchHold.fire = true;
+        touchEdge.fire = true;
+      } else if (kind === 'gun') {
+        var pick = zone.getAttribute('data-gun');
+        if (pick === 'fists') equipGun('fists');
+        else tryEquip(pick);
+      } else if (touchEdge.hasOwnProperty(kind)) touchEdge[kind] = true;
       return;
     }
     if (area === 'stick') {
@@ -824,6 +991,10 @@
       touchHold.swing = false;
       var swingBtn = document.getElementById('btnSwing');
       if (swingBtn) swingBtn.classList.remove('held');
+    } else if (role === 'fire') {
+      touchHold.fire = false;
+      var fireBtn = document.getElementById('btnFire');
+      if (fireBtn) fireBtn.classList.remove('held');
     } else if (role) {
       var btn = document.querySelector('[data-touch="' + role + '"]');
       if (btn) btn.classList.remove('held');
@@ -832,7 +1003,7 @@
 
   document.addEventListener('touchstart', function (e) {
     if (!touchDevice) return;
-    if (e.target && e.target.closest && e.target.closest('#startScreen, #againBtn')) return;
+    if (e.target && e.target.closest && e.target.closest('#startScreen, #againBtn, #pauseBtn, #pauseOverlay')) return;
     if (e.cancelable) e.preventDefault();
     var i;
     for (i = 0; i < e.changedTouches.length; i++) beginTouch(e.changedTouches[i]);
@@ -877,6 +1048,7 @@
       startScreen.hidden = true;
       startScreen.style.display = 'none';
     }
+    syncPauseBtn();
     var gesture = !navigator.userActivation || navigator.userActivation.isActive;
     if (gesture) {
       try {
@@ -1158,6 +1330,7 @@
     }
     if (world.floor) pads.push(world.floor);
     if (world.safeFloor) pads.push(world.safeFloor);
+    if (world.shop && world.shop.floor) pads.push(world.shop.floor);
     return pads;
   }
 
@@ -1235,6 +1408,14 @@
     if (boss.phase === 'done') {
       danceT += dt;
       Chars.setDancePose(jack, danceT);
+      if (crosshairEl) crosshairEl.hidden = true;
+      if (weaponChipEl) weaponChipEl.classList.remove('aiming');
+      if (heldGuns) {
+        var gunKey;
+        for (gunKey in heldGuns) {
+          if (heldGuns.hasOwnProperty(gunKey)) heldGuns[gunKey].visible = false;
+        }
+      }
       return;
     }
     var hip = jack.getObjectByName('hip');
@@ -1592,7 +1773,11 @@
   }
 
   function fadeWallsIfCameraInside() {
-    var list = world.safeWalls;
+    fadeWallList(world.safeWalls);
+    if (world.shop) fadeWallList(world.shop.walls);
+  }
+
+  function fadeWallList(list) {
     if (!list) return;
     var i;
     for (i = 0; i < list.length; i++) {
@@ -1622,19 +1807,44 @@
     var phase = boss.phase;
     eye.set(player.position.x, player.position.y + 1.5, player.position.z);
     if (phase === 'done') {
-      orbitAng += dt * 0.55;
-      desired.set(
-        player.position.x + Math.sin(orbitAng) * 8.5,
-        player.position.y + 4.1,
-        player.position.z + Math.cos(orbitAng) * 8.5
-      );
-      look.set(player.position.x, player.position.y + 1.35, player.position.z);
+      if (!updateCamera.griddyCam) {
+        updateCamera.griddyCam = {
+          x: player.position.x + 1.85,
+          z: player.position.z + 0.28
+        };
+      }
+      var gcam = updateCamera.griddyCam;
+      var head = jack.getObjectByName('head');
+      if (head) {
+        var headPos = updateCamera._head || (updateCamera._head = new T.Vector3());
+        var nose = updateCamera._nose || (updateCamera._nose = new T.Vector3());
+        head.updateMatrixWorld(true);
+        headPos.set(0, 0.16, 0).applyMatrix4(head.matrixWorld);
+        nose.set(0, 0.15, 0.28).applyMatrix4(head.matrixWorld);
+        var faceX = nose.x - headPos.x;
+        var faceZ = nose.z - headPos.z;
+        var aimX = gcam.x - headPos.x;
+        var aimZ = gcam.z - headPos.z;
+        var delta = Math.atan2(aimX, aimZ) - Math.atan2(faceX, faceZ) - Math.PI;
+        jack.rotation.y += Math.atan2(Math.sin(delta), Math.cos(delta));
+        head.updateMatrixWorld(true);
+        nose.set(0, 0.15, -0.28).applyMatrix4(head.matrixWorld);
+        camPos.set(gcam.x, nose.y, gcam.z);
+        camLook.set(nose.x, nose.y, nose.z);
+        camera.position.copy(camPos);
+        camera.lookAt(camLook);
+      }
+      return;
     } else if (phase === 'stumble' || phase === 'fall' || phase === 'stuck') {
+      updateCamera.griddyCam = null;
+      updateCamera.griddyTurned = false;
       var focus = phase === 'stumble' ? arena.glassCenter : arena.spikeTip;
       var lift = phase === 'stuck' ? 5.5 : 9;
       desired.set(focus.x + 14, focus.y + lift, focus.z + 14);
       look.set(focus.x, focus.y + (phase === 'stuck' ? 1.2 : 2), focus.z);
     } else {
+      updateCamera.griddyCam = null;
+      updateCamera.griddyTurned = false;
       var dist = 8.1;
       var fx = Math.sin(player.yaw);
       var fz = Math.cos(player.yaw);
@@ -1649,10 +1859,10 @@
         player.position.z + fz * 1.6
       );
     }
-    clampCamera(eye, desired);
+    if (phase !== 'done') clampCamera(eye, desired);
     var blend = 1 - Math.pow(0.0008, dt || 0.016);
     camPos.lerp(desired, Math.min(1, blend));
-    clampCamera(eye, camPos);
+    if (phase !== 'done') clampCamera(eye, camPos);
     camLook.lerp(look, Math.min(1, blend));
     camera.position.copy(camPos);
     fadeWallsIfCameraInside();
@@ -1724,6 +1934,204 @@
     boss.rotation.z = 0;
   }
 
+  var GUN_SPEC = {
+    pistol: { name: 'PISTOL', range: 48, cone: 0.22, hit: 'pistol', cooldown: 0.34, auto: false, color: 0x2a2a2a },
+    shotgun: { name: 'SHOTGUN', range: 22, cone: 0.9, hit: 'shotgun', cooldown: 0.7, auto: false, color: 0x6b3a1f },
+    rifle: { name: 'RIFLE', range: 64, cone: 0.18, hit: 'rifle', cooldown: 0.09, auto: true, color: 0x1c2a22 }
+  };
+  var ownedGuns = { pistol: false, shotgun: false, rifle: false };
+  var equipped = 'fists';
+  var gunCd = 0;
+  var gunTraces = [];
+  var heldGuns = null;
+  var weaponNameEl = document.getElementById('weaponName');
+  var weaponChipEl = document.getElementById('weaponChip');
+  var crosshairEl = document.getElementById('crosshair');
+
+  function makeHeldGun(kind) {
+    var g = new T.Group();
+    function part(w, h, d, color, x, y, z) {
+      var m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshLambertMaterial({ color: color }));
+      m.position.set(x, y, z);
+      g.add(m);
+    }
+    if (kind === 'pistol') {
+      part(0.1, 0.14, 0.32, 0x2a2a2a, 0, 0, 0.06);
+      part(0.08, 0.08, 0.24, 0x555555, 0, 0.06, 0.18);
+    } else if (kind === 'shotgun') {
+      part(0.1, 0.1, 0.72, 0x6b3a1f, 0, 0, 0);
+      part(0.07, 0.07, 0.55, 0xc0c4c8, 0.05, 0.06, 0.2);
+      part(0.07, 0.07, 0.55, 0x222222, -0.05, 0.06, 0.2);
+    } else {
+      part(0.09, 0.1, 0.86, 0x1c2a22, 0, 0, 0.08);
+      part(0.05, 0.05, 0.36, 0x111111, 0, 0.06, 0.4);
+    }
+    g.visible = false;
+    scene.add(g);
+    return g;
+  }
+
+  function ensureHeldGuns() {
+    if (heldGuns) return;
+    heldGuns = {
+      pistol: makeHeldGun('pistol'),
+      shotgun: makeHeldGun('shotgun'),
+      rifle: makeHeldGun('rifle')
+    };
+  }
+
+  function syncGunUi() {
+    var spec = GUN_SPEC[equipped];
+    var aiming = !!(spec && mouse.aim);
+    if (weaponNameEl) weaponNameEl.textContent = spec ? spec.name : 'FISTS';
+    if (weaponChipEl) weaponChipEl.classList.toggle('aiming', aiming);
+    if (crosshairEl) crosshairEl.hidden = !aiming;
+    var chips = document.querySelectorAll('#gunPick button');
+    var i;
+    for (i = 0; i < chips.length; i++) {
+      var id = chips[i].getAttribute('data-gun');
+      var have = id === 'fists' || ownedGuns[id];
+      chips[i].classList.toggle('locked', !have);
+      chips[i].classList.toggle('on', id === equipped);
+    }
+    ensureHeldGuns();
+    var key;
+    for (key in heldGuns) {
+      if (heldGuns.hasOwnProperty(key)) heldGuns[key].visible = key === equipped;
+    }
+  }
+
+  function equipGun(id) {
+    if (id !== 'fists' && !GUN_SPEC[id]) return;
+    equipped = id;
+    syncGunUi();
+  }
+
+  function tryEquip(id) {
+    if (!ownedGuns[id]) {
+      popup('Grab it in the shop', '#1d4e89');
+      return;
+    }
+    equipGun(id);
+  }
+
+  function placeHeldGun() {
+    if (!heldGuns || !heldGuns[equipped]) return;
+    var gun = heldGuns[equipped];
+    var rx = Math.cos(player.yaw);
+    var rz = -Math.sin(player.yaw);
+    var fx = Math.sin(player.yaw);
+    var fz = Math.cos(player.yaw);
+    gun.position.set(
+      player.position.x + fx * 0.55 + rx * 0.32,
+      player.position.y + 1.15,
+      player.position.z + fz * 0.55 + rz * 0.32
+    );
+    gun.rotation.y = player.yaw;
+  }
+
+  function addTrace(yawOff, length, color) {
+    var mesh = new T.Mesh(
+      new T.BoxGeometry(0.05, 0.05, 1),
+      new T.MeshBasicMaterial({ color: color })
+    );
+    var yaw = player.yaw + yawOff;
+    var fx = Math.sin(yaw);
+    var fz = Math.cos(yaw);
+    mesh.scale.z = length;
+    mesh.position.set(
+      player.position.x + fx * length * 0.5,
+      player.position.y + 1.25,
+      player.position.z + fz * length * 0.5
+    );
+    mesh.rotation.y = yaw;
+    mesh.userData.life = 0.07;
+    scene.add(mesh);
+    gunTraces.push(mesh);
+  }
+
+  function stepTraces(dt) {
+    var i;
+    for (i = gunTraces.length - 1; i >= 0; i--) {
+      gunTraces[i].userData.life -= dt;
+      if (gunTraces[i].userData.life <= 0) {
+        scene.remove(gunTraces[i]);
+        gunTraces.splice(i, 1);
+      }
+    }
+  }
+
+  function shotHits(spec) {
+    var dx = boss.pos.x - player.position.x;
+    var dz = boss.pos.z - player.position.z;
+    var dist = Math.sqrt(dx * dx + dz * dz);
+    if (dist > spec.range || dist < 0.05) return false;
+    var fx = Math.sin(player.yaw);
+    var fz = Math.cos(player.yaw);
+    return (fx * dx + fz * dz) / dist > Math.cos(spec.cone);
+  }
+
+  function fireGun(id) {
+    var spec = GUN_SPEC[id];
+    if (!spec || gunCd > 0 || boss.phase !== 'fight') return;
+    gunCd = spec.cooldown;
+    if (id === 'shotgun') {
+      addTrace(-0.45, 8, 0xffe14a);
+      addTrace(-0.22, 9, 0xfff3a0);
+      addTrace(0, 10, 0xffe14a);
+      addTrace(0.22, 9, 0xfff3a0);
+      addTrace(0.45, 8, 0xffe14a);
+      blip(140, 0.16, 'sawtooth');
+    } else if (id === 'rifle') {
+      addTrace((Math.random() - 0.5) * 0.06, 16, 0xfff3a0);
+      blip(520, 0.04, 'square');
+    } else {
+      addTrace(0, 14, 0xfff6ea);
+      blip(360, 0.06, 'square');
+    }
+    if (shotHits(spec)) {
+      Fight.hitBoss(boss, spec.hit);
+      hitFlash = 0.16;
+      shake = id === 'shotgun' ? 0.28 : 0.12;
+      if (id !== 'rifle') popup(spec.name, spec.color === 0x6b3a1f ? '#6b3a1f' : '#14315c');
+    }
+  }
+
+  function updateGuns(dt) {
+    ensureHeldGuns();
+    gunCd = Math.max(0, gunCd - dt);
+    var guns = world.shop && world.shop.guns;
+    var i;
+    if (guns) {
+      for (i = 0; i < guns.length; i++) {
+        var gun = guns[i];
+        if (ownedGuns[gun.id] || !gun.mesh) continue;
+        var dx = player.position.x - gun.x;
+        var dz = player.position.z - gun.z;
+        if (dx * dx + dz * dz < 12) {
+          ownedGuns[gun.id] = true;
+          gun.mesh.visible = false;
+          equipGun(gun.id);
+          popup(GUN_SPEC[gun.id].name, '#19a15a');
+          blip(480, 0.08, 'square');
+        }
+      }
+    }
+    if (hit('Digit1')) tryEquip('pistol');
+    if (hit('Digit2')) tryEquip('shotgun');
+    if (hit('Digit3')) tryEquip('rifle');
+    if (hit('Digit4')) equipGun('fists');
+    var spec = GUN_SPEC[equipped];
+    if (spec) {
+      var desktop = mouse.aim && (spec.auto ? mouse.left : mouse.leftEdge);
+      var touch = spec.auto ? touchHold.fire : touchEdge.fire;
+      if (desktop || touch) fireGun(equipped);
+    }
+    placeHeldGun();
+    syncGunUi();
+    stepTraces(dt);
+  }
+
   function update(dt) {
     clock += dt;
     var gp = readGamepad();
@@ -1749,8 +2157,10 @@
     var moveX = 0;
     var moveZ = 0;
     if (!freeze) {
-      if (held('KeyA') || held('ArrowLeft')) moveX -= 1;
-      if (held('KeyD') || held('ArrowRight')) moveX += 1;
+      // Keys use the opposite strafe sign from the touch stick. joy.x is already
+      // negated, and that stick feels correct, so A/D and the arrows match it.
+      if (held('KeyA') || held('ArrowLeft')) moveX += 1;
+      if (held('KeyD') || held('ArrowRight')) moveX -= 1;
       if (held('KeyW') || held('ArrowUp')) moveZ += 1;
       if (held('KeyS') || held('ArrowDown')) moveZ -= 1;
       moveX += gp.x + joy.x;
@@ -1763,7 +2173,8 @@
       var blend = dt / ramp;
       moveSm.x = approach(moveSm.x, moveX, blend);
       moveSm.z = approach(moveSm.z, moveZ, blend);
-      player.yaw += mouse.dx * 0.0032;
+      // Mouse right yaws the same way as a touch drag to the right.
+      player.yaw -= mouse.dx * 0.0032;
       player.yaw -= lookTouch.dx * 0.0065;
       player.yaw += gp.look * dt * 2.3;
     } else {
@@ -1778,8 +2189,7 @@
     var forward = update._f || (update._f = new T.Vector3());
     forward.set(fx, 0, fz);
 
-    var mouseSwing = mouse.left && (performance.now() - mouse.leftAt > 160);
-    var wantSwing = !freeze && (held('ShiftLeft') || held('ShiftRight') || held('KeyC') || mouseSwing || gp.swing || touchHold.swing);
+    var wantSwing = !freeze && (held('ShiftLeft') || held('ShiftRight') || gp.swing || touchHold.swing);
     if (wantSwing && mounted) mounted = false;
     var jumpPressed = !justStarted && !freeze && (hit('Space') || gp.jump || touchEdge.jump);
     if (jumpPressed) jumpBuffer = 0.16;
@@ -1876,7 +2286,7 @@
       cdPunch = Math.max(0, cdPunch - dt);
       cdZap = Math.max(0, cdZap - dt);
       cdYank = Math.max(0, cdYank - dt);
-      if ((hit('KeyQ') || hit('KeyJ') || mouse.tap || gp.punch || touchEdge.punch) && cdPunch <= 0) {
+      if ((hit('KeyQ') || hit('KeyJ') || (mouse.tap && !mouse.aim) || gp.punch || touchEdge.punch) && cdPunch <= 0) {
         cdPunch = 0.42;
         tryHit('punch');
       }
@@ -1904,7 +2314,7 @@
           }
         }
       }
-      if ((hit('KeyR') || mouse.right || gp.zap || touchEdge.zap) && cdZap <= 0) {
+      if ((hit('KeyR') || gp.zap || touchEdge.zap) && cdZap <= 0) {
         cdZap = 0.48;
         tryHit('zap');
       }
@@ -1912,6 +2322,7 @@
         cdYank = 0.72;
         tryHit('yank');
       }
+      updateGuns(dt);
       if (boss.phase === 'fight') chaseBoss(dt);
     }
 
@@ -1990,6 +2401,7 @@
     justStarted = false;
     mouse.dx = 0;
     mouse.tap = false;
+    mouse.leftEdge = false;
     mouse.right = false;
     mouse.mid = false;
     lookTouch.dx = 0;
@@ -1999,6 +2411,47 @@
     touchEdge.yank = false;
     touchEdge.heal = false;
     touchEdge.bike = false;
+    touchEdge.fire = false;
+    pressed = {};
+  }
+
+  function releasePointerLock() {
+    var locked = document.pointerLockElement || document.webkitPointerLockElement;
+    if (!locked) return;
+    var exit = document.exitPointerLock || document.webkitExitPointerLock;
+    if (!exit) return;
+    try { exit.call(document); } catch (err) {}
+  }
+
+  function syncPauseBtn() {
+    var btn = document.getElementById('pauseBtn');
+    if (btn) btn.hidden = !(touchDevice && playing);
+  }
+
+  function setPaused(next) {
+    if (!playing) return;
+    next = !!next;
+    if (next === paused) return;
+    paused = next;
+    var overlay = document.getElementById('pauseOverlay');
+    if (overlay) overlay.hidden = !paused;
+    if (paused) releasePointerLock();
+  }
+
+  function dropPausedGestures() {
+    mouse.dx = 0;
+    mouse.tap = false;
+    mouse.leftEdge = false;
+    mouse.right = false;
+    mouse.mid = false;
+    lookTouch.dx = 0;
+    touchEdge.jump = false;
+    touchEdge.punch = false;
+    touchEdge.zap = false;
+    touchEdge.yank = false;
+    touchEdge.heal = false;
+    touchEdge.bike = false;
+    touchEdge.fire = false;
     pressed = {};
   }
 
@@ -2007,6 +2460,11 @@
     requestAnimationFrame(frame);
     var dt = (now - last) / 1000;
     last = now;
+    if (paused) {
+      dropPausedGestures();
+      renderer.render(scene, camera);
+      return;
+    }
     if (!isFinite(dt) || dt < 0) dt = 0;
     if (dt > 0.05) dt = 0.05;
     update(dt);
