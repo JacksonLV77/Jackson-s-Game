@@ -1749,8 +1749,10 @@
     var moveX = 0;
     var moveZ = 0;
     if (!freeze) {
-      if (held('KeyA') || held('ArrowLeft')) moveX -= 1;
-      if (held('KeyD') || held('ArrowRight')) moveX += 1;
+      // Keys use the opposite strafe sign from the touch stick. joy.x is already
+      // negated, and that stick feels correct, so A/D and the arrows match it.
+      if (held('KeyA') || held('ArrowLeft')) moveX += 1;
+      if (held('KeyD') || held('ArrowRight')) moveX -= 1;
       if (held('KeyW') || held('ArrowUp')) moveZ += 1;
       if (held('KeyS') || held('ArrowDown')) moveZ -= 1;
       moveX += gp.x + joy.x;
@@ -1763,7 +1765,8 @@
       var blend = dt / ramp;
       moveSm.x = approach(moveSm.x, moveX, blend);
       moveSm.z = approach(moveSm.z, moveZ, blend);
-      player.yaw += mouse.dx * 0.0032;
+      // Mouse right yaws the same way as a touch drag to the right.
+      player.yaw -= mouse.dx * 0.0032;
       player.yaw -= lookTouch.dx * 0.0065;
       player.yaw += gp.look * dt * 2.3;
     } else {
