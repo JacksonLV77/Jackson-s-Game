@@ -1408,6 +1408,15 @@
     if (boss.phase === 'done') {
       danceT += dt;
       Chars.setDancePose(jack, danceT);
+      if (!jack.getObjectByName('faceProbe')) {
+        var probeHead = jack.getObjectByName('head');
+        if (probeHead) {
+          var faceProbe = new T.Object3D();
+          faceProbe.name = 'faceProbe';
+          faceProbe.position.set(0, 0.1, 0.22);
+          probeHead.add(faceProbe);
+        }
+      }
       if (crosshairEl) crosshairEl.hidden = true;
       if (weaponChipEl) weaponChipEl.classList.remove('aiming');
       if (heldGuns) {
@@ -1807,21 +1816,35 @@
     var phase = boss.phase;
     eye.set(player.position.x, player.position.y + 1.5, player.position.z);
     if (phase === 'done') {
-      if (!updateCamera.griddyCam) {
-        var fx = Math.sin(jack.rotation.y);
-        var fz = Math.cos(jack.rotation.y);
-        var sx = Math.cos(jack.rotation.y);
-        var sz = -Math.sin(jack.rotation.y);
-        updateCamera.griddyCam = {
-          x: player.position.x - fx * 4.0 + sx * 1.8,
-          z: player.position.z - fz * 4.0 + sz * 1.8
-        };
+      var probe = jack.getObjectByName('faceProbe');
+      var head = jack.getObjectByName('head');
+      if (probe && head) {
+        var probePos = updateCamera._probe || (updateCamera._probe = new T.Vector3());
+        var headPos = updateCamera._head || (updateCamera._head = new T.Vector3());
+        probe.updateMatrixWorld(true);
+        probe.getWorldPosition(probePos);
+        head.getWorldPosition(headPos);
+        if (!updateCamera.griddyCam) {
+          var flatX = probePos.x - headPos.x;
+          var flatZ = probePos.z - headPos.z;
+          var flatLen = Math.sqrt(flatX * flatX + flatZ * flatZ) || 1;
+          flatX /= flatLen;
+          flatZ /= flatLen;
+          updateCamera.griddyCam = {
+            x: probePos.x + flatX * 2.5,
+            y: probePos.y - 0.55,
+            z: probePos.z + flatZ * 2.5,
+            lx: player.position.x,
+            ly: probePos.y + 0.35,
+            lz: player.position.z
+          };
+        }
+        var gcam = updateCamera.griddyCam;
+        camPos.set(gcam.x, gcam.y, gcam.z);
+        camLook.set(gcam.lx, gcam.ly, gcam.lz);
+        camera.position.copy(camPos);
+        camera.lookAt(camLook);
       }
-      var gcam = updateCamera.griddyCam;
-      camPos.set(gcam.x, player.position.y + 1.45, gcam.z);
-      camLook.set(player.position.x, player.position.y + 0.88, player.position.z);
-      camera.position.copy(camPos);
-      camera.lookAt(camLook);
       return;
     } else if (phase === 'stumble' || phase === 'fall' || phase === 'stuck') {
       updateCamera.griddyCam = null;
