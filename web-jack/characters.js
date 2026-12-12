@@ -452,15 +452,18 @@
     return bomb;
   }
 
-  // Griddy: heel taps bouncing forward, arms swing and point, one hand circles the eyes.
+  // Justin Jefferson's Griddy. Four beats of heel-toe skips with both
+  // arms swinging past the hips, then four beats of the goggles pose.
   function setDancePose(jack, t) {
     if (!jack || !jack.getObjectByName) return;
 
-    var beat = t * 6.2;
-    var step = Math.floor(beat) % 2;
+    var beat = t * 3.15;
+    var phrase = Math.floor(beat / 4) % 2;
     var u = beat - Math.floor(beat);
     var tap = Math.sin(u * Math.PI);
-    var swing = Math.sin(beat * Math.PI);
+    var step = Math.floor(beat) % 2;
+    var sway = Math.sin(beat * Math.PI);
+    var goggles = phrase === 1;
 
     var hip = jack.getObjectByName('hip');
     var torso = jack.getObjectByName('torso');
@@ -475,13 +478,14 @@
       var hipRest = hip.userData.rest || remember(hip).userData.rest;
       hip.position.x = hipRest.px;
       hip.position.y = hipRest.py + tap * 0.07;
-      hip.position.z = (hipRest.pz || 0) + tap * 0.05;
-      hip.rotation.set(tap * 0.1, step ? -0.16 : 0.16, 0);
+      hip.position.z = hipRest.pz || 0;
+      hip.rotation.set(-0.1, 0, step ? 0.06 : -0.06);
     }
     if (torso) {
       var torsoRest = torso.userData.rest || remember(torso).userData.rest;
-      torso.rotation.set(-0.06, step ? 0.22 : -0.22, step ? -0.08 : 0.08);
-      torso.position.y = torsoRest.py + tap * 0.02;
+      var side = goggles ? sway * 0.28 : sway * 0.05;
+      torso.rotation.set(-0.42 - tap * 0.1, side * 0.45, side);
+      torso.position.y = torsoRest.py + tap * 0.03;
     }
     if (belly && belly.userData.rest) {
       var bellyRest = belly.userData.rest;
@@ -491,16 +495,22 @@
     }
     if (head) {
       var headRest = head.userData.rest || remember(head).userData.rest;
-      head.rotation.set(0.04, 0, step ? 0.14 : -0.14);
-      head.position.y = headRest.py + tap * 0.03;
+      head.rotation.set(0.16, goggles ? -sway * 0.2 : 0, goggles ? sway * 0.38 : sway * 0.06);
+      head.position.y = headRest.py + tap * 0.02;
     }
-    if (legL) legL.rotation.set(step === 0 ? -0.95 * tap : 0.22, 0, 0);
-    if (legR) legR.rotation.set(step === 1 ? -0.95 * tap : 0.22, 0, 0);
-    if (armL) {
-      var wipe = t * 4.4;
-      armL.rotation.set(-1.2 + Math.sin(wipe) * 0.48, Math.cos(wipe) * 0.6, 0.25);
+    var heel = 0.2 + tap * 0.95;
+    var plant = -0.22 + tap * 0.08;
+    if (legL) legL.rotation.set(step === 0 ? heel : plant, 0, step === 0 ? 0.05 : 0);
+    if (legR) legR.rotation.set(step === 1 ? heel : plant, 0, step === 1 ? -0.05 : 0);
+    if (goggles) {
+      if (armL) armL.rotation.set(-2.25, 0.2, -0.78);
+      if (armR) armR.rotation.set(-2.25, -0.2, 0.78);
+    } else {
+      var swing = Math.sin(beat * Math.PI);
+      var ax = 0.45 - swing * 1.05;
+      if (armL) armL.rotation.set(ax, 0.08, 0.28);
+      if (armR) armR.rotation.set(ax, -0.08, -0.28);
     }
-    if (armR) armR.rotation.set(-0.35 + swing * 0.85, 0, -0.45 - swing * 0.55);
   }
 
   window.GameCharacters = {

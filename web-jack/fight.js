@@ -15,7 +15,7 @@
   var FALL_MAX_SPEED = 14;
   var KICK_RATE = 7;
   var KICK_CYCLES = 3;
-  var HITS = { punch: 12, zap: 18, yank: 24 };
+  var HITS = { punch: 12, zap: 18, yank: 24, pistol: 10, shotgun: 28, rifle: 4 };
 
   function three() {
     return root.THREE;
