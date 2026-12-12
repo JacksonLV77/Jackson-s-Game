@@ -506,8 +506,8 @@
     if (legL) legL.rotation.set(step === 0 ? heel : plant, 0, step === 0 ? 0.05 : 0);
     if (legR) legR.rotation.set(step === 1 ? heel : plant, 0, step === 1 ? -0.05 : 0);
     if (goggles) {
-      if (armL) armL.rotation.set(-2.35, 0.12, -0.22);
-      if (armR) armR.rotation.set(-2.35, -0.12, 0.22);
+      if (armL) armL.rotation.set(2.2, 0.05, 0.35);
+      if (armR) armR.rotation.set(2.2, -0.05, -0.35);
     } else {
       var swing = Math.sin(beat * Math.PI);
       var ax = 0.45 - swing * 1.05;

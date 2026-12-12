@@ -1408,10 +1408,6 @@
     if (boss.phase === 'done') {
       danceT += dt;
       Chars.setDancePose(jack, danceT);
-      if (!updateCamera.griddyTurned) {
-        jack.rotation.y += Math.PI;
-        updateCamera.griddyTurned = true;
-      }
       if (crosshairEl) crosshairEl.hidden = true;
       if (weaponChipEl) weaponChipEl.classList.remove('aiming');
       if (heldGuns) {
@@ -1812,23 +1808,32 @@
     eye.set(player.position.x, player.position.y + 1.5, player.position.z);
     if (phase === 'done') {
       if (!updateCamera.griddyCam) {
-        var yaw = jack.rotation.y;
-        var fx = Math.sin(yaw);
-        var fz = Math.cos(yaw);
         updateCamera.griddyCam = {
-          x: player.position.x + fx * 3.15,
-          y: player.position.y + 1.36,
-          z: player.position.z + fz * 3.15,
-          lx: player.position.x,
-          ly: player.position.y + 1.22,
-          lz: player.position.z
+          x: player.position.x + 1.85,
+          z: player.position.z + 0.28
         };
       }
       var gcam = updateCamera.griddyCam;
-      camPos.set(gcam.x, gcam.y, gcam.z);
-      camLook.set(gcam.lx, gcam.ly, gcam.lz);
-      camera.position.copy(camPos);
-      camera.lookAt(camLook);
+      var head = jack.getObjectByName('head');
+      if (head) {
+        var headPos = updateCamera._head || (updateCamera._head = new T.Vector3());
+        var nose = updateCamera._nose || (updateCamera._nose = new T.Vector3());
+        head.updateMatrixWorld(true);
+        headPos.set(0, 0.16, 0).applyMatrix4(head.matrixWorld);
+        nose.set(0, 0.15, 0.28).applyMatrix4(head.matrixWorld);
+        var faceX = nose.x - headPos.x;
+        var faceZ = nose.z - headPos.z;
+        var aimX = gcam.x - headPos.x;
+        var aimZ = gcam.z - headPos.z;
+        var delta = Math.atan2(aimX, aimZ) - Math.atan2(faceX, faceZ);
+        jack.rotation.y += Math.atan2(Math.sin(delta), Math.cos(delta));
+        head.updateMatrixWorld(true);
+        nose.set(0, 0.15, 0.28).applyMatrix4(head.matrixWorld);
+        camPos.set(gcam.x, nose.y, gcam.z);
+        camLook.set(nose.x, nose.y, nose.z);
+        camera.position.copy(camPos);
+        camera.lookAt(camLook);
+      }
       return;
     } else if (phase === 'stumble' || phase === 'fall' || phase === 'stuck') {
       updateCamera.griddyCam = null;
