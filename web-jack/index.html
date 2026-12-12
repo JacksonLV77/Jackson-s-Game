@@ -1825,10 +1825,10 @@
         var faceZ = nose.z - headPos.z;
         var aimX = gcam.x - headPos.x;
         var aimZ = gcam.z - headPos.z;
-        var delta = Math.atan2(aimX, aimZ) - Math.atan2(faceX, faceZ);
+        var delta = Math.atan2(aimX, aimZ) - Math.atan2(faceX, faceZ) - Math.PI;
         jack.rotation.y += Math.atan2(Math.sin(delta), Math.cos(delta));
         head.updateMatrixWorld(true);
-        nose.set(0, 0.15, 0.28).applyMatrix4(head.matrixWorld);
+        nose.set(0, 0.15, -0.28).applyMatrix4(head.matrixWorld);
         camPos.set(gcam.x, nose.y, gcam.z);
         camLook.set(nose.x, nose.y, nose.z);
         camera.position.copy(camPos);
