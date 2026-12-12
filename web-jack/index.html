@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Web Jack Saves Miami</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect fill='%231e9d45' width='16' height='16' rx='3'/%3E%3Cpath fill='%23ffd400' d='M8 2 L10 7 H14 L11 10 L12 15 L8 12 L4 15 L5 10 L2 7 H6 Z'/%3E%3C/svg%3E">
+<style>
+  [hidden] { display: none !important; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: #7ec8ff;
+    font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: none;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+  }
+  button { touch-action: manipulation; }
+  #view {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+  #hud {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+  }
+  #titleChip {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    background: #fffdf6;
+    color: #14315c;
+    border: 4px solid #1d4e89;
+    border-radius: 16px;
+    padding: 8px 14px 6px;
+    font-weight: 900;
+    font-size: clamp(1.2rem, 3vw, 1.7rem);
+    letter-spacing: 0.04em;
+    box-shadow: 0 4px 0 #1d4e89;
+  }
+  #titleChip span {
+    display: block;
+    font-size: 0.62em;
+    letter-spacing: 0;
+    color: #19a15a;
+  }
+  #bossBar {
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(420px, 70vw);
+    background: #fffdf6;
+    border: 4px solid #14315c;
+    border-radius: 18px;
+    padding: 8px 12px 10px;
+    box-shadow: 0 4px 0 #14315c;
+    text-align: center;
+  }
+  #bossName {
+    font-weight: 900;
+    color: #14315c;
+    font-size: clamp(1rem, 2.6vw, 1.35rem);
+    letter-spacing: 0.06em;
+  }
+  #bossTrack {
+    margin-top: 6px;
+    height: 22px;
+    border-radius: 999px;
+    background: #e7eef8;
+    border: 3px solid #14315c;
+    overflow: hidden;
+  }
+  #bossFill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #ff5d8f, #ffd84a);
+    border-radius: 999px;
+  }
+  #prompt {
+    position: absolute;
+    top: 112px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 26;
+    max-width: min(720px, 94vw);
+    background: #ffe566;
+    color: #14315c;
+    border: 4px solid #14315c;
+    border-radius: 18px;
+    padding: 8px 18px;
+    font-weight: 900;
+    font-size: clamp(1.15rem, 2.6vw, 1.55rem);
+    line-height: 1.25;
+    white-space: nowrap;
+    text-align: center;
+    box-shadow: 0 4px 0 #14315c;
+  }
+  #helpbar {
+    position: absolute;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    width: min(920px, 96vw);
+    background: #fffdf6;
+    color: #14315c;
+    border: 4px solid #1d4e89;
+    border-radius: 18px;
+    padding: 10px 16px;
+    font-weight: 800;
+    font-size: clamp(0.95rem, 2.2vw, 1.2rem);
+    line-height: 1.35;
+    text-align: center;
+    box-shadow: 0 4px 0 #1d4e89;
+  }
+  #whoops {
+    position: absolute;
+    top: 42%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #ffffff;
+    color: #14315c;
+    border: 5px solid #19a15a;
+    border-radius: 20px;
+    padding: 12px 22px;
+    font-weight: 900;
+    font-size: clamp(1.4rem, 4vw, 2rem);
+  }
+  #pointer {
+    position: fixed;
+    z-index: 18;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    pointer-events: none;
+  }
+  #pointerArrow {
+    font-size: 64px;
+    font-weight: 900;
+    line-height: 0.8;
+    color: #ff3b6b;
+    text-shadow: 0 4px 0 #fffdf6, 3px 3px 0 #14315c;
+  }
+  #pointerLabel {
+    display: inline-block;
+    margin-top: 2px;
+    background: #ffe566;
+    color: #14315c;
+    border: 3px solid #14315c;
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-weight: 900;
+    font-size: 16px;
+    letter-spacing: 0.04em;
+  }
+  .pop {
+    position: fixed;
+    left: 50%;
+    top: 38%;
+    z-index: 36;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    font-weight: 900;
+    font-size: clamp(2.4rem, 8vw, 4.5rem);
+    color: #ff3b6b;
+    text-shadow: 0 4px 0 #fffdf6, 3px 3px 0 #14315c;
+    animation: popUp 0.7s ease forwards;
+  }
+  #yeowch:not([hidden]) {
+    animation: yeow 0.28s ease-in-out infinite alternate;
+  }
+  #savedBanner:not([hidden]) {
+    animation: bannerIn 0.45s ease-out;
+  }
+  @keyframes popUp {
+    0% { transform: translate(-50%, -20%) scale(0.6); opacity: 0; }
+    20% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+    100% { transform: translate(-50%, -90%) scale(1); opacity: 0; }
+  }
+  @keyframes yeow {
+    from { transform: translate(-50%, -50%) rotate(-8deg) scale(1); }
+    to { transform: translate(-50%, -58%) rotate(7deg) scale(1.08); }
+  }
+  @keyframes bannerIn {
+    from { transform: translateX(-50%) scale(0.7); }
+    to { transform: translateX(-50%) scale(1); }
+  }
+  #touchUi { display: none; }
+  body.touch-device #touchUi { display: block; }
+  body.touch-device #helpbar { display: none; }
+  body.touch-device #controlsHelp,
+  body.touch-device #arrowHint { display: none !important; }
+  body.touch-device #startScreen { padding: 10px !important; align-items: center; }
+  body.touch-device #startScreen > div { padding: 12px 14px 16px !important; }
+  body.touch-device #startScreen h1 { font-size: 2.3rem !important; margin-bottom: 4px !important; }
+  body.touch-device #objective { margin-bottom: 8px !important; font-size: 1.2rem !important; }
+  body.touch-device #titleChip {
+    top: calc(8px + env(safe-area-inset-top));
+    left: calc(8px + env(safe-area-inset-left));
+    font-size: 1.05rem;
+    padding: 6px 10px 4px;
+  }
+  body.touch-device #bossBar {
+    top: calc(8px + env(safe-area-inset-top));
+    width: min(300px, 42vw);
+    padding: 6px 10px 8px;
+  }
+  body.touch-device #prompt {
+    top: calc(96px + env(safe-area-inset-top));
+    font-size: 1.05rem;
+    padding: 6px 14px;
+    white-space: nowrap;
+  }
+  #lookCatcher {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 54%;
+    z-index: 24;
+    touch-action: none;
+  }
+  #stickZone {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 46%;
+    z-index: 24;
+    touch-action: none;
+  }
+  #stickBase {
+    position: absolute;
+    left: calc(28px + env(safe-area-inset-left));
+    bottom: calc(28px + env(safe-area-inset-bottom));
+    width: 132px;
+    height: 132px;
+    border-radius: 50%;
+    background: rgba(255, 253, 246, 0.38);
+    border: 4px solid rgba(20, 49, 92, 0.8);
+    box-shadow: 0 4px 0 rgba(20, 49, 92, 0.35);
+  }
+  #stickNub {
+    position: absolute;
+    left: 38px;
+    top: 38px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: rgba(255, 229, 102, 0.85);
+    border: 4px solid #14315c;
+  }
+  #touchButtons {
+    position: fixed;
+    right: calc(14px + env(safe-area-inset-right));
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    z-index: 26;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: min(236px, 36vw);
+    touch-action: none;
+  }
+  .tbtn {
+    appearance: none;
+    margin: 0;
+    min-height: 64px;
+    padding: 8px 6px;
+    border-radius: 18px;
+    border: 4px solid rgba(20, 49, 92, 0.9);
+    background: rgba(255, 253, 246, 0.58);
+    color: #14315c;
+    font: 900 1.15rem "Trebuchet MS", "Segoe UI", sans-serif;
+    letter-spacing: 0.04em;
+    box-shadow: 0 4px 0 rgba(20, 49, 92, 0.35);
+  }
+  .tbtn.held { transform: translateY(2px); box-shadow: 0 2px 0 rgba(20, 49, 92, 0.35); }
+  #btnSwing {
+    grid-column: 1 / -1;
+    min-height: 74px;
+    font-size: 1.45rem;
+    background: rgba(255, 229, 102, 0.72);
+  }
+  #btnJump { background: rgba(25, 161, 90, 0.62); color: #fff; }
+  #btnPunch { background: rgba(255, 59, 107, 0.62); color: #fff; }
+  #btnZap { background: rgba(47, 111, 237, 0.62); color: #fff; }
+  #btnYank { background: rgba(255, 138, 0, 0.7); color: #1a1a1a; }
+  #btnHeal { background: rgba(46, 196, 182, 0.72); color: #14315c; }
+  #btnBike { background: rgba(255, 229, 102, 0.78); color: #14315c; }
+  body.touch-device .tbtn { min-height: 48px; font-size: 0.95rem; padding: 4px; }
+  body.touch-device #btnSwing { min-height: 56px; font-size: 1.2rem; }
+  #hpChip {
+    position: absolute;
+    top: 86px;
+    left: 16px;
+    z-index: 20;
+    min-width: 148px;
+    background: #fffdf6;
+    color: #14315c;
+    border: 4px solid #19a15a;
+    border-radius: 14px;
+    padding: 4px 8px 6px;
+    font-weight: 900;
+    font-size: 0.95rem;
+    box-shadow: 0 3px 0 #19a15a;
+  }
+  #hpTrack {
+    margin-top: 3px;
+    height: 12px;
+    border-radius: 999px;
+    background: #e7eef8;
+    border: 2px solid #14315c;
+    overflow: hidden;
+  }
+  #hpFill { height: 100%; width: 100%; background: #19a15a; }
+  #startScreen { align-items: flex-start !important; padding-top: 12px !important; }
+  #startScreen > div { max-height: calc(100vh - 24px); overflow: auto; }
+  #controlsHelp {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 14px;
+    font-size: 0.98rem !important;
+    line-height: 1.3 !important;
+    max-width: 560px !important;
+  }
+  #heroPick { display: flex; gap: 8px; justify-content: center; margin: 0 0 10px; }
+  .heroCard {
+    flex: 1;
+    max-width: 190px;
+    border: 4px solid #1d4e89;
+    border-radius: 14px;
+    background: #fffdf6;
+    color: #14315c;
+    font: 900 1rem "Trebuchet MS", "Segoe UI", sans-serif;
+    padding: 8px 6px;
+    cursor: pointer;
+  }
+  .heroCard small { display: block; font-weight: 800; font-size: 0.78rem; }
+  .heroCard.on { background: #ffe566; }
+  body.touch-device #hpChip {
+    top: calc(58px + env(safe-area-inset-top));
+    left: calc(8px + env(safe-area-inset-left));
+    font-size: 0.85rem;
+  }
+  #turnOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: linear-gradient(#79d2ff, #ffe7a3);
+    text-align: center;
+  }
+  body.touch-device.portrait #turnOverlay { display: flex; }
+  .turn-card {
+    background: #fffdf6;
+    border: 8px solid #1d4e89;
+    border-radius: 28px;
+    padding: 28px 22px;
+    box-shadow: 0 12px 0 #1d4e89;
+    color: #14315c;
+  }
+  .turn-icon {
+    width: 72px;
+    height: 112px;
+    margin: 0 auto 16px;
+    border: 6px solid #14315c;
+    border-radius: 16px;
+    transform: rotate(90deg);
+    background: #ffe566;
+  }
+  .turn-card h2 {
+    margin: 0 0 8px;
+    font-size: clamp(1.8rem, 7vw, 2.6rem);
+  }
+  .turn-card p { margin: 0; font-size: 1.25rem; font-weight: 800; }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="hud">
+  <div id="titleChip">WEB JACK<span>Save Miami</span></div>
+  <div id="hpChip">YOU <span id="hpText">200</span><div id="hpTrack"><div id="hpFill"></div></div></div>
+  <div id="bossBar">
+    <div id="bossName">BIG HORN</div>
+    <div id="bossTrack"><div id="bossFill"></div></div>
+  </div>
+  <div id="prompt">Follow the arrow to Big Horn!</div>
+  <div id="helpbar">Arrows or WASD run &nbsp;·&nbsp; Space jump &nbsp;·&nbsp; Hold Shift or left mouse to swing<br>Q punch &nbsp;·&nbsp; F heal &nbsp;·&nbsp; V bike &nbsp;·&nbsp; R zap &nbsp;·&nbsp; E yank</div>
+  <div id="whoops" hidden>Whoops! Back to the safehouse!</div>
+</div>
+<div id="pointer" hidden>
+  <div id="pointerArrow">▲</div>
+  <div id="pointerLabel">BIG HORN</div>
+</div>
+<div id="touchUi">
+  <div id="lookCatcher" data-zone="look"></div>
+  <div id="stickZone" data-zone="stick">
+    <div id="stickBase"><div id="stickNub"></div></div>
+  </div>
+  <div id="touchButtons">
+    <button type="button" class="tbtn" id="btnSwing" data-touch="swing">SWING</button>
+    <button type="button" class="tbtn" id="btnJump" data-touch="jump">JUMP</button>
+    <button type="button" class="tbtn" id="btnPunch" data-touch="punch">PUNCH</button>
+    <button type="button" class="tbtn" id="btnZap" data-touch="zap">ZAP</button>
+    <button type="button" class="tbtn" id="btnYank" data-touch="yank">YANK</button>
+    <button type="button" class="tbtn" id="btnHeal" data-touch="heal">HEAL</button>
+    <button type="button" class="tbtn" id="btnBike" data-touch="bike">BIKE</button>
+  </div>
+</div>
+<div id="turnOverlay">
+  <div class="turn-card">
+    <div class="turn-icon"></div>
+    <h2>Turn your phone sideways</h2>
+    <p>Web Jack likes a wide screen.</p>
+  </div>
+</div>
+
+<script src="three.min.js"></script>
+<script src="characters.js"></script>
+<script src="city-swing.js"></script>
+<script src="fight.js"></script>
+<script src="collide.js"></script>
+<script src="hero-head.js"></script>
+<script src="heroes-v3.js"></script>
+<script src="map-v3.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  if (!window.THREE || !window.CitySwing || !window.RooftopFight || !window.GameCharacters || !window.CityCollide || !window.GameHeroes || !window.GameMap) {
+    throw new Error('Web Jack needs three.min.js, characters.js, city-swing.js, fight.js, collide.js, heroes-v3.js, and map-v3.js in the same folder.');
+  }
+
+  var T = window.THREE;
+  var City = window.CitySwing;
+  var Fight = window.RooftopFight;
+  var Chars = window.GameCharacters;
+  var Heroes = window.GameHeroes;
+  var GameMap = window.GameMap;
+
+  var canvas = document.getElementById('view');
+  var touchDevice = (navigator.maxTouchPoints || 0) > 0 ||
+    (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  var pixelCap = touchDevice ? 1.5 : 2;
+  if (touchDevice) document.body.classList.add('touch-device');
+  var renderer = new T.WebGLRenderer({
+    canvas: canvas,
+    antialias: !touchDevice,
+    alpha: false,
+    powerPreference: 'default',
+    failIfMajorPerformanceCaveat: false,
+    preserveDrawingBuffer: !touchDevice
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, pixelCap));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = false;
+  renderer.setClearColor(0x7ec8ff, 1);
+
+  var scene = new T.Scene();
+  var camera = new T.PerspectiveCamera(64, window.innerWidth / Math.max(1, window.innerHeight), 0.12, 1600);
+
+  var city = City.buildCity(scene);
+  scene.add(new T.AmbientLight(0xfff6ea, 0.38));
+  if (touchDevice && scene.fog) {
+    scene.fog.near = 70;
+    scene.fog.far = 240;
+  }
+
+  var tallest = city.respawnPoints[0];
+  var ri;
+  for (ri = 1; ri < city.respawnPoints.length; ri++) {
+    if (city.respawnPoints[ri].y > tallest.y) tallest = city.respawnPoints[ri];
+  }
+  var arenaOrigin = { x: tallest.x, y: tallest.y + 12, z: tallest.z };
+  var arena = Fight.buildArena(scene, arenaOrigin);
+  if (arena.bomb && arena.bomb.userData) arena.bomb.userData.explodes = false;
+  // The cartoon bomb is huge. Park it on the side deck, in front of the start
+  // camera, so the whole face stays in the city instead of clipping the lens.
+  if (arena.bomb) {
+    arena.bomb.position.set(-11, 0, 6);
+    arena.bomb.rotation.y = Math.atan2(11, -30);
+  }
+
+  addMasts(scene, city.buildings, arenaOrigin.x, arenaOrigin.y, arenaOrigin.z);
+  var world = GameMap.dress(scene, city);
+
+  var jack = Chars.buildWebJack();
+  jack.scale.setScalar(1.48);
+  scene.add(jack);
+
+  var horn = Chars.buildBigHorn();
+  var hornScale = 7.35;
+  horn.scale.setScalar(hornScale);
+  scene.add(horn);
+
+  var boss = Fight.makeBoss(100);
+  boss.pos.set(world.cage.x, world.floor.y, world.cage.z);
+
+  var glassSaved = arena.glassMeshes.map(function (mesh) {
+    return {
+      x: mesh.position.x, y: mesh.position.y, z: mesh.position.z,
+      rx: mesh.rotation.x, ry: mesh.rotation.y, rz: mesh.rotation.z,
+      opacity: mesh.material.opacity,
+      transparent: mesh.material.transparent,
+      visible: mesh.visible
+    };
+  });
+
+  var pom = arena.bomb.getObjectByName('unlitFuse');
+  var sparks = [];
+  var si;
+  for (si = 0; si < 8; si++) {
+    var spark = new T.Mesh(
+      new T.SphereGeometry(0.14, 6, 6),
+      new T.MeshBasicMaterial({ color: 0xfff3a0 })
+    );
+    spark.visible = false;
+    if (pom) pom.add(spark);
+    sparks.push(spark);
+  }
+
+  var web = new T.Mesh(
+    new T.CylinderGeometry(0.055, 0.055, 1, 6),
+    new T.MeshBasicMaterial({ color: 0xf7fbff })
+  );
+  web.visible = false;
+  scene.add(web);
+  var anchorBall = new T.Mesh(
+    new T.SphereGeometry(0.38, 10, 8),
+    new T.MeshBasicMaterial({ color: 0xffe14a })
+  );
+  anchorBall.visible = false;
+  scene.add(anchorBall);
+
+  var marker = new T.Mesh(
+    new T.ConeGeometry(0.55, 1.25, 8),
+    new T.MeshBasicMaterial({ color: 0xffe14a })
+  );
+  marker.rotation.x = Math.PI;
+  scene.add(marker);
+
+  var blob = new T.Mesh(
+    new T.CircleGeometry(0.62, 16),
+    new T.MeshBasicMaterial({ color: 0x14315c, transparent: true, opacity: 0.22, depthWrite: false })
+  );
+  blob.rotation.x = -Math.PI / 2;
+  scene.add(blob);
+
+  var stars = new T.Group();
+  stars.visible = false;
+  var starColors = [0xffe14a, 0xfffaf0, 0xffd84a];
+  for (si = 0; si < 5; si++) {
+    stars.add(makeStar(starColors[si % starColors.length]));
+  }
+  scene.add(stars);
+
+  var confetti = [];
+  var confettiColors = [0xff5d8f, 0xffd84a, 0x7dffb3, 0x7ec8ff, 0xff8a3d, 0xfff6ea];
+
+  var start = new T.Vector3(world.spawn.x, world.spawn.y, world.spawn.z);
+  var player = {
+    position: start.clone(),
+    velocity: new T.Vector3(),
+    yaw: world.spawn.yaw,
+    grounded: true
+  };
+  jack.position.copy(player.position);
+
+  var swing = { attached: false, anchor: null };
+  var coyote = 0.2;
+  var jumpBuffer = 0;
+  var punchT = 0;
+  var zapT = 0;
+  var yankT = 0;
+  var cdPunch = 0;
+  var cdZap = 0;
+  var cdYank = 0;
+  var runPhase = 0;
+  var hitFlash = 0;
+  var shake = 0;
+  var orbitAng = 0.4;
+  var danceT = 0;
+  var playing = false;
+  var justStarted = false;
+  var celebrated = false;
+  var whoopsT = 0;
+  var clock = 0;
+  var camFx0 = Math.sin(player.yaw);
+  var camFz0 = Math.cos(player.yaw);
+  var camPos = new T.Vector3(start.x, start.y + 2.2, start.z);
+  var camLook = new T.Vector3(start.x + camFx0 * 2, start.y + 1.4, start.z + camFz0 * 2);
+  camera.position.copy(camPos);
+  camera.lookAt(camLook);
+
+  var down = {};
+  var pressed = {};
+  var mouse = { left: false, leftAt: 0, dx: 0, tap: false, right: false, mid: false };
+  var gpPrev = {};
+  var joy = { id: null, x: 0, y: 0 };
+  var lookTouch = { id: null, lastX: 0, dx: 0 };
+  var touchHold = { swing: false };
+  var touchEdge = { jump: false, punch: false, zap: false, yank: false, heal: false, bike: false };
+  var moveSm = { x: 0, z: 0 };
+  var playerHp = 200;
+  var maxHp = 200;
+  var cageLeft = 30;
+  var mounted = false;
+  var heroChoice = 'street';
+  var selectLatch = false;
+  var bossHitCd = 0.4;
+  var hpTextEl = document.getElementById('hpText');
+  var hpFillEl = document.getElementById('hpFill');
+  var touchMap = {};
+
+  var promptEl = document.getElementById('prompt');
+  var helpEl = document.getElementById('helpbar');
+  var whoopsEl = document.getElementById('whoops');
+  var fillEl = document.getElementById('bossFill');
+  var nameEl = document.getElementById('bossName');
+  var barEl = document.getElementById('bossBar');
+  var pointerEl = document.getElementById('pointer');
+  var pointerArrow = document.getElementById('pointerArrow');
+  var titleEl = document.getElementById('titleChip');
+
+  document.body.insertAdjacentHTML('beforeend', Fight.uiHtml());
+  var startScreen = document.getElementById('startScreen');
+  var playBtn = document.getElementById('playBtn');
+  var againBtn = document.getElementById('againBtn');
+  var savedBanner = document.getElementById('savedBanner');
+  var yeowchEl = document.getElementById('yeowch');
+  var helpBox = document.getElementById('controlsHelp');
+  if (helpBox) {
+    helpBox.innerHTML =
+      '<div>Arrows or W A S D — run</div>' +
+      '<div>Mouse — look around</div>' +
+      '<div>Space — jump</div>' +
+      '<div>Hold Shift, C, or left mouse — web swing</div>' +
+      '<div>Q or a quick click — punch</div>' +
+      '<div>F — heal 5</div>' +
+      '<div>V or G — motorcycle</div>' +
+      '<div>R or right mouse — web zap</div>' +
+      '<div>E or middle mouse — web yank</div>' +
+      '<div>Gamepad — stick, A jump, X punch, B zap, Y yank, trigger swing, Back heal, Start bike</div>' +
+      '<div style="margin-top:8px;font-weight:800;">Big Horn is caged for 30 seconds.</div>' +
+      '<div>The big bomb never blows up.</div>';
+  }
+  if (touchDevice && helpBox) {
+    helpBox.insertAdjacentHTML('beforeend', '<div>Phone: stick runs, drag the right side to look, tap the big buttons.</div>');
+  }
+  var arrowHint = document.getElementById('arrowHint');
+  if (arrowHint) {
+    arrowHint.insertAdjacentHTML('beforeend', '<div style="font-size:clamp(1.05rem,3vw,1.3rem);">W A S D works too. Follow the big arrow.</div>');
+  }
+
+  var objectiveEl = document.getElementById('objective');
+  if (objectiveEl) objectiveEl.textContent = 'Stop Big Horn. You get 30 seconds, then he gets out.';
+  if (playBtn && playBtn.parentNode) {
+    var picker = document.createElement('div');
+    picker.id = 'heroPick';
+    picker.innerHTML =
+      '<button type="button" class="heroCard on" data-hero="street">Hero 1<small>Street Jack</small></button>' +
+      '<button type="button" class="heroCard" data-hero="photo">Hero 2<small>Picture head</small></button>';
+    var helpHost = document.getElementById('controlsHelp');
+    (helpHost || playBtn).parentNode.insertBefore(picker, helpHost || playBtn);
+    var cards = picker.querySelectorAll('.heroCard');
+    for (var ci = 0; ci < cards.length; ci++) {
+      cards[ci].addEventListener('click', function (ev) {
+        heroChoice = ev.currentTarget.getAttribute('data-hero') || 'street';
+        var k;
+        for (k = 0; k < cards.length; k++) {
+          if (cards[k].getAttribute('data-hero') === heroChoice) cards[k].classList.add('on');
+          else cards[k].classList.remove('on');
+        }
+      });
+    }
+  }
+
+  playBtn.addEventListener('click', function () { beginPlay(); });
+  againBtn.addEventListener('click', function () { restart(); });
+
+  window.addEventListener('resize', onResize);
+  window.addEventListener('keydown', function (e) {
+    if (!down[e.code]) pressed[e.code] = true;
+    down[e.code] = true;
+    var block = {
+      Space: 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1,
+      KeyW: 1, KeyA: 1, KeyS: 1, KeyD: 1
+    };
+    if (block[e.code]) e.preventDefault();
+  });
+  window.addEventListener('keyup', function (e) { down[e.code] = false; });
+  window.addEventListener('mousemove', function (e) {
+    if (!playing || boss.phase !== 'fight') return;
+    mouse.dx += e.movementX || 0;
+  });
+  window.addEventListener('mousedown', function (e) {
+    if (e.target && e.target.closest && e.target.closest('button')) return;
+    if (e.button === 0) {
+      mouse.left = true;
+      mouse.leftAt = performance.now();
+    } else if (e.button === 2) {
+      mouse.right = true;
+    } else if (e.button === 1) {
+      mouse.mid = true;
+    }
+  });
+  window.addEventListener('mouseup', function (e) {
+    if (e.button === 0) {
+      if (mouse.left && performance.now() - mouse.leftAt < 220) mouse.tap = true;
+      mouse.left = false;
+    }
+  });
+  window.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  window.addEventListener('blur', function () {
+    down = {};
+    mouse.left = false;
+    releaseAllTouches();
+  });
+
+  function stickCenter() {
+    var base = document.getElementById('stickBase');
+    var r = base.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, max: r.width * 0.34 };
+  }
+
+  function moveStick(clientX, clientY) {
+    var c = stickCenter();
+    var dx = clientX - c.x;
+    var dy = clientY - c.y;
+    var len = Math.sqrt(dx * dx + dy * dy) || 1;
+    var scale = len > c.max ? c.max / len : 1;
+    dx *= scale;
+    dy *= scale;
+    var nub = document.getElementById('stickNub');
+    nub.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    var mag = Math.sqrt(dx * dx + dy * dy) / c.max;
+    if (mag < 0.18) {
+      joy.x = 0;
+      joy.y = 0;
+    } else {
+      joy.x = -dx / c.max;
+      joy.y = -dy / c.max;
+    }
+  }
+
+  function resetStick() {
+    joy.id = null;
+    joy.x = 0;
+    joy.y = 0;
+    var nub = document.getElementById('stickNub');
+    if (nub) nub.style.transform = 'translate(0,0)';
+  }
+
+  function releaseAllTouches() {
+    resetStick();
+    lookTouch.id = null;
+    touchHold.swing = false;
+    touchMap = {};
+    var heldBtns = document.querySelectorAll('.tbtn.held');
+    var i;
+    for (i = 0; i < heldBtns.length; i++) heldBtns[i].classList.remove('held');
+  }
+
+  function touchTarget(touch) {
+    var el = document.elementFromPoint(touch.clientX, touch.clientY);
+    if (!el || !el.closest) return null;
+    return el.closest('[data-touch], [data-zone]');
+  }
+
+  function beginTouch(touch) {
+    var zone = touchTarget(touch);
+    var kind = zone && zone.getAttribute('data-touch');
+    var area = zone && zone.getAttribute('data-zone');
+    if (kind) {
+      touchMap[touch.identifier] = kind;
+      var btn = document.querySelector('[data-touch="' + kind + '"]');
+      if (btn) btn.classList.add('held');
+      if (kind === 'swing') touchHold.swing = true;
+      else if (touchEdge.hasOwnProperty(kind)) touchEdge[kind] = true;
+      return;
+    }
+    if (area === 'stick') {
+      touchMap[touch.identifier] = 'stick';
+      joy.id = touch.identifier;
+      moveStick(touch.clientX, touch.clientY);
+      return;
+    }
+    touchMap[touch.identifier] = 'look';
+    lookTouch.id = touch.identifier;
+    lookTouch.lastX = touch.clientX;
+  }
+
+  function moveTouch(touch) {
+    var role = touchMap[touch.identifier];
+    if (role === 'stick') moveStick(touch.clientX, touch.clientY);
+    else if (role === 'look') {
+      lookTouch.dx += touch.clientX - lookTouch.lastX;
+      lookTouch.lastX = touch.clientX;
+    }
+  }
+
+  function endTouch(touch) {
+    var role = touchMap[touch.identifier];
+    delete touchMap[touch.identifier];
+    if (role === 'stick') resetStick();
+    else if (role === 'look' && lookTouch.id === touch.identifier) lookTouch.id = null;
+    else if (role === 'swing') {
+      touchHold.swing = false;
+      var swingBtn = document.getElementById('btnSwing');
+      if (swingBtn) swingBtn.classList.remove('held');
+    } else if (role) {
+      var btn = document.querySelector('[data-touch="' + role + '"]');
+      if (btn) btn.classList.remove('held');
+    }
+  }
+
+  document.addEventListener('touchstart', function (e) {
+    if (!touchDevice) return;
+    if (e.target && e.target.closest && e.target.closest('#startScreen, #againBtn')) return;
+    if (e.cancelable) e.preventDefault();
+    var i;
+    for (i = 0; i < e.changedTouches.length; i++) beginTouch(e.changedTouches[i]);
+  }, { passive: false });
+  document.addEventListener('touchmove', function (e) {
+    if (!touchDevice) return;
+    if (e.cancelable) e.preventDefault();
+    var i;
+    for (i = 0; i < e.changedTouches.length; i++) moveTouch(e.changedTouches[i]);
+  }, { passive: false });
+  document.addEventListener('touchend', function (e) {
+    if (!touchDevice) return;
+    var i;
+    for (i = 0; i < e.changedTouches.length; i++) endTouch(e.changedTouches[i]);
+  });
+  document.addEventListener('touchcancel', function (e) {
+    if (!touchDevice) return;
+    var i;
+    for (i = 0; i < e.changedTouches.length; i++) endTouch(e.changedTouches[i]);
+  });
+  window.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+  window.addEventListener('orientationchange', updateOrient);
+  updateOrient();
+
+  function applyHero() {
+    var pos = jack.position.clone();
+    var rotY = jack.rotation.y;
+    scene.remove(jack);
+    jack = Heroes.build(heroChoice);
+    jack.scale.setScalar(1.48);
+    jack.position.copy(pos);
+    jack.rotation.y = rotY;
+    scene.add(jack);
+  }
+
+  function beginPlay() {
+    if (playing) return;
+    applyHero();
+    playing = true;
+    justStarted = true;
+    if (startScreen) {
+      startScreen.hidden = true;
+      startScreen.style.display = 'none';
+    }
+    var gesture = !navigator.userActivation || navigator.userActivation.isActive;
+    if (gesture) {
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC && !beginPlay.audio) beginPlay.audio = new AC();
+        if (beginPlay.audio && beginPlay.audio.state === 'suspended') beginPlay.audio.resume();
+      } catch (err) {
+        beginPlay.audio = null;
+      }
+      if (touchDevice && document.fullscreenEnabled) {
+        var rootEl = document.documentElement;
+        var reqFs = rootEl.requestFullscreen || rootEl.webkitRequestFullscreen;
+        if (reqFs) {
+          try {
+            var fs = reqFs.call(rootEl);
+            if (fs && fs.catch) fs.catch(function () {});
+          } catch (err2) {}
+        }
+      }
+    }
+  }
+
+  function blip(freq, dur, type) {
+    var audio = beginPlay.audio;
+    if (!audio || audio.state !== 'running') return;
+    try {
+      var o = audio.createOscillator();
+      var g = audio.createGain();
+      o.type = type || 'square';
+      o.frequency.setValueAtTime(freq, audio.currentTime);
+      g.gain.setValueAtTime(0.045, audio.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + dur);
+      o.connect(g);
+      g.connect(audio.destination);
+      o.start();
+      o.stop(audio.currentTime + dur);
+    } catch (err) {}
+  }
+
+  function restart() {
+    restoreGlass();
+    boss = Fight.makeBoss(100);
+    boss.pos.set(world.cage.x, world.floor.y, world.cage.z);
+    cageLeft = 30;
+    playerHp = maxHp;
+    mounted = false;
+    bossHitCd = 0.4;
+    moveSm.x = 0;
+    moveSm.z = 0;
+    world.resetCage();
+    world.bike.position.copy(world.bikePark);
+    resetPose(horn);
+    resetPose(jack);
+    horn.scale.setScalar(hornScale);
+    player.position.copy(start);
+    player.velocity.set(0, 0, 0);
+    player.grounded = true;
+    swing.attached = false;
+    swing.anchor = null;
+    punchT = zapT = yankT = 0;
+    cdPunch = cdZap = cdYank = 0;
+    hitFlash = 0;
+    shake = 0;
+    danceT = 0;
+    orbitAng = 0.4;
+    celebrated = false;
+    coyote = 0.2;
+    clearConfetti();
+    stars.visible = false;
+    if (yeowchEl) yeowchEl.hidden = true;
+    if (savedBanner) savedBanner.hidden = true;
+    if (againBtn) againBtn.hidden = true;
+    if (pom && pom.material && pom.material.color) pom.material.color.setHex(0xfff3a0);
+    if (pom && pom.userData) pom.userData.lit = false;
+    jack.position.copy(player.position);
+    horn.position.copy(boss.pos);
+    horn.rotation.set(0, 0, 0);
+  }
+
+  function restoreGlass() {
+    var i;
+    for (i = 0; i < arena.glassMeshes.length; i++) {
+      var mesh = arena.glassMeshes[i];
+      var saved = glassSaved[i];
+      if (!mesh || !saved) continue;
+      mesh.position.set(saved.x, saved.y, saved.z);
+      mesh.rotation.set(saved.rx, saved.ry, saved.rz);
+      mesh.visible = saved.visible;
+      if (mesh.material) {
+        mesh.material.opacity = saved.opacity;
+        mesh.material.transparent = saved.transparent;
+      }
+      if (mesh.userData) mesh.userData.shattered = false;
+    }
+  }
+
+  function resetPose(root) {
+    var names = ['hip', 'torso', 'belly', 'head', 'armL', 'armR', 'legL', 'legR', 'horn'];
+    var i;
+    for (i = 0; i < names.length; i++) {
+      var obj = root.getObjectByName(names[i]);
+      if (!obj) continue;
+      obj.rotation.set(0, 0, 0);
+      var rest = obj.userData && obj.userData.rest;
+      if (rest) {
+        obj.position.set(rest.px, rest.py, rest.pz);
+        obj.scale.set(rest.sx, rest.sy, rest.sz);
+      }
+    }
+  }
+
+  function onResize() {
+    var w = window.innerWidth;
+    var h = Math.max(1, window.innerHeight);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, pixelCap));
+    renderer.setSize(w, h);
+    updateOrient();
+  }
+
+  function updateOrient() {
+    var portrait = window.innerHeight > window.innerWidth + 20;
+    document.body.classList.toggle('portrait', !!(touchDevice && portrait));
+  }
+
+  function held(code) { return !!down[code]; }
+  function hit(code) { return !!pressed[code]; }
+
+  function readGamepad() {
+    var pad = null;
+    var list = [];
+    try {
+      list = (navigator.getGamepads && navigator.getGamepads()) || [];
+    } catch (err) {
+      list = [];
+    }
+    var i;
+    for (i = 0; i < list.length; i++) {
+      if (list[i] && list[i].connected) { pad = list[i]; break; }
+    }
+    var out = { x: 0, y: 0, look: 0, jump: false, punch: false, zap: false, yank: false, swing: false };
+    if (!pad) return out;
+    function axis(n) {
+      var v = pad.axes && pad.axes[n] ? pad.axes[n] : 0;
+      return Math.abs(v) < 0.28 ? 0 : v;
+    }
+    function btn(n) {
+      var b = pad.buttons && pad.buttons[n];
+      if (!b) return false;
+      return !!(b.pressed || b.value > 0.45);
+    }
+    function edge(n) {
+      var now = btn(n);
+      var was = !!gpPrev[n];
+      gpPrev[n] = now;
+      return now && !was;
+    }
+    out.x = axis(0);
+    if (btn(15)) out.x += 1;
+    if (btn(14)) out.x -= 1;
+    out.y = axis(1);
+    if (btn(13)) out.y += 1;
+    if (btn(12)) out.y -= 1;
+    out.look = axis(2);
+    out.jump = edge(0);
+    out.zap = edge(1);
+    out.punch = edge(2);
+    out.yank = edge(3);
+    out.swing = btn(4) || btn(5) || btn(6) || btn(7);
+    out.heal = edge(8);
+    out.bike = edge(9);
+    return out;
+  }
+
+  function approach(cur, target, maxDelta) {
+    if (cur < target) return Math.min(target, cur + maxDelta);
+    if (cur > target) return Math.max(target, cur - maxDelta);
+    return cur;
+  }
+
+  function toggleBike() {
+    if (mounted) {
+      mounted = false;
+      return;
+    }
+    if (!player.grounded || swing.attached) return;
+    var dx = player.position.x - world.bike.position.x;
+    var dz = player.position.z - world.bike.position.z;
+    if (dx * dx + dz * dz < 14) {
+      mounted = true;
+      blip(210, 0.08, 'square');
+    } else {
+      popup('Get to the bike!', '#1d4e89');
+    }
+  }
+
+  function popup(text, color) {
+    var el = document.createElement('div');
+    el.className = 'pop';
+    el.textContent = text;
+    if (color) el.style.color = color;
+    document.body.appendChild(el);
+    setTimeout(function () {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    }, 720);
+  }
+
+  function tryHit(kind) {
+    if (!playing || boss.phase !== 'fight') return;
+    var reach = kind === 'punch' ? 9.5 : (kind === 'zap' ? 34 : 42);
+    var dx = player.position.x - boss.pos.x;
+    var dy = player.position.y - boss.pos.y;
+    var dz = player.position.z - boss.pos.z;
+    var dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    var onDeck = Math.abs(player.position.y - arenaOrigin.y) < 3 &&
+      Math.abs(player.position.x - arenaOrigin.x) < 22 &&
+      Math.abs(player.position.z - arenaOrigin.z) < 22;
+    if (dist > reach && !(onDeck && kind !== 'punch')) {
+      popup('Get closer!', '#1d4e89');
+      return;
+    }
+    if (onDeck && kind === 'punch' && dist > reach) {
+      popup('Step in and punch!', '#1d4e89');
+      return;
+    }
+    Fight.hitBoss(boss, kind);
+    hitFlash = 0.22;
+    if (kind === 'punch') {
+      punchT = 0.28;
+      popup('BONK!', '#ff3b6b');
+      blip(180, 0.12, 'square');
+    } else if (kind === 'zap') {
+      zapT = 0.32;
+      popup('ZAP!', '#2f6fed');
+      blip(620, 0.14, 'square');
+    } else {
+      yankT = 0.4;
+      popup('YANK!', '#19a15a');
+      blip(240, 0.2, 'sawtooth');
+      var gx = arena.glassCenter.x - boss.pos.x;
+      var gz = arena.glassCenter.z - boss.pos.z;
+      var gl = Math.sqrt(gx * gx + gz * gz) || 1;
+      if (boss.phase === 'fight') {
+        boss.pos.x += (gx / gl) * 1.4;
+        boss.pos.z += (gz / gl) * 1.4;
+      }
+    }
+  }
+
+  function respawn(fullHeal) {
+    mounted = false;
+    if (fullHeal) playerHp = maxHp;
+    player.position.copy(start);
+    player.velocity.set(0, 0, 0);
+    player.grounded = true;
+    player.yaw = world.spawn.yaw;
+    swing.attached = false;
+    swing.anchor = null;
+    coyote = 0.2;
+    whoopsT = 1.6;
+    whoopsEl.textContent = 'Whoops! Back to the safehouse!';
+    whoopsEl.hidden = false;
+    blip(300, 0.18, 'triangle');
+  }
+
+  function arenaPads() {
+    var ox = arenaOrigin.x;
+    var oy = arenaOrigin.y;
+    var oz = arenaOrigin.z;
+    var pads = [
+      { minX: ox - 20.4, maxX: ox + 20.4, minZ: oz - 20.4, maxZ: oz - 7.6, y: oy },
+      { minX: ox - 20.4, maxX: ox + 20.4, minZ: oz + 7.6, maxZ: oz + 20.4, y: oy },
+      { minX: ox - 20.4, maxX: ox - 7.6, minZ: oz - 7.6, maxZ: oz + 7.6, y: oy },
+      { minX: ox + 7.6, maxX: ox + 20.4, minZ: oz - 7.6, maxZ: oz + 7.6, y: oy }
+    ];
+    if (!boss.shattered) {
+      pads.push({ minX: ox - 8.4, maxX: ox + 8.4, minZ: oz - 8.4, maxZ: oz + 8.4, y: oy });
+    }
+    if (world.floor) pads.push(world.floor);
+    if (world.safeFloor) pads.push(world.safeFloor);
+    return pads;
+  }
+
+  function stayOnDeck() {
+    if (Math.abs(player.position.y - arenaOrigin.y) > 1.5) return;
+    var limit = 18.4;
+    var lx = player.position.x - arenaOrigin.x;
+    var lz = player.position.z - arenaOrigin.z;
+    if (lx > limit) {
+      player.position.x = arenaOrigin.x + limit;
+      if (player.velocity.x > 0) player.velocity.x = 0;
+    } else if (lx < -limit) {
+      player.position.x = arenaOrigin.x - limit;
+      if (player.velocity.x < 0) player.velocity.x = 0;
+    }
+    if (lz > limit) {
+      player.position.z = arenaOrigin.z + limit;
+      if (player.velocity.z > 0) player.velocity.z = 0;
+    } else if (lz < -limit) {
+      player.position.z = arenaOrigin.z - limit;
+      if (player.velocity.z < 0) player.velocity.z = 0;
+    }
+  }
+
+  function findSupport(feetY, prevY) {
+    var best = null;
+    var pads = arenaPads();
+    var i;
+    for (i = 0; i < city.roofs.length; i++) {
+      var roof = city.roofs[i];
+      var params = roof.geometry.parameters;
+      pads.push({
+        minX: roof.position.x - params.width / 2,
+        maxX: roof.position.x + params.width / 2,
+        minZ: roof.position.z - params.depth / 2,
+        maxZ: roof.position.z + params.depth / 2,
+        y: roof.userData.surfaceY
+      });
+    }
+    var high = prevY > feetY ? prevY : feetY;
+    var low = prevY < feetY ? prevY : feetY;
+    for (i = 0; i < pads.length; i++) {
+      var p = pads[i];
+      if (player.position.x < p.minX - 0.35 || player.position.x > p.maxX + 0.35) continue;
+      if (player.position.z < p.minZ - 0.35 || player.position.z > p.maxZ + 0.35) continue;
+      if (low > p.y + 0.45) continue;
+      if (high < p.y - 0.25) continue;
+      if (!best || p.y > best.y) best = p;
+    }
+    return best;
+  }
+
+  function pushBuildings() {
+    if (!swing.attached) {
+      var beforeX = player.position.x;
+      var beforeZ = player.position.z;
+      CityCollide.collide(player.position, mounted ? 0.9 : 0.55, city.buildings);
+      if ((player.position.x - beforeX) * player.velocity.x < 0) player.velocity.x = 0;
+      if ((player.position.z - beforeZ) * player.velocity.z < 0) player.velocity.z = 0;
+    }
+    if (arena.bomb && arena.bomb.getWorldPosition) {
+      var bp = arena.bomb.getWorldPosition(pushBuildings._bp || (pushBuildings._bp = new T.Vector3()));
+      var bx = player.position.x - bp.x;
+      var bz = player.position.z - bp.z;
+      var bd = Math.sqrt(bx * bx + bz * bz);
+      if (bd < 3.3 && Math.abs(player.position.y - arenaOrigin.y) < 5) {
+        var push = (3.35 - bd) / (bd || 1);
+        player.position.x += bx * push;
+        player.position.z += bz * push;
+      }
+    }
+  }
+
+  function poseJack(dt, moving, airborne) {
+    if (boss.phase === 'done') {
+      danceT += dt;
+      Chars.setDancePose(jack, danceT);
+      return;
+    }
+    var hip = jack.getObjectByName('hip');
+    var torso = jack.getObjectByName('torso');
+    var head = jack.getObjectByName('head');
+    var armL = jack.getObjectByName('armL');
+    var armR = jack.getObjectByName('armR');
+    var legL = jack.getObjectByName('legL');
+    var legR = jack.getObjectByName('legR');
+    var belly = jack.getObjectByName('belly');
+    if (hip && hip.userData.rest) {
+      hip.position.x = hip.userData.rest.px;
+      hip.position.y = hip.userData.rest.py;
+      hip.rotation.set(0, 0, 0);
+    }
+    if (torso) torso.rotation.set(0, 0, 0);
+    if (head) head.rotation.set(0, 0, 0);
+    if (belly && belly.userData.rest) {
+      belly.scale.set(belly.userData.rest.sx, belly.userData.rest.sy, belly.userData.rest.sz);
+    }
+    var swingArm = -0.15;
+    var leg = 0;
+    if (swing.attached) {
+      swingArm = -2.5;
+      if (armL) armL.rotation.set(0.5, 0, 0.3);
+    } else if (airborne) {
+      swingArm = -0.8;
+      leg = 0.35;
+      if (armL) armL.rotation.set(-0.6, 0, 0.2);
+    } else if (moving) {
+      runPhase += dt * 11;
+      var s = Math.sin(runPhase);
+      leg = s * 0.75;
+      swingArm = -s * 0.55;
+      if (armL) armL.rotation.set(s * 0.55, 0, 0);
+      if (hip && hip.userData.rest) hip.position.y = hip.userData.rest.py + Math.abs(s) * 0.045;
+    } else {
+      if (armL) armL.rotation.set(0, 0, 0.12);
+      runPhase = 0;
+    }
+    if (armR && punchT <= 0 && zapT <= 0 && yankT <= 0) armR.rotation.set(swingArm, 0, -0.12);
+    if (legL) legL.rotation.set(leg, 0, 0);
+    if (legR) legR.rotation.set(-leg, 0, 0);
+    if (punchT > 0 && armR) {
+      armR.rotation.set(-1.55, 0, -0.35);
+      punchT -= dt;
+    }
+    if (zapT > 0) {
+      if (armR) armR.rotation.set(-1.35, 0, -0.5);
+      if (armL) armL.rotation.set(-1.15, 0, 0.5);
+      zapT -= dt;
+    }
+    if (yankT > 0) {
+      if (armR) armR.rotation.set(-0.4, 0, -1.1);
+      if (armL) armL.rotation.set(-0.4, 0, 1.1);
+      yankT -= dt;
+    }
+    if (head && head.userData.rest) {
+      head.position.y = head.userData.rest.py + Math.sin(clock * 3.2) * 0.02;
+    }
+  }
+
+  function poseHorn(dt) {
+    var legL = horn.getObjectByName('legL');
+    var legR = horn.getObjectByName('legR');
+    var armL = horn.getObjectByName('armL');
+    var armR = horn.getObjectByName('armR');
+    var belly = horn.getObjectByName('belly');
+    var kick = boss.legKick || 0;
+    if (boss.phase === 'fight') {
+      var bob = Math.sin(clock * 2.4);
+      if (legL) legL.rotation.x = bob * 0.18;
+      if (legR) legR.rotation.x = -bob * 0.18;
+      if (armL) { armL.rotation.x = -0.35 + Math.sin(clock * 3.1) * 0.18; armL.rotation.z = 0.15; }
+      if (armR) { armR.rotation.x = -0.25 + Math.sin(clock * 3.1 + 1) * 0.2; armR.rotation.z = -0.2; }
+      if (belly && belly.userData.rest) {
+        var puff = 1 + Math.abs(bob) * 0.04;
+        belly.scale.set(belly.userData.rest.sx * puff, belly.userData.rest.sy, belly.userData.rest.sz * puff);
+      }
+    } else {
+      if (legL) legL.rotation.x = kick * 1.65;
+      if (legR) legR.rotation.x = -kick * 1.4;
+      if (armL) { armL.rotation.z = 0.9; armL.rotation.x = -0.6 - kick * 0.4; }
+      if (armR) { armR.rotation.z = -0.9; armR.rotation.x = -0.5 - kick * 0.35; }
+    }
+    horn.scale.setScalar(hornScale * (1 + Math.max(0, hitFlash)));
+  }
+
+  function updateWeb() {
+    if (!swing.attached || !swing.anchor) {
+      web.visible = false;
+      anchorBall.visible = false;
+      return;
+    }
+    var ry = jack.rotation.y;
+    var from = updateWeb._a || (updateWeb._a = new T.Vector3());
+    from.set(
+      player.position.x + Math.cos(ry) * 0.48,
+      player.position.y + 1.25,
+      player.position.z - Math.sin(ry) * 0.48
+    );
+    var to = swing.anchor;
+    var mid = updateWeb._b || (updateWeb._b = new T.Vector3());
+    mid.copy(from).add(to).multiplyScalar(0.5);
+    var dir = updateWeb._c || (updateWeb._c = new T.Vector3());
+    dir.copy(to).sub(from);
+    var len = dir.length();
+    if (len < 0.05) {
+      web.visible = false;
+      return;
+    }
+    web.visible = true;
+    web.position.copy(mid);
+    web.scale.set(1, len, 1);
+    dir.multiplyScalar(1 / len);
+    web.quaternion.setFromUnitVectors(updateWeb._up || (updateWeb._up = new T.Vector3(0, 1, 0)), dir);
+    anchorBall.visible = true;
+    anchorBall.position.copy(to);
+  }
+
+  function updateArrow() {
+    if (!playing || boss.phase === 'done') {
+      pointerEl.hidden = true;
+      return;
+    }
+    pointerEl.hidden = false;
+    var w = window.innerWidth;
+    var h = window.innerHeight;
+    var v = updateArrow._v || (updateArrow._v = new T.Vector3());
+    v.set(boss.pos.x, boss.pos.y + 3.4, boss.pos.z);
+    v.project(camera);
+    var behind = v.z > 1;
+    var sx = (v.x * 0.5 + 0.5) * w;
+    var sy = (-v.y * 0.5 + 0.5) * h;
+    if (behind) {
+      sx = w - sx;
+      sy = h - sy;
+    }
+    var cx = w * 0.5;
+    var cy = h * 0.5;
+    var dx = sx - cx;
+    var dy = sy - cy;
+    var inView = !behind && sx > 36 && sx < w - 36 && sy > 36 && sy < h - 36;
+    if (inView) {
+      pointerEl.hidden = true;
+      return;
+    }
+    var promptBox = promptEl.getBoundingClientRect();
+    var barBox = barEl.getBoundingClientRect();
+    var hudBottom = 120;
+    if (barBox && barBox.height) hudBottom = Math.max(hudBottom, barBox.bottom);
+    if (promptBox && promptBox.height) hudBottom = Math.max(hudBottom, promptBox.bottom);
+    var rect = {
+      left: 92,
+      right: w - 168,
+      top: hudBottom + 58,
+      bottom: h - 108
+    };
+    if (rect.top > rect.bottom - 24) rect.top = Math.max(72, rect.bottom - 24);
+    var t = 1;
+    if (dx > 0) t = Math.min(t, (rect.right - cx) / dx);
+    else if (dx < 0) t = Math.min(t, (rect.left - cx) / dx);
+    if (dy > 0) t = Math.min(t, (rect.bottom - cy) / dy);
+    else if (dy < 0) t = Math.min(t, (rect.top - cy) / dy);
+    if (!isFinite(t) || t < 0) t = 0;
+    if (t > 1) t = 1;
+    pointerEl.style.left = (cx + dx * t) + 'px';
+    pointerEl.style.top = (cy + dy * t) + 'px';
+    pointerArrow.textContent = '▲';
+    pointerArrow.style.transform = 'rotate(' + Math.atan2(dx, -dy) + 'rad)';
+  }
+
+  function updatePrompt(moving) {
+    var text = 'Follow the arrow to Big Horn!';
+    if (!playing) text = 'Click Play!';
+    else if (boss.phase === 'done') text = 'Griddy!';
+    else if (cageLeft > 0) text = 'Head start: ' + Math.ceil(cageLeft);
+    else if (boss.phase === 'stuck') text = 'YEOWCH! Butt first!';
+    else if (boss.phase === 'fall' || boss.phase === 'stumble') text = 'There he goes!';
+    else if (swing.attached) text = 'Let go to fling!';
+    else if (!player.grounded) text = 'Hold SHIFT to swing!';
+    else {
+      var dx = player.position.x - boss.pos.x;
+      var dz = player.position.z - boss.pos.z;
+      var dist = Math.sqrt(dx * dx + dz * dz);
+      if (dist < 11) text = 'Punch, zap, or yank!';
+      else if (Math.abs(player.position.y - arenaOrigin.y) > 6) text = 'Swing up to the rooftop!';
+      else text = 'Run to Big Horn!';
+    }
+    promptEl.textContent = text;
+    if (moving && text === promptEl.textContent) { /* keep */ }
+  }
+
+  function updateFuse(defused) {
+    if (!pom || !pom.material || !pom.material.color) return;
+    var i;
+    if (defused) {
+      pom.material.color.setHex((Math.sin(clock * 4) > 0) ? 0xb6ffc8 : 0x7dffa8);
+      if (pom.userData) pom.userData.lit = false;
+      for (i = 0; i < sparks.length; i++) sparks[i].visible = false;
+      return;
+    }
+    if (pom.userData) pom.userData.lit = true;
+    pom.material.color.setHex((Math.sin(clock * 24) > 0) ? 0xfff3a0 : 0xff7a18);
+    for (i = 0; i < sparks.length; i++) {
+      var s = sparks[i];
+      s.visible = ((i + Math.floor(clock * 16)) % 3) !== 0;
+      var ang = clock * 6 + i;
+      s.position.set(Math.cos(ang) * 0.45, Math.sin(ang * 1.3) * 0.35, Math.sin(ang) * 0.45);
+    }
+  }
+
+  function spawnConfetti() {
+    var n;
+    for (n = 0; n < 42; n++) {
+      var m = new T.Mesh(
+        new T.BoxGeometry(0.28, 0.16, 0.08),
+        new T.MeshBasicMaterial({ color: confettiColors[n % confettiColors.length] })
+      );
+      m.position.copy(player.position);
+      m.position.y += 1.6;
+      m.userData.v = new T.Vector3((Math.random() - 0.5) * 12, 7 + Math.random() * 7, (Math.random() - 0.5) * 12);
+      m.userData.life = 0;
+      scene.add(m);
+      confetti.push(m);
+    }
+  }
+
+  function stepConfetti(dt) {
+    var i;
+    for (i = confetti.length - 1; i >= 0; i--) {
+      var m = confetti[i];
+      m.userData.life += dt;
+      m.userData.v.y -= 14 * dt;
+      m.position.x += m.userData.v.x * dt;
+      m.position.y += m.userData.v.y * dt;
+      m.position.z += m.userData.v.z * dt;
+      m.rotation.x += dt * 5;
+      m.rotation.z += dt * 4;
+      if (m.userData.life > 3.5) {
+        scene.remove(m);
+        confetti.splice(i, 1);
+      }
+    }
+  }
+
+  function clearConfetti() {
+    var i;
+    for (i = 0; i < confetti.length; i++) scene.remove(confetti[i]);
+    confetti.length = 0;
+  }
+
+  function placeStars() {
+    var show = boss.phase === 'stuck' || boss.phase === 'done';
+    stars.visible = show;
+    if (!show) return;
+    var tip = arena.spikeTip;
+    stars.position.set(tip.x, tip.y + 2.4, tip.z);
+    stars.rotation.y = clock * 2.2;
+    var i;
+    for (i = 0; i < stars.children.length; i++) {
+      var ang = (i / stars.children.length) * Math.PI * 2 + clock;
+      var rad = 1.6 + (i % 2) * 0.45;
+      stars.children[i].position.set(Math.cos(ang) * rad, Math.sin(clock * 3 + i) * 0.35, Math.sin(ang) * rad);
+      stars.children[i].rotation.z = clock * 3 + i;
+    }
+  }
+
+  function buildingBounds(mesh) {
+    if (!mesh || !mesh.geometry || !mesh.geometry.parameters) return null;
+    if (mesh.userData && mesh.userData.decorative) return null;
+    var params = mesh.geometry.parameters;
+    if (params.width == null || params.height == null || params.depth == null) return null;
+    var scale = mesh.scale || {};
+    var sx = Math.abs(scale.x == null ? 1 : scale.x);
+    var sy = Math.abs(scale.y == null ? 1 : scale.y);
+    var sz = Math.abs(scale.z == null ? 1 : scale.z);
+    var hw = params.width * sx / 2;
+    var hh = params.height * sy / 2;
+    var hd = params.depth * sz / 2;
+    return {
+      minX: mesh.position.x - hw,
+      maxX: mesh.position.x + hw,
+      minY: mesh.position.y - hh,
+      maxY: mesh.position.y + hh,
+      minZ: mesh.position.z - hd,
+      maxZ: mesh.position.z + hd
+    };
+  }
+
+  function rayBox(ox, oy, oz, dx, dy, dz, box, maxDist) {
+    var tmin = 0;
+    var tmax = maxDist;
+    var origins = [ox, oy, oz];
+    var dirs = [dx, dy, dz];
+    var mins = [box.minX, box.minY, box.minZ];
+    var maxs = [box.maxX, box.maxY, box.maxZ];
+    var i;
+    for (i = 0; i < 3; i++) {
+      var origin = origins[i];
+      var dir = dirs[i];
+      if (Math.abs(dir) < 1e-8) {
+        if (origin < mins[i] || origin > maxs[i]) return null;
+      } else {
+        var t1 = (mins[i] - origin) / dir;
+        var t2 = (maxs[i] - origin) / dir;
+        if (t1 > t2) {
+          var swap = t1;
+          t1 = t2;
+          t2 = swap;
+        }
+        if (t1 > tmin) tmin = t1;
+        if (t2 < tmax) tmax = t2;
+        if (tmin > tmax) return null;
+      }
+    }
+    if (tmax < 0) return null;
+    if (tmin < 0) return 0;
+    return tmin;
+  }
+
+  function rayBuildings(ox, oy, oz, dx, dy, dz, maxDist) {
+    var best = null;
+    var i;
+    for (i = 0; i < city.buildings.length; i++) {
+      var bounds = buildingBounds(city.buildings[i]);
+      if (!bounds) continue;
+      var hit = rayBox(ox, oy, oz, dx, dy, dz, bounds, maxDist);
+      if (hit == null) continue;
+      if (best == null || hit < best) best = hit;
+    }
+    return best;
+  }
+
+  function clampCamera(eye, pos) {
+    var dx = pos.x - eye.x;
+    var dy = pos.y - eye.y;
+    var dz = pos.z - eye.z;
+    var len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    if (len < 0.05) return;
+    dx /= len;
+    dy /= len;
+    dz /= len;
+    var hit = rayBuildings(eye.x, eye.y, eye.z, dx, dy, dz, len);
+    if (hit == null || hit > len - 0.02) return;
+    var dist = hit - 0.55;
+    if (dist < 0.45) dist = Math.max(0.2, hit * 0.45);
+    pos.set(eye.x + dx * dist, eye.y + dy * dist, eye.z + dz * dist);
+  }
+
+  function inSafehouse(x, z) {
+    var box = world.interior;
+    if (!box) return false;
+    return x > box.minX && x < box.maxX && z > box.minZ && z < box.maxZ;
+  }
+
+  function fadeWallsIfCameraInside() {
+    var list = world.safeWalls;
+    if (!list) return;
+    var i;
+    for (i = 0; i < list.length; i++) {
+      var mesh = list[i];
+      var bounds = buildingBounds(mesh);
+      var mat = mesh.material;
+      if (!bounds || !mat) continue;
+      var inside = camera.position.x > bounds.minX && camera.position.x < bounds.maxX &&
+        camera.position.y > bounds.minY && camera.position.y < bounds.maxY &&
+        camera.position.z > bounds.minZ && camera.position.z < bounds.maxZ;
+      if (inside) {
+        mat.transparent = true;
+        mat.opacity = 0.2;
+        mat.depthWrite = false;
+      } else if (mat.transparent) {
+        mat.opacity = 1;
+        mat.transparent = false;
+        mat.depthWrite = true;
+      }
+    }
+  }
+
+  function updateCamera(dt) {
+    var desired = updateCamera._d || (updateCamera._d = new T.Vector3());
+    var look = updateCamera._l || (updateCamera._l = new T.Vector3());
+    var eye = updateCamera._e || (updateCamera._e = new T.Vector3());
+    var phase = boss.phase;
+    eye.set(player.position.x, player.position.y + 1.5, player.position.z);
+    if (phase === 'done') {
+      orbitAng += dt * 0.55;
+      desired.set(
+        player.position.x + Math.sin(orbitAng) * 8.5,
+        player.position.y + 4.1,
+        player.position.z + Math.cos(orbitAng) * 8.5
+      );
+      look.set(player.position.x, player.position.y + 1.35, player.position.z);
+    } else if (phase === 'stumble' || phase === 'fall' || phase === 'stuck') {
+      var focus = phase === 'stumble' ? arena.glassCenter : arena.spikeTip;
+      var lift = phase === 'stuck' ? 5.5 : 9;
+      desired.set(focus.x + 14, focus.y + lift, focus.z + 14);
+      look.set(focus.x, focus.y + (phase === 'stuck' ? 1.2 : 2), focus.z);
+    } else {
+      var dist = 8.1;
+      var fx = Math.sin(player.yaw);
+      var fz = Math.cos(player.yaw);
+      desired.set(
+        player.position.x - fx * dist,
+        player.position.y + 4.4,
+        player.position.z - fz * dist
+      );
+      look.set(
+        player.position.x + fx * 1.6,
+        player.position.y + 1.35,
+        player.position.z + fz * 1.6
+      );
+    }
+    clampCamera(eye, desired);
+    var blend = 1 - Math.pow(0.0008, dt || 0.016);
+    camPos.lerp(desired, Math.min(1, blend));
+    clampCamera(eye, camPos);
+    camLook.lerp(look, Math.min(1, blend));
+    camera.position.copy(camPos);
+    fadeWallsIfCameraInside();
+    if (shake > 0) {
+      camera.position.x += (Math.random() - 0.5) * shake;
+      camera.position.y += (Math.random() - 0.5) * shake * 0.6;
+      shake = Math.max(0, shake - dt * 1.4);
+    }
+    camera.lookAt(camLook);
+  }
+
+  function rejectSafehouse() {
+    var box = world.keepOut;
+    if (!box) return;
+    if (boss.pos.x <= box.minX || boss.pos.x >= box.maxX) return;
+    if (boss.pos.z <= box.minZ || boss.pos.z >= box.maxZ) return;
+    var left = boss.pos.x - box.minX;
+    var right = box.maxX - boss.pos.x;
+    var down = boss.pos.z - box.minZ;
+    var up = box.maxZ - boss.pos.z;
+    var m = Math.min(left, right, down, up);
+    if (m === left) boss.pos.x = box.minX;
+    else if (m === right) boss.pos.x = box.maxX;
+    else if (m === down) boss.pos.z = box.minZ;
+    else boss.pos.z = box.maxZ;
+  }
+
+  function chaseBoss(dt) {
+    boss.pos.y = world.floor.y;
+    if (cageLeft > 0) {
+      boss.pos.x = world.cage.x;
+      boss.pos.z = world.cage.z;
+      cageLeft -= dt;
+      if (cageLeft <= 0) {
+        cageLeft = 0;
+        world.openCage();
+      }
+    } else {
+      var dx = player.position.x - boss.pos.x;
+      var dz = player.position.z - boss.pos.z;
+      var dist = Math.sqrt(dx * dx + dz * dz) || 1;
+      var dirX = dx / dist;
+      var dirZ = dz / dist;
+      if (boss.slideT > 0) {
+        dirX = boss.slideX;
+        dirZ = boss.slideZ;
+        boss.slideT -= dt;
+      }
+      var speed = 9;
+      var nx = boss.pos.x + dirX * speed * dt;
+      var nz = boss.pos.z + dirZ * speed * dt;
+      var probe = { x: nx, y: boss.pos.y, z: nz };
+      CityCollide.collide(probe, 2.1, city.buildings);
+      if (Math.abs(probe.x - nx) + Math.abs(probe.z - nz) > 0.04) {
+        var flip = boss.slideFlip ? -1 : 1;
+        boss.slideFlip = !boss.slideFlip;
+        boss.slideX = -dirZ * flip;
+        boss.slideZ = dirX * flip;
+        boss.slideT = 0.55;
+      }
+      boss.pos.x = probe.x;
+      boss.pos.z = probe.z;
+      rejectSafehouse();
+    }
+    var fdx = player.position.x - boss.pos.x;
+    var fdz = player.position.z - boss.pos.z;
+    boss.rotation.y = Math.atan2(fdx, fdz);
+    boss.rotation.x = 0;
+    boss.rotation.z = 0;
+  }
+
+  function update(dt) {
+    clock += dt;
+    var gp = readGamepad();
+    if (!playing) {
+      var pick = 0;
+      if (gp.x > 0.45 || hit('ArrowRight') || hit('KeyD')) pick = 1;
+      if (gp.x < -0.45 || hit('ArrowLeft') || hit('KeyA')) pick = -1;
+      if (pick && !selectLatch) {
+        heroChoice = pick > 0 ? 'photo' : 'street';
+        var cardsNow = document.querySelectorAll('.heroCard');
+        var hi;
+        for (hi = 0; hi < cardsNow.length; hi++) {
+          cardsNow[hi].classList.toggle('on', cardsNow[hi].getAttribute('data-hero') === heroChoice);
+        }
+        selectLatch = true;
+      }
+      if (!pick && Math.abs(gp.x) < 0.2) selectLatch = false;
+    }
+    if (!playing && (hit('Enter') || hit('Space') || gp.jump)) beginPlay();
+    if (playing && boss.phase === 'done' && hit('Enter')) restart();
+
+    var freeze = !playing || boss.phase !== 'fight';
+    var moveX = 0;
+    var moveZ = 0;
+    if (!freeze) {
+      if (held('KeyA') || held('ArrowLeft')) moveX -= 1;
+      if (held('KeyD') || held('ArrowRight')) moveX += 1;
+      if (held('KeyW') || held('ArrowUp')) moveZ += 1;
+      if (held('KeyS') || held('ArrowDown')) moveZ -= 1;
+      moveX += gp.x + joy.x;
+      moveZ += -gp.y + joy.y;
+      if (moveX > 1) moveX = 1;
+      if (moveX < -1) moveX = -1;
+      if (moveZ > 1) moveZ = 1;
+      if (moveZ < -1) moveZ = -1;
+      var ramp = mounted ? 0.45 : 0.3;
+      var blend = dt / ramp;
+      moveSm.x = approach(moveSm.x, moveX, blend);
+      moveSm.z = approach(moveSm.z, moveZ, blend);
+      player.yaw += mouse.dx * 0.0032;
+      player.yaw -= lookTouch.dx * 0.0065;
+      player.yaw += gp.look * dt * 2.3;
+    } else {
+      moveSm.x = 0;
+      moveSm.z = 0;
+    }
+
+    var fx = Math.sin(player.yaw);
+    var fz = Math.cos(player.yaw);
+    var rx = Math.cos(player.yaw);
+    var rz = -Math.sin(player.yaw);
+    var forward = update._f || (update._f = new T.Vector3());
+    forward.set(fx, 0, fz);
+
+    var mouseSwing = mouse.left && (performance.now() - mouse.leftAt > 160);
+    var wantSwing = !freeze && (held('ShiftLeft') || held('ShiftRight') || held('KeyC') || mouseSwing || gp.swing || touchHold.swing);
+    if (wantSwing && mounted) mounted = false;
+    var jumpPressed = !justStarted && !freeze && (hit('Space') || gp.jump || touchEdge.jump);
+    if (jumpPressed) jumpBuffer = 0.16;
+
+    if (wantSwing && !swing.attached && !inSafehouse(player.position.x, player.position.z)) {
+      swing.anchor = City.findSwingAnchor(player.position, forward, city.buildings);
+      swing.attached = !!swing.anchor;
+      if (swing.attached) blip(520, 0.08, 'square');
+    }
+
+    if (swing.attached && (!wantSwing || jumpPressed)) {
+      var released = City.swingStep(player, swing.anchor, dt, false);
+      player.position.copy(released.position);
+      player.velocity.copy(released.velocity);
+      player.velocity.y += jumpPressed ? 8 : 3.5;
+      swing.attached = false;
+      swing.anchor = null;
+      player.grounded = false;
+      coyote = 0;
+      if (jumpPressed) jumpBuffer = 0;
+    } else if (swing.attached) {
+      player.velocity.x += (fx * moveSm.z + rx * moveSm.x) * 20 * dt;
+      player.velocity.z += (fz * moveSm.z + rz * moveSm.x) * 20 * dt;
+      var stepped = City.swingStep(player, swing.anchor, dt, true);
+      player.position.copy(stepped.position);
+      player.velocity.copy(stepped.velocity);
+      player.grounded = false;
+    } else if (!freeze) {
+      var speed = mounted ? 22 : 12;
+      if (player.grounded) {
+        if (Math.abs(moveSm.x) > 0.02 || Math.abs(moveSm.z) > 0.02) {
+          player.velocity.x = (fx * moveSm.z + rx * moveSm.x) * speed;
+          player.velocity.z = (fz * moveSm.z + rz * moveSm.x) * speed;
+        } else {
+          var damp = Math.pow(0.001, dt);
+          player.velocity.x *= damp;
+          player.velocity.z *= damp;
+        }
+        if (jumpBuffer > 0 && coyote > 0) {
+          player.velocity.y = 13;
+          player.grounded = false;
+          coyote = 0;
+          jumpBuffer = 0;
+          player.position.y += 0.08;
+          blip(420, 0.09, 'square');
+        } else {
+          player.velocity.y = 0;
+        }
+      } else {
+        if (Math.abs(moveSm.x) > 0.02 || Math.abs(moveSm.z) > 0.02) {
+          player.velocity.x += (fx * moveSm.z + rx * moveSm.x) * 14 * dt;
+          player.velocity.z += (fz * moveSm.z + rz * moveSm.x) * 14 * dt;
+        }
+        var horiz = Math.sqrt(player.velocity.x * player.velocity.x + player.velocity.z * player.velocity.z);
+        if (horiz > 26) {
+          player.velocity.x *= 26 / horiz;
+          player.velocity.z *= 26 / horiz;
+        }
+        player.velocity.y -= City.GRAVITY * dt;
+      }
+      var prevY = player.position.y;
+      player.position.x += player.velocity.x * dt;
+      player.position.y += player.velocity.y * dt;
+      player.position.z += player.velocity.z * dt;
+      pushBuildings();
+      if (player.velocity.y <= 0.45) {
+        var support = findSupport(player.position.y, prevY);
+        if (support) {
+          player.position.y = support.y;
+          player.velocity.y = 0;
+          player.grounded = true;
+          coyote = 0.18;
+        } else {
+          player.grounded = false;
+        }
+      } else {
+        player.grounded = false;
+      }
+      if (player.grounded) stayOnDeck();
+      if (!player.grounded) coyote -= dt;
+    }
+
+    if (inSafehouse(player.position.x, player.position.z)) {
+      if (player.position.y < world.interior.floorY) {
+        player.position.y = world.interior.floorY;
+        player.velocity.y = Math.max(0, player.velocity.y);
+        player.grounded = true;
+      }
+    } else if (player.position.y < -0.2 || player.position.x < 2) {
+      respawn(false);
+    }
+
+    if (!freeze) {
+      cdPunch = Math.max(0, cdPunch - dt);
+      cdZap = Math.max(0, cdZap - dt);
+      cdYank = Math.max(0, cdYank - dt);
+      if ((hit('KeyQ') || hit('KeyJ') || mouse.tap || gp.punch || touchEdge.punch) && cdPunch <= 0) {
+        cdPunch = 0.42;
+        tryHit('punch');
+      }
+      if (hit('KeyF') || gp.heal || touchEdge.heal) {
+        if (playerHp < maxHp) {
+          playerHp = Math.min(maxHp, playerHp + 5);
+          popup('+5', '#19a15a');
+          blip(660, 0.08, 'square');
+        }
+      }
+      if (hit('KeyV') || hit('KeyG') || gp.bike || touchEdge.bike) toggleBike();
+      bossHitCd = Math.max(0, bossHitCd - dt);
+      if (cageLeft <= 0 && boss.phase === 'fight') {
+        var hx = player.position.x - boss.pos.x;
+        var hz = player.position.z - boss.pos.z;
+        var hd = Math.sqrt(hx * hx + hz * hz);
+        if (hd < 7 && bossHitCd <= 0) {
+          bossHitCd = 1;
+          playerHp = Math.max(0, playerHp - 10);
+          popup('-10', '#ff3b6b');
+          shake = 0.35;
+          if (playerHp <= 0) {
+            playerHp = maxHp;
+            respawn(true);
+          }
+        }
+      }
+      if ((hit('KeyR') || mouse.right || gp.zap || touchEdge.zap) && cdZap <= 0) {
+        cdZap = 0.48;
+        tryHit('zap');
+      }
+      if ((hit('KeyE') || hit('KeyX') || mouse.mid || gp.yank || touchEdge.yank) && cdYank <= 0) {
+        cdYank = 0.72;
+        tryHit('yank');
+      }
+      if (boss.phase === 'fight') chaseBoss(dt);
+    }
+
+    var prevPhase = update.prevPhase || 'fight';
+    Fight.stepBoss(boss, arena, playing ? dt : 0);
+    if (boss.phase === 'stuck' && prevPhase !== 'stuck') {
+      shake = 0.85;
+      if (yeowchEl) yeowchEl.hidden = false;
+      blip(140, 0.28, 'sawtooth');
+    }
+    if (boss.phase === 'done' && !celebrated) {
+      celebrated = true;
+      if (yeowchEl) yeowchEl.hidden = true;
+      if (savedBanner) savedBanner.hidden = false;
+      if (againBtn) againBtn.hidden = false;
+      spawnConfetti();
+      blip(523, 0.12, 'square');
+      setTimeout(function () { blip(659, 0.12, 'square'); }, 120);
+      setTimeout(function () { blip(784, 0.18, 'square'); }, 240);
+    }
+    if (boss.phase !== 'stuck' && boss.phase !== 'done' && yeowchEl) yeowchEl.hidden = true;
+    update.prevPhase = boss.phase;
+
+    horn.position.set(boss.pos.x, boss.pos.y, boss.pos.z);
+    horn.rotation.set(boss.rotation.x, boss.rotation.y, boss.rotation.z);
+    poseHorn(dt);
+
+    var faceX = fx;
+    var faceZ = fz;
+    if (!swing.attached && (Math.abs(player.velocity.x) + Math.abs(player.velocity.z) > 2)) {
+      faceX = player.velocity.x;
+      faceZ = player.velocity.z;
+    }
+    if (boss.phase !== 'done') jack.rotation.y = Math.atan2(faceX, faceZ);
+    jack.position.copy(player.position);
+    if (mounted) {
+      world.bike.position.set(player.position.x, player.position.y, player.position.z);
+      world.bike.rotation.y = jack.rotation.y;
+    }
+    poseJack(dt, !freeze && (moveX !== 0 || moveZ !== 0), !player.grounded && !swing.attached);
+    world.step(dt, boss.pos);
+    if (hpTextEl) hpTextEl.textContent = String(playerHp);
+    if (hpFillEl) hpFillEl.style.width = ((playerHp / maxHp) * 100) + '%';
+
+    var defused = boss.phase !== 'fight';
+    updateFuse(defused);
+    if (defused && nameEl) nameEl.textContent = 'BOMB IS SAFE';
+    else if (nameEl) nameEl.textContent = 'BIG HORN';
+    var hpPct = boss.maxHp > 0 ? Math.max(0, boss.hp / boss.maxHp) : 0;
+    fillEl.style.width = (hpPct * 100) + '%';
+    barEl.hidden = boss.phase === 'done';
+    helpEl.hidden = boss.phase === 'done';
+    titleEl.style.display = boss.phase === 'done' ? 'none' : 'block';
+
+    marker.visible = playing && boss.phase === 'fight';
+    marker.position.set(boss.pos.x, boss.pos.y + 12 + Math.sin(clock * 4) * 0.25, boss.pos.z);
+
+    blob.visible = player.grounded && boss.phase === 'fight';
+    blob.position.set(player.position.x, player.position.y + 0.05, player.position.z);
+
+    updateWeb();
+    placeStars();
+    stepConfetti(dt);
+    updateCamera(dt);
+    updateArrow();
+    updatePrompt();
+
+    if (whoopsT > 0) {
+      whoopsT -= dt;
+      whoopsEl.hidden = false;
+      if (whoopsT <= 0) whoopsEl.hidden = true;
+    }
+
+    jumpBuffer = Math.max(0, jumpBuffer - dt);
+    hitFlash = Math.max(0, hitFlash - dt * 2.4);
+    justStarted = false;
+    mouse.dx = 0;
+    mouse.tap = false;
+    mouse.right = false;
+    mouse.mid = false;
+    lookTouch.dx = 0;
+    touchEdge.jump = false;
+    touchEdge.punch = false;
+    touchEdge.zap = false;
+    touchEdge.yank = false;
+    touchEdge.heal = false;
+    touchEdge.bike = false;
+    pressed = {};
+  }
+
+  var last = performance.now();
+  function frame(now) {
+    requestAnimationFrame(frame);
+    var dt = (now - last) / 1000;
+    last = now;
+    if (!isFinite(dt) || dt < 0) dt = 0;
+    if (dt > 0.05) dt = 0.05;
+    update(dt);
+    renderer.render(scene, camera);
+  }
+
+  update(0.016);
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+
+  function addMasts(sceneRef, buildings, ox, oy, oz) {
+    var corners = [[26, 26], [26, -26], [-26, 26], [-26, -26]];
+    var top = oy + 28;
+    var base = 18;
+    var h = top - base;
+    var i;
+    for (i = 0; i < corners.length; i++) {
+      var mast = new T.Mesh(
+        new T.BoxGeometry(1.25, h, 1.25),
+        new T.MeshLambertMaterial({ color: i % 2 ? 0xffd84a : 0xfffdf6 })
+      );
+      mast.position.set(ox + corners[i][0], base + h / 2, oz + corners[i][1]);
+      mast.userData.kind = 'mast';
+      sceneRef.add(mast);
+      buildings.push(mast);
+      var band = new T.Mesh(
+        new T.BoxGeometry(1.45, 1.1, 1.45),
+        new T.MeshLambertMaterial({ color: 0xff5d8f })
+      );
+      band.position.set(ox + corners[i][0], oy + 6, oz + corners[i][1]);
+      sceneRef.add(band);
+      var lamp = new T.Mesh(
+        new T.SphereGeometry(0.72, 10, 8),
+        new T.MeshBasicMaterial({ color: 0xfff3a0 })
+      );
+      lamp.position.set(ox + corners[i][0], top + 0.35, oz + corners[i][1]);
+      sceneRef.add(lamp);
+    }
+  }
+
+  function makeStar(color) {
+    var g = new T.Group();
+    var mat = new T.MeshBasicMaterial({ color: color });
+    var a = new T.Mesh(new T.BoxGeometry(0.95, 0.2, 0.08), mat);
+    var b = new T.Mesh(new T.BoxGeometry(0.2, 0.95, 0.08), mat);
+    var c = new T.Mesh(new T.BoxGeometry(0.72, 0.16, 0.08), mat);
+    var d = new T.Mesh(new T.BoxGeometry(0.72, 0.16, 0.08), mat);
+    c.rotation.z = Math.PI / 4;
+    d.rotation.z = -Math.PI / 4;
+    g.add(a, b, c, d);
+    return g;
+  }
+})();
+</script>
+</body>
+</html>
