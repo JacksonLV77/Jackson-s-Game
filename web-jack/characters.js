@@ -1,5 +1,5 @@
 /*
- * Face character and CJ for a THREE scene.
+ * JJ, the playable character for a THREE scene.
  * Classic script. Expects a global THREE. No imports.
  * Public API: window.GameCharacters
  */
@@ -143,139 +143,8 @@
     }
   }
 
-  // Thin box whose long axis runs from (ax, ay) to (bx, by).
-  function boxBetween(parent, ax, ay, bx, by, z, thickness, depth, color, style) {
-    var dx = bx - ax;
-    var dy = by - ay;
-    var len = Math.sqrt(dx * dx + dy * dy) || 0.001;
-    var plate = box(thickness, len, depth, color, style);
-    plate.position.set((ax + bx) / 2, (ay + by) / 2, z);
-    plate.rotation.z = Math.atan2(-dx / len, dy / len);
-    parent.add(plate);
-    return plate;
-  }
-
-  function addLightningBolt(torso) {
-    var z = 0.125;
-    boxBetween(torso, 0.01, 0.42, 0.08, 0.33, z, 0.042, 0.02, 0xffd400, 'glow');
-    boxBetween(torso, 0.08, 0.33, -0.055, 0.285, z, 0.038, 0.02, 0xffe14a, 'glow');
-    boxBetween(torso, -0.055, 0.285, 0.02, 0.175, z, 0.038, 0.02, 0xffd400, 'glow');
-  }
-
-  function buildWebJack() {
-    var SKIN = 0x6b3e26;
-    var SKIN_DEEP = 0x4a2a16;
-    var JEANS = 0x243e86;
-    var VEST = 0x1a1a1a;
-    var TANK = 0xf4f0e6;
-    var SNEAKER = 0xf7f7f5;
-    var GOLD = 0xe2b43a;
-
-    var hero = new THREE.Group();
-    hero.name = 'webJack';
-
-    var hip = pivot('hip', 0, 0.54, 0);
-    var pelvis = box(0.3, 0.12, 0.18, JEANS, 'cloth');
-    pelvis.position.y = 0.02;
-    hip.add(pelvis);
-
-    function addLeg(name, x) {
-      var leg = pivot(name, x, -0.02, 0);
-      addLimbSegment(leg, 0.085, 0.18, JEANS, 'cloth', -0.14);
-      addLimbSegment(leg, 0.07, 0.15, JEANS, 'cloth', -0.34);
-      var boot = box(0.14, 0.07, 0.22, SNEAKER, 'cloth');
-      boot.position.set(0, -0.48, 0.04);
-      leg.add(boot);
-      var sole = box(0.14, 0.025, 0.22, VEST, 'cloth');
-      sole.position.set(0, -0.52, 0.04);
-      leg.add(sole);
-      hip.add(leg);
-      return leg;
-    }
-
-    addLeg('legL', 0.1);
-    addLeg('legR', -0.1);
-
-    var torso = pivot('torso', 0, 0.12, 0);
-    var chest = box(0.42, 0.28, 0.22, TANK, 'cloth');
-    chest.position.y = 0.28;
-    torso.add(chest);
-    var vest = box(0.46, 0.22, 0.24, VEST, 'cloth');
-    vest.position.y = 0.18;
-    torso.add(vest);
-
-    var belt = box(0.4, 0.06, 0.22, VEST, 'cloth');
-    belt.position.y = 0.04;
-    torso.add(belt);
-    var buckle = box(0.07, 0.045, 0.02, GOLD, 'glow');
-    buckle.position.set(0, 0.04, 0.12);
-    torso.add(buckle);
-
-    var belly = pivot('belly', 0, 0.1, 0.12);
-    var puff = sphere(0.11, SKIN, 'cloth');
-    puff.scale.set(1.2, 0.55, 0.5);
-    belly.add(puff);
-    torso.add(belly);
-
-    var chainGeo = typeof THREE.TorusGeometry === 'function'
-      ? new THREE.TorusGeometry(0.13, 0.012, 6, 12)
-      : new THREE.BoxGeometry(0.22, 0.02, 0.02);
-    var chain = new THREE.Mesh(chainGeo, makeMaterial(GOLD, 'glow', true));
-    chain.rotation.x = Math.PI / 2;
-    chain.position.set(0, 0.4, -0.08);
-    torso.add(chain);
-
-    var head = pivot('head', 0, 0.46, 0);
-    var skull = sphere(0.155, SKIN, 'cloth');
-    skull.position.y = 0.16;
-    head.add(skull);
-
-    var beard = box(0.12, 0.05, 0.04, SKIN_DEEP, 'cloth');
-    beard.position.set(0, 0.07, -0.13);
-    head.add(beard);
-    var grin = box(0.09, 0.028, 0.02, 0x3a2416, 'flat');
-    grin.position.set(0, 0.09, -0.16);
-    head.add(grin);
-    var nose = box(0.05, 0.045, 0.06, SKIN, 'cloth');
-    nose.position.set(0, 0.15, -0.175);
-    head.add(nose);
-
-    var shade = box(0.17, 0.035, 0.045, VEST, 'cloth');
-    shade.position.set(0, 0.2, -0.15);
-    head.add(shade);
-
-    var earL = sphere(0.04, SKIN_DEEP, 'cloth');
-    earL.position.set(0.15, 0.17, 0);
-    head.add(earL);
-    var earR = sphere(0.04, SKIN_DEEP, 'cloth');
-    earR.position.set(-0.15, 0.17, 0);
-    head.add(earR);
-
-    torso.add(head);
-
-    function addArm(name, x) {
-      var arm = pivot(name, x, 0.38, 0);
-      addLimbSegment(arm, 0.07, 0.15, SKIN, 'cloth', -0.12);
-      addLimbSegment(arm, 0.06, 0.13, SKIN_DEEP, 'cloth', -0.28);
-      var hand = sphere(0.055, SKIN, 'cloth');
-      hand.position.y = -0.4;
-      arm.add(hand);
-      torso.add(arm);
-      return arm;
-    }
-
-    addArm('armL', 0.24);
-    addArm('armR', -0.24);
-
-    hip.add(torso);
-    hero.add(hip);
-
-    rememberNamed(hero, ['hip', 'torso', 'belly', 'head', 'armL', 'armR', 'legL', 'legR']);
-    return hero;
-  }
-
   // Athletic street character: buzz cut, white tank, blue jeans, sneakers.
-  function buildCJ() {
+  function buildJJ() {
     var SKIN = 0x4a2c1c;
     var SKIN_DEEP = 0x2c180f;
     var HAIR = 0x140e0c;
@@ -285,7 +154,7 @@
     var SOLE = 0x1a1a1a;
 
     var hero = new THREE.Group();
-    hero.name = 'cj';
+    hero.name = 'jj';
 
     var hip = pivot('hip', 0, 0.58, 0);
     var pelvis = box(0.32, 0.12, 0.18, JEANS, 'cloth');
@@ -377,7 +246,6 @@
   }
 
   window.GameCharacters = {
-    buildWebJack: buildWebJack,
-    buildCJ: buildCJ
+    buildJJ: buildJJ
   };
 })();

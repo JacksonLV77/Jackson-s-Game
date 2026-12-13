@@ -119,6 +119,52 @@
     box-shadow: 0 0 0 4px rgba(18, 24, 32, 0.45);
   }
   #minimap { width: 100%; height: 100%; display: block; }
+  #wantedChip {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 6;
+    display: flex;
+    gap: 4px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: rgba(18, 24, 32, 0.88);
+    border: 3px solid #d7deea;
+    color: #3a4452;
+    font-size: 1.35rem;
+    line-height: 1;
+  }
+  #wantedChip .on { color: #f3d36b; }
+  #wantedChip.hot .on { animation: starFlash 0.45s steps(2) infinite; }
+  @keyframes starFlash { 50% { opacity: 0.25; } }
+  #wastedOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(80, 8, 12, 0.72);
+  }
+  #wastedOverlay[hidden] { display: none; }
+  .wasted-card {
+    text-align: center;
+    color: #f4f1ea;
+  }
+  .wasted-card h2 {
+    margin: 0 0 16px;
+    font-size: clamp(3rem, 12vw, 7rem);
+    letter-spacing: 0.12em;
+  }
+  #respawnBtn {
+    min-width: 180px;
+    min-height: 56px;
+    border-radius: 14px;
+    border: 3px solid #f4f1ea;
+    background: #f3d36b;
+    color: #1c2430;
+    font: 900 1.1rem "Trebuchet MS", "Segoe UI", sans-serif;
+  }
   #prompt {
     position: absolute;
     top: 92px;
@@ -402,10 +448,11 @@
   <div id="titleChip">CRIME CITY<span>Free roam</span></div>
   <div id="hpChip">HEALTH <span id="hpText">200</span><div id="hpTrack"><div id="hpFill"></div></div></div>
   <div id="weaponChip">WEAPON <span id="weaponName">FISTS</span></div>
-  <div id="charChip">CHARACTER <span id="charName">Face</span></div>
+  <div id="charChip">CHARACTER <span id="charName">JJ</span></div>
+  <div id="wantedChip" aria-label="Wanted level"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
   <div id="compass"><div id="heading">N</div><div id="streetName">Lumen St</div></div>
-  <div id="prompt">Pick a character, then hit the street.</div>
-  <div id="helpbar">WASD run · Space jump · E use · 1 2 3 guns · 4 fists · Right mouse aims, left fires · V motorcycle · C switch · Tab pause</div>
+  <div id="prompt">JJ is ready. Hit the street.</div>
+  <div id="helpbar">WASD run · Space jump · E use · 1 2 3 guns · 4 fists · Right mouse aims, left fires · V motorcycle · C clothes · Tab pause</div>
   <div id="minimapWrap" hidden><canvas id="minimap" width="168" height="168"></canvas></div>
   <div id="speedo" hidden><div id="speedNum">0</div><div id="speedUnit">MPH</div></div>
 </div>
@@ -417,7 +464,7 @@
     <button type="button" class="tbtn" id="btnPunch" data-touch="punch">PUNCH</button>
     <button type="button" class="tbtn" id="btnHeal" data-touch="heal">HEAL</button>
     <button type="button" class="tbtn" id="btnBike" data-touch="bike">BIKE</button>
-    <button type="button" class="tbtn" id="btnChar" data-touch="hero">CHAR</button>
+    <button type="button" class="tbtn" id="btnChar" data-touch="outfit">FIT</button>
     <button type="button" class="tbtn" id="btnUse" data-touch="use" hidden>USE</button>
   </div>
   <div id="gunDock">
@@ -442,10 +489,7 @@
   <div id="startCard">
     <h1>CRIME CITY</h1>
     <p id="objective">Free roam. No timer, no boss, no finish line.</p>
-    <div id="heroPick">
-      <button type="button" class="heroCard on" data-hero="face">Face<small>Photo face, street clothes</small></button>
-      <button type="button" class="heroCard" data-hero="cj">CJ<small>Buzz cut, tank, jeans</small></button>
-    </div>
+    <p id="heroLine">JJ — buzz cut, white tank, blue jeans.</p>
     <div id="controlsHelp">
       <div>W A S D or arrows — run</div>
       <div>Mouse — look</div>
@@ -454,7 +498,7 @@
       <div>1 2 3 — pistol, shotgun, rifle</div>
       <div>4 — fists</div>
       <div>Hold right mouse, left fires</div>
-      <div>C — switch character</div>
+      <div>C — change clothes</div>
       <div>F — heal</div>
       <div>Tab — pause</div>
     </div>
@@ -462,21 +506,22 @@
   </div>
 </div>
 <button type="button" id="pauseBtn" hidden>Pause</button>
+<div id="wastedOverlay" hidden>
+  <div class="wasted-card">
+    <h2>WASTED</h2>
+    <button type="button" id="respawnBtn">Respawn</button>
+  </div>
+</div>
 <div id="pauseOverlay" hidden>
   <div class="pause-card">
     <h2>Paused</h2>
-    <p>Switch character</p>
-    <div id="pauseChars">
-      <button type="button" data-hero="face">Face</button>
-      <button type="button" data-hero="cj">CJ</button>
-    </div>
+    <p>JJ</p>
     <button type="button" id="resumeBtn">Resume</button>
   </div>
 </div>
 <script src="three.min.js"></script>
 <script src="characters.js"></script>
 <script src="collide.js"></script>
-<script src="hero-head.js"></script>
 <script src="heroes-v3.js"></script>
 <script src="map-v3.js"></script>
 <script>
@@ -508,19 +553,13 @@
   renderer.setClearColor(0x8eb4c9, 1);
 
   var scene = new T.Scene();
-  var camera = new T.PerspectiveCamera(62, window.innerWidth / Math.max(1, window.innerHeight), 0.12, 800);
+  var camera = new T.PerspectiveCamera(62, window.innerWidth / Math.max(1, window.innerHeight), 0.12, 1100);
   var world = window.GameMap.build(scene);
   var city = world;
 
-  var previewFace = Heroes.build('face');
-  var previewCj = Heroes.build('cj');
-  previewFace.scale.setScalar(1.48);
-  previewCj.scale.setScalar(1.48);
-  scene.add(previewFace);
-  scene.add(previewCj);
-
-  var jack = previewFace;
-  var heroChoice = 'face';
+  var jack = Heroes.build('jj');
+  jack.scale.setScalar(1.48);
+  scene.add(jack);
   var spawn = world.spawn;
   var player = {
     position: new T.Vector3(spawn.x, spawn.y, spawn.z),
@@ -566,6 +605,10 @@
   var mounted = false;
   var selectLatch = false;
   var playerHp = 200;
+  var wanted = 0;
+  var starLock = 0;
+  var lostSight = 0;
+  var wasted = false;
   var maxHp = 200;
   var coyote = 0.18;
   var jumpBuffer = 0;
@@ -589,25 +632,8 @@
   var mapG = mapCanvas.getContext('2d');
 
   function markHeroUi() {
-    var cards = document.querySelectorAll('.heroCard, #pauseChars button');
-    var i;
-    for (i = 0; i < cards.length; i++) {
-      cards[i].classList.toggle('on', cards[i].getAttribute('data-hero') === heroChoice);
-    }
-    if (charNameEl) charNameEl.textContent = heroChoice === 'cj' ? 'CJ' : 'Face';
+    if (charNameEl) charNameEl.textContent = 'JJ';
   }
-
-  document.getElementById('heroPick').addEventListener('click', function (ev) {
-    var btn = ev.target.closest('[data-hero]');
-    if (!btn) return;
-    heroChoice = btn.getAttribute('data-hero') || 'face';
-    markHeroUi();
-  });
-  document.getElementById('pauseChars').addEventListener('click', function (ev) {
-    var btn = ev.target.closest('[data-hero]');
-    if (!btn || !playing) return;
-    switchHero(btn.getAttribute('data-hero') || 'face');
-  });
   document.getElementById('playBtn').addEventListener('click', function () { beginPlay(); });
   document.getElementById('btnUse').addEventListener('click', function () { touchEdge.use = true; });
   document.getElementById('pauseBtn').addEventListener('click', function () {
@@ -624,12 +650,7 @@
     }
     if (e.code === 'KeyC') {
       e.preventDefault();
-      if (!playing) {
-        heroChoice = heroChoice === 'cj' ? 'face' : 'cj';
-        markHeroUi();
-      } else {
-        switchHero(heroChoice === 'cj' ? 'face' : 'cj');
-      }
+      if (playing && !wasted) tryFit();
       return;
     }
     if (paused) return;
@@ -728,8 +749,8 @@
         var pick = zone.getAttribute('data-gun');
         if (pick === 'fists') equipGun('fists');
         else tryEquip(pick);
-      } else if (kind === 'hero') {
-        switchHero(heroChoice === 'cj' ? 'face' : 'cj');
+      } else if (kind === 'outfit') {
+        if (playing && !wasted) tryFit();
       } else if (touchEdge.hasOwnProperty(kind)) touchEdge[kind] = true;
       return;
     }
@@ -851,23 +872,15 @@
 
   function layoutShowcase() {
     var s = world.showcase;
-    previewFace.position.set(s.x - 1.45, 0.22, s.z);
-    previewCj.position.set(s.x + 1.45, 0.22, s.z);
-    previewFace.rotation.set(0, 0, 0);
-    previewCj.rotation.set(0, 0, 0);
-    previewFace.scale.setScalar(heroChoice === 'face' ? 1.56 : 1.4);
-    previewCj.scale.setScalar(heroChoice === 'cj' ? 1.56 : 1.4);
-    var mark = heroChoice === 'cj' ? previewCj : previewFace;
-    blob.position.set(mark.position.x, 0.26, mark.position.z);
+    jack.position.set(s.x, 0.22, s.z);
+    jack.rotation.set(0, 0, 0);
+    jack.scale.setScalar(1.56);
+    blob.position.set(s.x, 0.26, s.z);
     blob.visible = true;
   }
 
   function beginPlay() {
     if (playing) return;
-    var chosen = heroChoice === 'cj' ? previewCj : previewFace;
-    var other = heroChoice === 'cj' ? previewFace : previewCj;
-    scene.remove(other);
-    jack = chosen;
     jack.scale.setScalar(1.48);
     jack.position.set(spawn.x, spawn.y, spawn.z);
     jack.rotation.set(0, spawn.yaw, 0);
@@ -886,38 +899,13 @@
     camLook.set(spawn.x + faceX * 1.4, spawn.y + 1.35, spawn.z + faceZ * 1.4);
     camera.position.copy(camPos);
     camera.lookAt(camLook);
-    if (promptEl) promptEl.textContent = 'The bike is in the driveway. Guns are on Lumen St.';
+    if (promptEl) promptEl.textContent = 'The bike is in the Grove Street driveway. Guns are on Lumen St.';
     syncPauseBtn();
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (AC && !beginPlay.audio) beginPlay.audio = new AC();
       if (beginPlay.audio && beginPlay.audio.state === 'suspended') beginPlay.audio.resume();
     } catch (err) { beginPlay.audio = null; }
-  }
-
-  function switchHero(id) {
-    if (!playing) {
-      heroChoice = id === 'cj' ? 'cj' : 'face';
-      markHeroUi();
-      return;
-    }
-    id = id === 'cj' ? 'cj' : 'face';
-    if (id === heroChoice && jack.parent) {
-      markHeroUi();
-      return;
-    }
-    heroChoice = id;
-    var parent = jack.parent || scene;
-    var localPos = jack.position.clone();
-    var localRot = jack.rotation.clone();
-    parent.remove(jack);
-    jack = Heroes.build(id);
-    jack.scale.setScalar(1.48);
-    jack.position.copy(localPos);
-    jack.rotation.copy(localRot);
-    parent.add(jack);
-    markHeroUi();
-    popup(id === 'cj' ? 'CJ' : 'Face', '#f3d36b');
   }
 
   function blip(freq, dur, type) {
@@ -1301,6 +1289,10 @@
       addTrace(0, 14, 0xfff6ea);
       blip(340, 0.06, 'square');
     }
+    var range = id === 'shotgun' ? 9 : (id === 'rifle' ? 16 : 14);
+    var heat = currentRoom() ? 0 : 1;
+    if (hitsAlongShot(range)) heat += 1;
+    if (heat) addWanted(heat);
   }
   function updateGuns(dt, gp) {
     ensureHeldGuns();
@@ -1381,13 +1373,21 @@
     var span = px(b.maxX, b.minZ);
     var origin = px(b.minX, b.maxZ);
     mapG.fillRect(origin.x, origin.y, span.x - origin.x, span.y - origin.y);
-    mapG.fillStyle = '#8d877c';
+    var districtColor = { beach: '#d9c39a', hills: '#3d8f4a', grove: '#8faf86', downtown: '#6a625c', strip: '#c4a574', industrial: '#5c5c62', harbor: '#4a6a78', neighborhood: '#8d877c' };
     var i;
     for (i = 0; i < world.blocks.length; i++) {
       var block = world.blocks[i];
+      mapG.fillStyle = districtColor[block.district] || '#8d877c';
       var a = px(block.x - block.w / 2, block.z + block.d / 2);
       var c = px(block.x + block.w / 2, block.z - block.d / 2);
       mapG.fillRect(a.x, a.y, c.x - a.x, c.y - a.y);
+    }
+    if (world.markers) {
+      for (i = 0; i < world.markers.length; i++) {
+        var mark = px(world.markers[i].x, world.markers[i].z);
+        mapG.fillStyle = world.markers[i].color || '#f3d36b';
+        mapG.fillRect(mark.x - 2, mark.y - 2, 4, 4);
+      }
     }
     if (world.shop && world.shop.guns && world.shop.guns[0]) {
       var shop = px(world.shop.guns[0].x, world.shop.guns[0].z);
@@ -1456,7 +1456,7 @@
     jack.traverse(function (obj) {
       if (!obj.isMesh || !obj.material || !obj.material.color) return;
       var c = obj.material.color;
-      if (c.r > 0.55 && c.g > 0.35 && c.b > 0.2 && c.r - c.b < 0.45 && c.g > c.b) return;
+      if (c.r > c.g && c.g > c.b && c.r < 0.7 && c.b < 0.45 && (c.r - c.b) > 0.08) return;
       if (!obj.userData.fitMat) {
         obj.material = obj.material.clone();
         obj.userData.fitMat = 1;
@@ -1487,7 +1487,8 @@
       popup('Pawned a trinket', '#f0c94a');
     } else if (kind === 'motel' || kind === 'rest') {
       playerHp = maxHp;
-      popup('Rested', '#3ddc6a');
+      clearWanted();
+      popup(kind === 'rest' ? 'Rested — stars cleared' : 'Rested', '#3ddc6a');
     } else if (kind === 'bank') {
       popup('The vault is on a timer', '#f3d36b');
     } else if (kind === 'barber') {
@@ -1495,11 +1496,12 @@
     } else if (kind === 'clothes') {
       tryFit();
     } else if (kind === 'wardrobe') {
-      switchHero(heroChoice === 'cj' ? 'face' : 'cj');
+      tryFit();
     } else if (kind === 'paint') {
       paintI = (paintI + 1) % PAINTS.length;
       eachBikePart('paint', function (obj) { obj.material.color.setHex(PAINTS[paintI]); });
-      popup('New paint', '#f3d36b');
+      clearWanted();
+      popup('Resprayed', '#f3d36b');
     } else if (kind === 'rims') {
       rimI = (rimI + 1) % RIMS.length;
       eachBikePart('rim', function (obj) { obj.material.color.setHex(RIMS[rimI]); });
@@ -1572,21 +1574,298 @@
     camera.lookAt(camLook);
   }
 
+  var copPool = [];
+  var cruiserPool = [];
+  var copGeo = {};
+  var copMats = {};
+  var sirenRed = new T.MeshLambertMaterial({ color: 0xff2244, emissive: 0xff2244, emissiveIntensity: 0 });
+  var sirenBlue = new T.MeshLambertMaterial({ color: 0x3377ff, emissive: 0x2266ff, emissiveIntensity: 0 });
+
+  function copGeometry(w, h, d) {
+    var key = w + 'x' + h + 'x' + d;
+    if (!copGeo[key]) copGeo[key] = new T.BoxGeometry(w, h, d);
+    return copGeo[key];
+  }
+  function copMaterial(color) {
+    var key = String(color);
+    if (!copMats[key]) copMats[key] = new T.MeshLambertMaterial({ color: color });
+    return copMats[key];
+  }
+  function copPart(g, w, h, d, color, x, y, z) {
+    var mesh = new T.Mesh(copGeometry(w, h, d), copMaterial(color));
+    mesh.position.set(x, y, z);
+    g.add(mesh);
+    return mesh;
+  }
+  function makeCop() {
+    var g = new T.Group();
+    copPart(g, 0.46, 0.52, 0.24, 0x1d4e89, 0, 1.28, 0);
+    copPart(g, 0.4, 0.22, 0.22, 0x1a1a1a, 0, 0.92, 0);
+    copPart(g, 0.26, 0.26, 0.26, 0x4a2c1c, 0, 1.68, 0);
+    copPart(g, 0.32, 0.1, 0.32, 0x1d4e89, 0, 1.86, 0);
+    copPart(g, 0.16, 0.5, 0.16, 0x1a1a1a, -0.12, 0.55, 0);
+    copPart(g, 0.16, 0.5, 0.16, 0x1a1a1a, 0.12, 0.55, 0);
+    g.visible = false;
+    scene.add(g);
+    return { mesh: g, hp: 80, cd: 1, shown: false };
+  }
+  function makeCruiser() {
+    var g = new T.Group();
+    copPart(g, 1.8, 0.5, 3.6, 0x111111, 0, 0.7, 0);
+    copPart(g, 1.5, 0.4, 1.5, 0xe8e8e8, 0, 1.1, -0.15);
+    var red = new T.Mesh(copGeometry(0.22, 0.14, 0.22), sirenRed);
+    red.position.set(-0.28, 1.38, -0.1);
+    g.add(red);
+    var blue = new T.Mesh(copGeometry(0.22, 0.14, 0.22), sirenBlue);
+    blue.position.set(0.28, 1.38, -0.1);
+    g.add(blue);
+    g.visible = false;
+    scene.add(g);
+    return { mesh: g, hp: 140, cd: 0.8, shown: false };
+  }
+  function ensureUnits() {
+    var i;
+    if (!copPool.length) {
+      for (i = 0; i < 4; i++) copPool.push(makeCop());
+      for (i = 0; i < 3; i++) cruiserPool.push(makeCruiser());
+    }
+  }
+  function quota() {
+    if (wanted <= 0) return { foot: 0, cars: 0 };
+    if (wanted === 1) return { foot: 1, cars: 0 };
+    if (wanted === 2) return { foot: 2, cars: 1 };
+    if (wanted === 3) return { foot: 2, cars: 2 };
+    if (wanted === 4) return { foot: 3, cars: 2 };
+    return { foot: 4, cars: 3 };
+  }
+  function syncWanted() {
+    var chip = document.getElementById('wantedChip');
+    if (!chip) return;
+    chip.classList.toggle('hot', wanted > 0);
+    var i;
+    for (i = 0; i < chip.children.length; i++) chip.children[i].classList.toggle('on', i < wanted);
+  }
+  function clearWanted() {
+    wanted = 0;
+    lostSight = 0;
+    syncWanted();
+  }
+  function addWanted(n) {
+    if (wasted || !n || starLock > 0) return;
+    starLock = 0.85;
+    wanted = Math.min(5, wanted + n);
+    lostSight = 0;
+    syncWanted();
+  }
+  function placeUnit(mesh, slot, radius) {
+    var ang = slot * 1.4 + 0.6;
+    mesh.position.set(player.position.x + Math.cos(ang) * radius, 0.35, player.position.z + Math.sin(ang) * radius);
+    window.CityCollide.collide(mesh.position, 0.7, city.buildings);
+    mesh.position.y = 0.22;
+    mesh.visible = true;
+  }
+  function showUnits() {
+    ensureUnits();
+    var need = quota();
+    var i;
+    for (i = 0; i < copPool.length; i++) {
+      var on = i < need.foot;
+      if (on && !copPool[i].shown) {
+        copPool[i].hp = 80;
+        placeUnit(copPool[i].mesh, i, 14);
+      }
+      copPool[i].shown = on && copPool[i].hp > 0;
+      copPool[i].mesh.visible = copPool[i].shown;
+    }
+    for (i = 0; i < cruiserPool.length; i++) {
+      var carOn = i < need.cars;
+      if (carOn && !cruiserPool[i].shown) {
+        cruiserPool[i].hp = 140;
+        placeUnit(cruiserPool[i].mesh, i + 2, 18);
+      }
+      cruiserPool[i].shown = carOn && cruiserPool[i].hp > 0;
+      cruiserPool[i].mesh.visible = cruiserPool[i].shown;
+    }
+  }
+  function unitSees(mesh) {
+    if (currentRoom()) return false;
+    var dx = player.position.x - mesh.position.x;
+    var dz = player.position.z - mesh.position.z;
+    var dist = Math.sqrt(dx * dx + dz * dz);
+    if (dist > 16 + wanted * 5) return false;
+    var mx = (player.position.x + mesh.position.x) * 0.5;
+    var mz = (player.position.z + mesh.position.z) * 0.5;
+    var i;
+    for (i = 0; i < city.buildings.length; i++) {
+      var b = city.buildings[i];
+      var params = b.geometry && b.geometry.parameters;
+      if (!params || b.position.y > 6) continue;
+      var ox = mx - b.position.x;
+      var oz = mz - b.position.z;
+      if (ox * ox + oz * oz > 90) continue;
+      if (Math.abs(ox) < params.width * 0.5 && Math.abs(oz) < params.depth * 0.5) return false;
+    }
+    return true;
+  }
+  function addShot(x, y, z, tx, ty, tz, color) {
+    var dx = tx - x;
+    var dy = ty - y;
+    var dz = tz - z;
+    var len = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
+    var mesh = new T.Mesh(new T.BoxGeometry(0.07, 0.07, 1), new T.MeshBasicMaterial({ color: color }));
+    mesh.scale.z = len;
+    mesh.position.set(x + dx * 0.5, y + dy * 0.5, z + dz * 0.5);
+    mesh.lookAt(tx, ty, tz);
+    mesh.userData.life = 0.12;
+    scene.add(mesh);
+    gunTraces.push(mesh);
+  }
+  function hurtPlayer(n) {
+    if (wasted || !playing) return;
+    playerHp = Math.max(0, playerHp - n);
+    if (playerHp <= 0) {
+      playerHp = 0;
+      wasted = true;
+      var overlay = document.getElementById('wastedOverlay');
+      if (overlay) overlay.hidden = false;
+    }
+  }
+  function chase(unit, speed, dt, radius) {
+    var mesh = unit.mesh;
+    var dx = player.position.x - mesh.position.x;
+    var dz = player.position.z - mesh.position.z;
+    var len = Math.sqrt(dx * dx + dz * dz) || 1;
+    mesh.rotation.y = Math.atan2(dx, dz);
+    if (len < 2.4) return len;
+    mesh.position.x += dx / len * speed * dt;
+    mesh.position.z += dz / len * speed * dt;
+    mesh.position.y = 0.35;
+    window.CityCollide.collide(mesh.position, radius, city.buildings);
+    mesh.position.y = 0.22;
+    return len;
+  }
+  function stepCops(dt) {
+    starLock = Math.max(0, starLock - dt);
+    var flash = Math.sin(performance.now() * 0.02) > 0;
+    sirenRed.emissiveIntensity = flash ? 1 : 0.05;
+    sirenBlue.emissiveIntensity = flash ? 0.05 : 1;
+    if (wanted <= 0) {
+      showUnits();
+      return;
+    }
+    showUnits();
+    var seen = false;
+    var dmg = wanted >= 4 ? 18 : (wanted >= 2 ? 11 : 7);
+    var rate = wanted >= 4 ? 0.45 : 1.05;
+    var i;
+    function act(list, speed, radius) {
+      var k;
+      for (k = 0; k < list.length; k++) {
+        var unit = list[k];
+        if (!unit.shown) continue;
+        var dist = chase(unit, speed, dt, radius);
+        unit.cd -= dt;
+        if (unitSees(unit.mesh)) {
+          seen = true;
+          if (unit.cd <= 0 && dist < 22) {
+            unit.cd = rate;
+            var hit = Math.random() < (wanted >= 4 ? 0.75 : 0.42);
+            addShot(unit.mesh.position.x, 1.4, unit.mesh.position.z, player.position.x, player.position.y + 1.2, player.position.z, hit ? 0xff5533 : 0xffe08a);
+            if (hit) hurtPlayer(dmg);
+          }
+        }
+      }
+    }
+    act(copPool, wanted >= 4 ? 8.5 : 6.2, 0.45);
+    act(cruiserPool, wanted >= 4 ? 16 : 12, 1.15);
+    if (seen) lostSight = 0;
+    else lostSight += dt;
+    if (lostSight > 8) {
+      lostSight = 0;
+      wanted = Math.max(0, wanted - 1);
+      syncWanted();
+    }
+  }
+  function hitsAlongShot(range) {
+    var fx = Math.sin(player.yaw);
+    var fz = Math.cos(player.yaw);
+    var rx = Math.cos(player.yaw);
+    var rz = -Math.sin(player.yaw);
+    var hit = false;
+    function alongSide(x, z) {
+      var dx = x - player.position.x;
+      var dz = z - player.position.z;
+      var ahead = dx * fx + dz * fz;
+      var side = dx * rx + dz * rz;
+      return ahead > 0.4 && ahead < range && side * side < 1.1;
+    }
+    var i;
+    var peds = world.peds || [];
+    for (i = 0; i < peds.length; i++) {
+      var ped = peds[i];
+      if (!ped.group || ped.down > 0) continue;
+      if (alongSide(ped.group.position.x, ped.group.position.z)) {
+        ped.down = 2.2;
+        hit = true;
+      }
+    }
+    ensureUnits();
+    function shootList(list) {
+      var k;
+      for (k = 0; k < list.length; k++) {
+        var unit = list[k];
+        if (!unit.shown) continue;
+        if (alongSide(unit.mesh.position.x, unit.mesh.position.z)) {
+          unit.hp -= 34;
+          hit = true;
+          if (unit.hp <= 0) {
+            unit.shown = false;
+            unit.mesh.visible = false;
+          }
+        }
+      }
+    }
+    shootList(copPool);
+    shootList(cruiserPool);
+    return hit;
+  }
+  function respawnJJ() {
+    wasted = false;
+    var overlay = document.getElementById('wastedOverlay');
+    if (overlay) overlay.hidden = true;
+    playerHp = maxHp;
+    clearWanted();
+    showUnits();
+    if (mounted) toggleBike();
+    player.position.set(spawn.x, spawn.y, spawn.z);
+    player.velocity.set(0, 0, 0);
+    player.yaw = spawn.yaw;
+    player.grounded = true;
+    rideSpeed = 0;
+    jack.position.copy(player.position);
+    jack.rotation.y = spawn.yaw;
+    if (world.bike) world.bike.position.copy(world.bikePark || player.position);
+  }
+  document.getElementById('respawnBtn').addEventListener('click', function () { respawnJJ(); });
+
   function update(dt) {
+    if (world.focus) {
+      world.focus.x = player.position.x;
+      world.focus.z = player.position.z;
+      world.focus.active = !!playing && !wasted;
+    }
     world.step(dt);
     var gp = readGamepad();
     if (!playing) {
-      var pick = 0;
-      if (gp.x > 0.45 || hit('ArrowRight') || hit('KeyD')) pick = 1;
-      if (gp.x < -0.45 || hit('ArrowLeft') || hit('KeyA')) pick = -1;
-      if (pick && !selectLatch) {
-        heroChoice = pick > 0 ? 'cj' : 'face';
-        markHeroUi();
-        selectLatch = true;
-      }
-      if (!pick && Math.abs(gp.x) < 0.2) selectLatch = false;
       if (hit('Enter') || hit('Space') || gp.jump) beginPlay();
       layoutShowcase();
+      updateCamera(dt);
+      rendererClearInputs();
+      return;
+    }
+    if (wasted) {
+      if (hpTextEl) hpTextEl.textContent = String(playerHp);
+      if (hpFillEl) hpFillEl.style.width = ((playerHp / maxHp) * 100) + '%';
       updateCamera(dt);
       rendererClearInputs();
       return;
@@ -1727,6 +2006,17 @@
       cdPunch = 0.4;
       punchT = 0.18;
       blip(220, 0.05, 'square');
+      var pi;
+      var pedsNear = world.peds || [];
+      for (pi = 0; pi < pedsNear.length; pi++) {
+        var pdx = player.position.x - pedsNear[pi].group.position.x;
+        var pdz = player.position.z - pedsNear[pi].group.position.z;
+        if (pdx * pdx + pdz * pdz < 2.6) {
+          pedsNear[pi].down = 1.4;
+          addWanted(1);
+          break;
+        }
+      }
     }
     if (hit('KeyF') || gp.heal || touchEdge.heal) {
       if (playerHp < maxHp) {
@@ -1754,6 +2044,16 @@
     poseHero(dt, Math.abs(moveX) + Math.abs(moveZ) > 0.05, !player.grounded && !mounted);
     fadeWalls(world.safeWalls);
     if (world.shop) fadeWalls(world.shop.walls);
+    var ti;
+    var traffic = world.traffic || [];
+    for (ti = 0; ti < traffic.length; ti++) {
+      if (traffic[ti].bump) {
+        traffic[ti].bump = false;
+        addWanted(1);
+      }
+    }
+    stepCops(dt);
+    syncWanted();
     if (hpTextEl) hpTextEl.textContent = String(playerHp);
     if (hpFillEl) hpFillEl.style.width = ((playerHp / maxHp) * 100) + '%';
     updateCompass();

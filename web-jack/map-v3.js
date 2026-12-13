@@ -7,14 +7,41 @@
   'use strict';
 
   var T = window.THREE;
-  var COLS = 4;
-  var ROWS = 4;
+  var COLS = 9;
+  var ROWS = 9;
   var CELL = 34;
   var ROAD = 12;
   var ORIGIN_X = 18;
   var ORIGIN_Z = -68;
-  var VERT_NAMES = ['Pier Ave', 'Market St', 'Crown Ave', 'Lumen St', 'Harbor Ave'];
-  var HORIZ_NAMES = ['Front St', 'Cedar St', 'Union St', 'Hill St', 'North Rd'];
+  var VERT_NAMES = ['Ocean Ave', 'Boardwalk', 'Grove St', 'Palm Ave', 'Market St', 'Lumen St', 'Main St', 'Dock St', 'Industrial Rd', 'Harbor Ave'];
+  var HORIZ_NAMES = ['Pier St', 'Grove St', 'Cedar St', 'Union St', 'Strip Blvd', 'Center Ave', 'Downtown Ave', 'Ridge Rd', 'Scenic Dr', 'North Rd'];
+  var SHOP_AT = {
+    '3,2': [{ face: -1, kind: 0 }],
+    '2,1': [{ face: 1, kind: 1 }],
+    '2,2': [{ face: -1, kind: 2 }],
+    '5,5': [{ face: 1, kind: 3 }],
+    '5,4': [{ face: -1, kind: 4 }],
+    '3,4': [{ face: 1, kind: 5 }],
+    '1,4': [{ face: -1, kind: 6 }],
+    '6,5': [{ face: 1, kind: 7 }],
+    '3,3': [{ face: -1, kind: 8 }],
+    '6,6': [{ face: -1, kind: 9 }],
+    '4,2': [{ face: 1, kind: 10 }],
+    '7,1': [{ face: -1, kind: 11 }],
+    '4,3': [{ face: 1, kind: 12 }],
+    '8,1': [{ face: 1, kind: 13 }]
+  };
+
+  function districtOf(ix, iz) {
+    if (iz >= 7) return 'hills';
+    if (ix <= 1) return 'beach';
+    if (ix >= 6 && iz <= 2) return 'harbor';
+    if (ix >= 6 && iz <= 4) return 'industrial';
+    if (ix >= 4 && iz >= 5) return 'downtown';
+    if (iz >= 3 && iz <= 4 && ix >= 2 && ix <= 5) return 'strip';
+    if (ix >= 2 && ix <= 4 && iz <= 2) return 'grove';
+    return 'neighborhood';
+  }
   var WALL_COLORS = [0x8d4b3c, 0x6d655c, 0xc4a574, 0x3e5c56, 0x5c3a48, 0xd5cfc2, 0x4a5568, 0xa36b45];
   var SIGNS = ['LIQUOR', 'PIZZA', 'PAWN', 'MOTEL', 'DINER', 'BARBER', 'LAUNDRY', 'MARKET'];
 
@@ -99,7 +126,7 @@
     var bounds = { minX: minX, maxX: maxX, minZ: minZ, maxZ: maxZ };
 
     scene.background = new T.Color(0x8eb4c9);
-    scene.fog = new T.Fog(0xb7c9d4, 90, 280);
+    scene.fog = new T.Fog(0xb7c9d4, 160, 680);
     scene.add(new T.HemisphereLight(0xd5e6f2, 0x8a8175, 0.72));
     var sun = new T.DirectionalLight(0xfff1d6, 0.95);
     sun.position.set(40, 90, 24);
@@ -114,7 +141,7 @@
     ground.userData.kind = 'ground';
     scene.add(ground);
 
-    var bag = { buildings: buildings, roofs: roofs, floors: [], rooms: [], stations: [], n: 0 };
+    var bag = { buildings: buildings, roofs: roofs, floors: [], rooms: [], stations: [], markers: [], fillers: [], n: 0 };
     var blocks = [];
     var ix;
     var iz;
@@ -124,11 +151,14 @@
       }
     }
 
+    flushFillers(scene, bag.fillers);
     addCurbs(scene);
     var lights = addStreetlights(scene);
     var signals = addSignals(scene);
-    addTrees(scene);
-    addCars(scene);
+    addWater(scene, bounds);
+    addPalms(scene);
+    addStopSigns(scene);
+    var traffic = addTraffic(scene);
 
     var cityBag = { buildings: buildings, roofs: roofs };
     var house = buildSafehouse(scene, cityBag);
@@ -136,6 +166,7 @@
     var bike = buildBike(scene, house.park);
     if (house.parkYaw) bike.rotation.y = house.parkYaw;
     var peds = addCrowd(scene);
+    addCulDeSac(scene, blockCenter(3, 1));
 
     var vertical = [];
     var horizontal = [];
@@ -161,11 +192,19 @@
       shop: shop,
       bike: bike,
       bikePark: house.park.clone(),
-      showcase: { x: roadX(2), z: roadZ(2) },
+      showcase: { x: roadX(3), z: roadZ(1) },
+      markers: bag.markers.concat([
+        { x: house.spawn.x, z: house.spawn.z, color: '#8fd18a', name: 'GROVE' },
+        { x: blockCenter(4, 1).x + 4, z: blockCenter(4, 1).z, color: '#f3d36b', name: 'GUNS' }
+      ]),
+      peds: peds,
+      traffic: traffic,
+      focus: { x: 0, z: 0, active: false },
       step: function (dt) {
         stepSignals(signals, dt);
         stepLamps(lights, dt);
         stepPeds(peds, dt);
+        stepTraffic(traffic, dt, this.focus);
       }
     };
   }
@@ -188,9 +227,10 @@
 
     var ix;
     var iz;
-    g.fillStyle = '#b7b1a4';
+    var tint = { beach: '#d9c39a', hills: '#5ea85a', grove: '#c9c3a4', downtown: '#8a8178', strip: '#c4b48a', industrial: '#7a7a80', harbor: '#8aa0a8', neighborhood: '#b7b1a4' };
     for (ix = 0; ix < COLS; ix++) {
       for (iz = 0; iz < ROWS; iz++) {
+        g.fillStyle = tint[districtOf(ix, iz)] || '#b7b1a4';
         var c = blockCenter(ix, iz);
         var half = (CELL - ROAD) / 2;
         var a = px(c.x - half, c.z + half);
@@ -253,20 +293,49 @@
     }
   }
 
+  function fillerHeight(kind, ix, iz) {
+    var n = hash(ix * 19 + iz * 7);
+    if (kind === 'downtown') return 12 + Math.floor(n * 4) * 3;
+    if (kind === 'industrial' || kind === 'harbor') return n > 0.5 ? 8 : 6;
+    if (kind === 'grove') return n > 0.5 ? 4.6 : 3.8;
+    if (kind === 'strip') return 4.4;
+    return n > 0.5 ? 7 : 5;
+  }
+
+  function fillerColor(kind, ix, iz) {
+    if (kind === 'grove') return (ix + iz) % 2 === 0 ? 0x6f8b6c : 0xd8c7a2;
+    if (kind === 'industrial') return 0x6e7278;
+    if (kind === 'harbor') return 0x5c6a72;
+    if (kind === 'downtown') return WALL_COLORS[Math.floor(hash(ix * 9 + iz) * WALL_COLORS.length)];
+    return WALL_COLORS[Math.floor(hash(ix + iz * 5) * WALL_COLORS.length)];
+  }
+
+  function addFiller(scene, bag, x, z, w, d, h, color) {
+    var mesh = box(w, h, d, color);
+    mesh.position.set(x, h / 2, z);
+    mesh.visible = false;
+    mesh.userData.kind = 'building';
+    scene.add(mesh);
+    bag.buildings.push(mesh);
+    bag.fillers.push({ x: x, y: h / 2, z: z, w: w, h: h, d: d, color: color });
+  }
+
   function addBlock(scene, bag, ix, iz) {
     var c = blockCenter(ix, iz);
+    var kind = districtOf(ix, iz);
     var span = CELL - ROAD - 0.3;
-    var walk = box(span, 0.1, span, 0xb7b1a4);
+    var walkCol = kind === 'beach' ? 0xd9c39a : (kind === 'hills' ? 0x6ea35a : (kind === 'grove' ? 0xc8c2a8 : 0xb7b1a4));
+    var walk = box(span, 0.1, span, walkCol);
     walk.position.set(c.x, 0.1, c.z);
     walk.userData.decorative = true;
     scene.add(walk);
-
-    if ((ix === 3 && iz === 2) || (ix === 2 && iz === 2)) {
-      return { x: c.x, z: c.z, w: span, d: span, special: true };
-    }
-    if (ix === 1 && iz === 2) {
-      addLot(scene, bag.buildings, c.x, c.z, span);
-      return { x: c.x, z: c.z, w: span, d: span, lot: true };
+    var rec = { x: c.x, z: c.z, w: span, d: span, district: kind };
+    if ((ix === 3 && iz === 1) || (ix === 4 && iz === 1)) return rec;
+    if (kind === 'hills') {
+      var hillH = 5 + Math.floor(hash(ix * 3 + iz * 11) * 4) * 2;
+      addFiller(scene, bag, c.x, c.z, 18, 18, hillH, 0x3f8f45);
+      if (ix === 4 && iz === 8) addCrimeLetters(scene, c.x + 7.5, hillH + 0.2, c.z);
+      return rec;
     }
 
     var curb = (CELL - ROAD) / 2;
@@ -275,18 +344,32 @@
     var width = (CELL - ROAD) - 6.1;
     var zSouth = c.z - curb + frontWalk + depth / 2;
     var zNorth = c.z + curb - frontWalk - depth / 2;
-    var hA = 5.1 + Math.floor(hash(ix * 19 + iz * 7) * 5);
-    var hB = 4.7 + Math.floor(hash(ix * 3 + iz * 13 + 2) * 4);
-    var colorA = WALL_COLORS[Math.floor(hash(ix + iz * 5) * WALL_COLORS.length)];
-    var colorB = WALL_COLORS[Math.floor(hash(ix * 9 + iz + 4) * WALL_COLORS.length)];
-    addEnterable(scene, bag, c.x, zSouth, width, depth, hA, colorA, -1);
-    addEnterable(scene, bag, c.x, zNorth, width, depth, hB, colorB, 1);
-    return { x: c.x, z: c.z, w: span, d: span };
+    var specs = SHOP_AT[ix + ',' + iz] || [];
+    var usedSouth = false;
+    var usedNorth = false;
+    var s;
+    for (s = 0; s < specs.length; s++) {
+      bag.forceKind = specs[s].kind;
+      var face = specs[s].face;
+      var zz = face < 0 ? zSouth : zNorth;
+      addEnterable(scene, bag, c.x, zz, width, depth, kind === 'downtown' ? 7.2 : 5.4, fillerColor(kind, ix, iz + s), face);
+      if (face < 0) usedSouth = true;
+      else usedNorth = true;
+    }
+    if (kind === 'beach') {
+      if (ix === 0 && iz === 4) addPier(scene, bag, c);
+      return rec;
+    }
+    if (!usedSouth) addFiller(scene, bag, c.x, zSouth, width, depth, fillerHeight(kind, ix, iz), fillerColor(kind, ix, iz));
+    if (!usedNorth) addFiller(scene, bag, c.x, zNorth, width, depth, fillerHeight(kind, ix, iz + 3), fillerColor(kind, ix + 2, iz));
+    return rec;
   }
 
   function addEnterable(scene, bag, x, z, w, d, h, color, face) {
-    var kind = KINDS[bag.n % KINDS.length];
-    bag.n += 1;
+    var kind = KINDS[bag.forceKind != null ? bag.forceKind : (bag.n % KINDS.length)];
+    if (bag.forceKind == null) bag.n += 1;
+    bag.forceKind = null;
+    bag.markers.push({ x: x, z: z, color: '#f3d36b', name: kind.sign });
     var tw = 0.38;
     var doorW = 2.45;
     var doorH = 3.15;
@@ -456,25 +539,22 @@
   }
 
   function addCurbs(scene) {
+    var along = [];
+    var across = [];
     var ix;
     var iz;
+    var half = (CELL - ROAD) / 2;
     for (ix = 0; ix < COLS; ix++) {
       for (iz = 0; iz < ROWS; iz++) {
         var c = blockCenter(ix, iz);
-        var half = (CELL - ROAD) / 2;
-        curb(scene, c.x, c.z - half, CELL - ROAD, 0.35, true);
-        curb(scene, c.x, c.z + half, CELL - ROAD, 0.35, true);
-        curb(scene, c.x - half, c.z, 0.35, CELL - ROAD, false);
-        curb(scene, c.x + half, c.z, 0.35, CELL - ROAD, false);
+        along.push(c.x, 0.16, c.z - half);
+        along.push(c.x, 0.16, c.z + half);
+        across.push(c.x - half, 0.16, c.z);
+        across.push(c.x + half, 0.16, c.z);
       }
     }
-  }
-
-  function curb(scene, x, z, w, d) {
-    var mesh = box(w, 0.16, d, 0xd9d3c6);
-    mesh.position.set(x, 0.16, z);
-    mesh.userData.decorative = true;
-    scene.add(mesh);
+    layInstances(scene, CELL - ROAD, 0.16, 0.35, 0xd9d3c6, along);
+    layInstances(scene, 0.35, 0.16, CELL - ROAD, 0xd9d3c6, across);
   }
 
   function addStreetlights(scene) {
@@ -502,10 +582,10 @@
     arm.position.set(x + 0.45, 4.3, z);
     arm.userData.decorative = true;
     scene.add(arm);
-    var bulb = new T.Mesh(
-      new T.SphereGeometry(0.22, 10, 8),
-      new T.MeshLambertMaterial({ color: 0xfff4cc, emissive: 0xffe7a0, emissiveIntensity: 0.7 })
-    );
+    var bulb = new T.Mesh(new T.SphereGeometry(0.22, 8, 6), sharedMat(0xfff4cc));
+    bulb.material = bulb.material.clone();
+    bulb.material.emissive = new T.Color(0xffe7a0);
+    bulb.material.emissiveIntensity = 0.7;
     bulb.position.set(x + 0.9, 4.15, z);
     bulb.userData.decorative = true;
     scene.add(bulb);
@@ -702,7 +782,7 @@
   }
 
   function buildSafehouse(scene, city) {
-    var c = blockCenter(3, 2);
+    var c = blockCenter(3, 1);
     var tw = 0.3;
     var H = 3.72;
     var siding = 0x6f8b6c;
@@ -1000,7 +1080,7 @@
   }
 
   function buildGunShop(scene, city) {
-    var c = blockCenter(2, 2);
+    var c = blockCenter(4, 1);
     var minX = c.x - 1;
     var maxX = c.x + 9;
     var minZ = c.z - 4.4;
@@ -1235,8 +1315,12 @@
           { x: c.x + pathHalf, z: c.z + pathHalf },
           { x: c.x - pathHalf, z: c.z + pathHalf }
         ];
+        var zone = districtOf(ix, iz);
+        if (zone === 'hills') continue;
+        if ((ix + iz * 3) % 2 !== 0) continue;
+        var count = (zone === 'grove' || zone === 'downtown' || zone === 'strip' || zone === 'beach') ? 2 : 1;
         var k;
-        for (k = 0; k < 3; k++) {
+        for (k = 0; k < count; k++) {
           var flip = (n + k) % 2 === 1;
           var loop = flip ? [pts[0], pts[3], pts[2], pts[1]] : pts;
           peds.push(makePed(scene, loop, n));
@@ -1310,6 +1394,10 @@
     var i;
     for (i = 0; i < peds.length; i++) {
       var p = peds[i];
+      if (p.down > 0) {
+        p.down -= dt;
+        continue;
+      }
       p.phase += dt * p.speed * 3.4;
       var swing = Math.sin(p.phase);
       p.legL.rotation.x = swing * 0.75;
@@ -1334,6 +1422,325 @@
       var t = p.along / len;
       p.group.position.set(a.x + dx * t, 0.22 + Math.abs(swing) * 0.04, a.z + dz * t);
       p.group.rotation.y = Math.atan2(dx, dz);
+    }
+  }
+
+  function layInstances(scene, w, h, d, color, coords) {
+    var n = coords.length / 3;
+    if (!n) return;
+    var mesh = new T.InstancedMesh(sharedGeo(w, h, d), sharedMat(color), n);
+    var dummy = new T.Object3D();
+    var i;
+    for (i = 0; i < n; i++) {
+      dummy.position.set(coords[i * 3], coords[i * 3 + 1], coords[i * 3 + 2]);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+    }
+    mesh.userData.decorative = true;
+    scene.add(mesh);
+  }
+
+  function flushFillers(scene, list) {
+    var groups = {};
+    var i;
+    for (i = 0; i < list.length; i++) {
+      var f = list[i];
+      var key = f.color + ':' + f.w + ':' + f.h + ':' + f.d;
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(f);
+    }
+    var key;
+    for (key in groups) {
+      if (!groups.hasOwnProperty(key)) continue;
+      var arr = groups[key];
+      var sample = arr[0];
+      var mesh = new T.InstancedMesh(sharedGeo(sample.w, sample.h, sample.d), sharedMat(sample.color), arr.length);
+      var dummy = new T.Object3D();
+      for (i = 0; i < arr.length; i++) {
+        dummy.position.set(arr[i].x, arr[i].y, arr[i].z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(i, dummy.matrix);
+      }
+      mesh.userData.decorative = true;
+      scene.add(mesh);
+    }
+  }
+
+  function addPier(scene, bag, c) {
+    var deck = box(3.4, 0.35, 14, 0x8d6844);
+    deck.position.set(c.x - 9, 0.4, c.z);
+    deck.userData.kind = 'building';
+    deck.userData.surfaceY = 0.58;
+    scene.add(deck);
+    bag.buildings.push(deck);
+    bag.roofs.push(deck);
+    bag.floors.push({ minX: c.x - 11, maxX: c.x - 7, minZ: c.z - 7, maxZ: c.z + 7, y: 0.58 });
+  }
+
+  function addWater(scene, bounds) {
+    var west = new T.Mesh(new T.PlaneGeometry(80, bounds.maxZ - bounds.minZ + 30), sharedMat(0x1d6f98));
+    west.rotation.x = -Math.PI / 2;
+    west.position.set(bounds.minX - 34, 0.03, (bounds.minZ + bounds.maxZ) / 2);
+    west.userData.decorative = true;
+    scene.add(west);
+    var south = new T.Mesh(new T.PlaneGeometry(180, 46), sharedMat(0x186488));
+    south.rotation.x = -Math.PI / 2;
+    south.position.set(bounds.maxX - 70, 0.03, bounds.minZ - 20);
+    south.userData.decorative = true;
+    scene.add(south);
+  }
+
+  function addCulDeSac(scene, c) {
+    var pad = new T.Mesh(new T.CircleGeometry(7.2, 18), sharedMat(0x3a3e44));
+    pad.rotation.x = -Math.PI / 2;
+    pad.position.set(c.x - 14.5, 0.045, c.z);
+    pad.userData.decorative = true;
+    scene.add(pad);
+  }
+
+  function addPalms(scene) {
+    var trunks = [];
+    var crowns = [];
+    var ix;
+    var iz;
+    for (ix = 0; ix < COLS; ix++) {
+      for (iz = 0; iz < ROWS; iz++) {
+        var zone = districtOf(ix, iz);
+        if (zone !== 'beach' && zone !== 'grove') continue;
+        if ((ix === 3 && iz === 1) || (ix === 4 && iz === 1)) continue;
+        if (hash(ix * 13 + iz * 4) < 0.45) continue;
+        var c = blockCenter(ix, iz);
+        var x = c.x + (hash(ix + 20 + iz) - 0.5) * 12;
+        var z = c.z + (hash(iz * 9 + ix) - 0.5) * 12;
+        trunks.push(x, 1.5, z);
+        crowns.push(x, 3.3, z);
+      }
+    }
+    var trunkGeo = new T.CylinderGeometry(0.16, 0.24, 2.6, 6);
+    var crownGeo = new T.SphereGeometry(0.85, 7, 5);
+    dropInstances(scene, trunkGeo, sharedMat(0x6b4a32), trunks);
+    dropInstances(scene, crownGeo, sharedMat(0x2f8a45), crowns);
+  }
+
+  function dropInstances(scene, geo, mat, coords) {
+    var n = coords.length / 3;
+    if (!n) return;
+    var mesh = new T.InstancedMesh(geo, mat, n);
+    var dummy = new T.Object3D();
+    var i;
+    for (i = 0; i < n; i++) {
+      dummy.position.set(coords[i * 3], coords[i * 3 + 1], coords[i * 3 + 2]);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+    }
+    mesh.userData.decorative = true;
+    scene.add(mesh);
+  }
+
+  var GLYPH = {
+    C: ['111', '100', '100', '100', '111'],
+    R: ['110', '101', '110', '101', '101'],
+    I: ['111', '010', '010', '010', '111'],
+    M: ['101', '111', '101', '101', '101'],
+    E: ['111', '100', '110', '100', '111'],
+    T: ['111', '010', '010', '010', '010'],
+    Y: ['101', '101', '010', '010', '010']
+  };
+
+  function addCrimeLetters(scene, x, y, z) {
+    var lines = ['CRIME', 'CITY'];
+    var cells = [];
+    var row;
+    for (row = 0; row < lines.length; row++) {
+      var word = lines[row];
+      var pen = 0;
+      var ch;
+      for (ch = 0; ch < word.length; ch++) {
+        var rows = GLYPH[word.charAt(ch)];
+        var r;
+        for (r = 0; r < rows.length; r++) {
+          var col;
+          for (col = 0; col < 3; col++) {
+            if (rows[r].charAt(col) === '1') cells.push(pen + col, r, row);
+          }
+        }
+        pen += 4;
+      }
+    }
+    var mesh = new T.InstancedMesh(sharedGeo(0.62, 0.72, 0.5), sharedMat(0xf7f4ee), cells.length / 3);
+    var dummy = new T.Object3D();
+    var i;
+    for (i = 0; i < cells.length; i += 3) {
+      dummy.position.set(x - cells[i] * 0.72, y + (4 - cells[i + 1]) * 0.78 + (1 - cells[i + 2]) * 4.4, z);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i / 3, dummy.matrix);
+    }
+    mesh.userData.decorative = true;
+    scene.add(mesh);
+  }
+
+  function stopTexture() {
+    var canvas = document.createElement('canvas');
+    canvas.width = 128;
+    canvas.height = 128;
+    var g = canvas.getContext('2d');
+    g.clearRect(0, 0, 128, 128);
+    g.fillStyle = '#e10600';
+    g.beginPath();
+    var i;
+    for (i = 0; i < 8; i++) {
+      var a = Math.PI / 8 + i * Math.PI / 4;
+      var px = 64 + Math.cos(a) * 58;
+      var py = 64 + Math.sin(a) * 58;
+      if (i === 0) g.moveTo(px, py);
+      else g.lineTo(px, py);
+    }
+    g.closePath();
+    g.fill();
+    g.fillStyle = '#ffffff';
+    g.font = '700 28px sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText('STOP', 64, 66);
+    var tex = new T.CanvasTexture(canvas);
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  function addStopSigns(scene) {
+    var poles = [];
+    var signs = [];
+    var i;
+    var j;
+    for (i = 0; i <= COLS; i++) {
+      for (j = 0; j <= ROWS; j++) {
+        var x = roadX(i);
+        var z = roadZ(j);
+        poles.push(x + 3.4, 1.25, z - 6.4);
+        signs.push(x + 3.4, 2.35, z - 6.4, Math.PI);
+        poles.push(x - 3.4, 1.25, z + 6.4);
+        signs.push(x - 3.4, 2.35, z + 6.4, 0);
+        poles.push(x - 6.4, 1.25, z - 3.4);
+        signs.push(x - 6.4, 2.35, z - 3.4, Math.PI / 2);
+        poles.push(x + 6.4, 1.25, z + 3.4);
+        signs.push(x + 6.4, 2.35, z + 3.4, -Math.PI / 2);
+      }
+    }
+    layInstances(scene, 0.12, 2.5, 0.12, 0x8d9298, poles);
+    var geo = new T.PlaneGeometry(0.92, 0.92);
+    var mat = new T.MeshLambertMaterial({ map: stopTexture(), transparent: true, side: T.DoubleSide });
+    var n = signs.length / 4;
+    var mesh = new T.InstancedMesh(geo, mat, n);
+    var dummy = new T.Object3D();
+    for (i = 0; i < n; i++) {
+      dummy.position.set(signs[i * 4], signs[i * 4 + 1], signs[i * 4 + 2]);
+      dummy.rotation.set(0, signs[i * 4 + 3], 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+    }
+    mesh.userData.decorative = true;
+    scene.add(mesh);
+  }
+
+  function loopLanes(ix, iz) {
+    var x0 = roadX(ix);
+    var x1 = roadX(ix + 1);
+    var z0 = roadZ(iz);
+    var z1 = roadZ(iz + 1);
+    return [
+      { x: x0 + 2, z: z0 - 2.5 },
+      { x: x1 - 2, z: z0 - 2.5 },
+      { x: x1 + 2.5, z: z0 + 2 },
+      { x: x1 + 2.5, z: z1 - 2 },
+      { x: x1 - 2, z: z1 + 2.5 },
+      { x: x0 + 2, z: z1 + 2.5 },
+      { x: x0 - 2.5, z: z1 - 2 },
+      { x: x0 - 2.5, z: z0 + 2 }
+    ];
+  }
+
+  function addTraffic(scene) {
+    var seeds = [[2, 3], [5, 5], [6, 2], [1, 5], [7, 5], [4, 6], [8, 3], [2, 5], [5, 2], [7, 3], [3, 6], [6, 6]];
+    var paints = [0xc0392b, 0x1d4e89, 0xf0f2f4, 0x1a1a1a, 0xd4a017, 0x2e8b57, 0x6b3a8a, 0xe07a3d];
+    var cars = [];
+    var i;
+    for (i = 0; i < seeds.length; i++) {
+      var pts = loopLanes(seeds[i][0], seeds[i][1]);
+      var group = trafficCar(scene, paints[i % paints.length]);
+      var start = i % pts.length;
+      group.position.set(pts[start].x, 0.22, pts[start].z);
+      cars.push({
+        group: group,
+        pts: pts,
+        i: (start + 1) % pts.length,
+        pause: (i % 4) * 0.35,
+        yaw: 0,
+        bump: false
+      });
+    }
+    return cars;
+  }
+
+  function trafficCar(scene, color) {
+    var g = new T.Group();
+    var body = box(1.7, 0.5, 3.2, color);
+    body.position.y = 0.7;
+    g.add(body);
+    var cabin = box(1.45, 0.42, 1.45, 0x1c2830);
+    cabin.position.set(0, 1.12, -0.1);
+    g.add(cabin);
+    g.traverse(function (obj) { obj.userData.decorative = true; obj.castShadow = false; });
+    scene.add(g);
+    return g;
+  }
+
+  function stepTraffic(cars, dt, focus) {
+    var i;
+    for (i = 0; i < cars.length; i++) {
+      var car = cars[i];
+      if (car.pause > 0) {
+        car.pause -= dt;
+        continue;
+      }
+      var target = car.pts[car.i];
+      var dx = target.x - car.group.position.x;
+      var dz = target.z - car.group.position.z;
+      var len = Math.sqrt(dx * dx + dz * dz) || 1;
+      if (len < 1.4) {
+        car.pause = 0.55;
+        car.i = (car.i + 1) % car.pts.length;
+        continue;
+      }
+      var nx = dx / len;
+      var nz = dz / len;
+      var blocked = false;
+      if (focus && focus.active) {
+        var fx = focus.x - car.group.position.x;
+        var fz = focus.z - car.group.position.z;
+        var fd = Math.sqrt(fx * fx + fz * fz);
+        var ahead = fx * nx + fz * nz;
+        if (fd < 5.2 && ahead > 0.4) blocked = true;
+        if (fd < 2.35) car.bump = true;
+      }
+      var aim = Math.atan2(nx, nz);
+      var turn = aim - car.yaw;
+      while (turn > Math.PI) turn -= Math.PI * 2;
+      while (turn < -Math.PI) turn += Math.PI * 2;
+      car.yaw += turn * Math.min(1, dt * 3.2);
+      car.group.rotation.y = car.yaw;
+      if (blocked) continue;
+      var step = Math.min(len, 8.5 * dt);
+      car.group.position.x += nx * step;
+      car.group.position.z += nz * step;
     }
   }
 
