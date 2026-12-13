@@ -2022,11 +2022,13 @@
   function addTraffic(scene) {
     var seeds = [[2, 3], [5, 5], [6, 2], [1, 5], [7, 5], [4, 6], [8, 3], [2, 5], [5, 2], [7, 3], [3, 6], [6, 6]];
     var paints = [0xc0392b, 0x1d4e89, 0xf0f2f4, 0x1a1a1a, 0xd4a017, 0x2e8b57, 0x6b3a8a, 0xe07a3d];
+    var kinds = ['sports', 'lowrider', 'truck', 'junk', 'van', 'sports', 'lowrider', 'van', 'junk', 'truck', 'sports', 'lowrider'];
     var cars = [];
     var i;
     for (i = 0; i < seeds.length; i++) {
       var pts = loopLanes(seeds[i][0], seeds[i][1]);
-      var group = trafficCar(scene, paints[i % paints.length]);
+      var kind = kinds[i % kinds.length];
+      var group = trafficCar(scene, paints[i % paints.length], kind);
       var start = i % pts.length;
       group.position.set(pts[start].x, 0.22, pts[start].z);
       cars.push({
@@ -2035,20 +2037,47 @@
         i: (start + 1) % pts.length,
         pause: (i % 4) * 0.35,
         yaw: 0,
-        bump: false
+        bump: false,
+        type: kind,
+        hp: kind === 'truck' || kind === 'van' ? 120 : 70,
+        cracked: false,
+        held: false,
+        occupied: false
       });
     }
     return cars;
   }
 
-  function trafficCar(scene, color) {
+  function trafficCar(scene, color, kind) {
+    var spec = {
+      sports: [1.7, 0.4, 3.35, 0.55],
+      lowrider: [1.85, 0.36, 3.9, 0.48],
+      truck: [2.15, 0.85, 4.6, 0.9],
+      van: [2.0, 0.95, 4.2, 0.95],
+      junk: [1.65, 0.55, 3.2, 0.62]
+    }[kind] || [1.7, 0.5, 3.2, 0.7];
     var g = new T.Group();
-    var body = box(1.7, 0.5, 3.2, color);
-    body.position.y = 0.7;
+    var body = box(spec[0], spec[1], spec[2], color);
+    body.position.y = spec[3];
+    body.userData.paint = true;
     g.add(body);
-    var cabin = box(1.45, 0.42, 1.45, 0x1c2830);
-    cabin.position.set(0, 1.12, -0.1);
+    var cabin = box(spec[0] * 0.82, spec[1] * 0.85, spec[2] * 0.42, 0x1c2830);
+    cabin.position.set(0, spec[3] + spec[1] * 0.7, -0.1);
     g.add(cabin);
+    var wheelGeo = new T.CylinderGeometry(0.34, 0.34, 0.2, 8);
+    var wheelMat = new T.MeshLambertMaterial({ color: 0x1a1a1a });
+    var wx = [-spec[0] * 0.5, spec[0] * 0.5];
+    var wz = [-spec[2] * 0.32, spec[2] * 0.32];
+    var a;
+    var b;
+    for (a = 0; a < 2; a++) {
+      for (b = 0; b < 2; b++) {
+        var wheel = new T.Mesh(wheelGeo, wheelMat);
+        wheel.rotation.z = Math.PI / 2;
+        wheel.position.set(wx[a], 0.34, wz[b]);
+        g.add(wheel);
+      }
+    }
     g.traverse(function (obj) { obj.userData.decorative = true; obj.castShadow = false; });
     scene.add(g);
     return g;
@@ -2058,6 +2087,7 @@
     var i;
     for (i = 0; i < cars.length; i++) {
       var car = cars[i];
+      if (car.held || car.occupied) continue;
       if (car.pause > 0) {
         car.pause -= dt;
         continue;
