@@ -873,7 +873,7 @@
     camLook.set(spawn.x + faceX * 1.4, spawn.y + 1.35, spawn.z + faceZ * 1.4);
     camera.position.copy(camPos);
     camera.lookAt(camLook);
-    if (promptEl) promptEl.textContent = 'Safehouse. The bike is outside. Guns are down the street.';
+    if (promptEl) promptEl.textContent = 'The bike is in the driveway. Guns are on Lumen St.';
     syncPauseBtn();
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
@@ -978,6 +978,10 @@
   function pads() {
     var list = [world.floor];
     if (world.safeFloor) list.push(world.safeFloor);
+    if (world.floors) {
+      var f;
+      for (f = 0; f < world.floors.length; f++) list.push(world.floors[f]);
+    }
     if (world.shop && world.shop.floor) list.push(world.shop.floor);
     var i;
     for (i = 0; i < city.roofs.length; i++) {
@@ -1156,8 +1160,8 @@
     var front = world.bike.getObjectByName('wheelF');
     var rear = world.bike.getObjectByName('wheelR');
     wheelSpin += rideSpeed * dt / 0.5;
-    if (front) front.rotation.y = wheelSpin;
-    if (rear) rear.rotation.y = wheelSpin;
+    if (front) front.rotation.x = wheelSpin;
+    if (rear) rear.rotation.x = wheelSpin;
   }
 
   var GUN_SPEC = {
@@ -1414,16 +1418,29 @@
     camera.lookAt(s.x, 1.45, s.z);
       return;
     }
-    var dist = mounted ? 7.6 : 5.6;
+    var room = world.interior;
+    var indoors = !mounted && room && player.position.x > room.minX && player.position.x < room.maxX &&
+      player.position.z > room.minZ && player.position.z < room.maxZ;
+    var dist = mounted ? 7.6 : (indoors ? 3.25 : 5.6);
     var fx = Math.sin(player.yaw);
     var fz = Math.cos(player.yaw);
     var desired = updateCamera._d || (updateCamera._d = new T.Vector3());
     var look = updateCamera._l || (updateCamera._l = new T.Vector3());
     var eye = updateCamera._e || (updateCamera._e = new T.Vector3());
     eye.set(player.position.x, player.position.y + 1.45, player.position.z);
-    desired.set(player.position.x - fx * dist, player.position.y + (mounted ? 3.4 : 2.8), player.position.z - fz * dist);
+    desired.set(player.position.x - fx * dist, player.position.y + (mounted ? 3.4 : (indoors ? 1.65 : 2.8)), player.position.z - fz * dist);
     look.set(player.position.x + fx * 2.2, player.position.y + 1.3, player.position.z + fz * 2.2);
     clampCamera(eye, desired);
+    if (indoors && room.ceilingY) {
+      var inset = 0.42;
+      var top = room.ceilingY - 0.3;
+      if (desired.y > top) desired.y = top;
+      if (desired.x < room.minX + inset) desired.x = room.minX + inset;
+      if (desired.x > room.maxX - inset) desired.x = room.maxX - inset;
+      if (desired.z < room.minZ + inset) desired.z = room.minZ + inset;
+      if (desired.z > room.maxZ - inset) desired.z = room.maxZ - inset;
+      if (camPos.y > top) camPos.y = top;
+    }
     var k = 1 - Math.pow(0.001, dt);
     camPos.lerp(desired, k);
     camLook.lerp(look, k);

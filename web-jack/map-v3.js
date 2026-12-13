@@ -87,6 +87,7 @@
     var house = buildSafehouse(scene, cityBag);
     var shop = buildGunShop(scene, cityBag);
     var bike = buildBike(scene, house.park);
+    if (house.parkYaw) bike.rotation.y = house.parkYaw;
 
     var vertical = [];
     var horizontal = [];
@@ -103,6 +104,7 @@
       spawn: house.spawn,
       floor: { minX: minX, maxX: maxX, minZ: minZ, maxZ: maxZ, y: 0.22 },
       safeFloor: house.floor,
+      floors: house.floors,
       interior: house.interior,
       safeWalls: house.walls,
       keepOut: house.keepOut,
@@ -490,63 +492,297 @@
     return mesh;
   }
 
+  function shingleMaterial() {
+    var canvas = document.createElement('canvas');
+    canvas.width = 64;
+    canvas.height = 64;
+    var g = canvas.getContext('2d');
+    g.fillStyle = '#6e4032';
+    g.fillRect(0, 0, 64, 64);
+    g.strokeStyle = '#3a2218';
+    g.lineWidth = 2;
+    var row;
+    var x;
+    for (row = 0; row < 4; row++) {
+      var y = row * 16 + 15;
+      g.beginPath();
+      g.moveTo(0, y);
+      g.lineTo(64, y);
+      g.stroke();
+      var offset = (row % 2) * 16;
+      for (x = offset; x < 64; x += 32) {
+        g.beginPath();
+        g.moveTo(x, y - 16);
+        g.lineTo(x, y);
+        g.stroke();
+      }
+    }
+    var tex = new T.CanvasTexture(canvas);
+    tex.wrapS = T.RepeatWrapping;
+    tex.wrapT = T.RepeatWrapping;
+    tex.repeat.set(5, 2);
+    return new T.MeshLambertMaterial({ map: tex });
+  }
+
   function buildSafehouse(scene, city) {
     var c = blockCenter(3, 2);
-    var minX = c.x - 9;
-    var maxX = c.x + 1;
-    var minZ = c.z - 4.2;
-    var maxZ = c.z + 4.2;
-    var h = 6.4;
-    var wall = 0xc4a574;
-    var doorZ = c.z;
-    var gap0 = doorZ - 2.2;
-    var gap1 = doorZ + 2.2;
+    var tw = 0.3;
+    var H = 3.72;
+    var siding = 0x6f8b6c;
+    var trimC = 0xf4efe6;
+    var wood = 0x7b4f31;
+    var wallIn = 0xe7d8c4;
+    var westX = c.x - 6.1;
+    var eastX = c.x + 5.5;
+    var southZ = c.z - 6.8;
+    var northZ = c.z + 6.8;
+    var midX = (westX + eastX) / 2;
+    var midZ = (southZ + northZ) / 2;
+    var doorZ = c.z + 0.15;
+    var door0 = doorZ - 1.05;
+    var door1 = doorZ + 1.05;
+    var bedZ = c.z - 2.35;
+    var kitZ = c.z + 3.45;
+    var gapX0 = westX + 0.55;
+    var gapX1 = westX + 4.9;
+    var floorY = 0.44;
+    var ceilY = 3.38;
     var walls = [];
+    var shingles = shingleMaterial();
 
-    function solid(w, height, d, x, y, z) {
-      var mesh = box(w, height, d, wall);
+    function solid(w, height, d, x, y, z, color) {
+      var mesh = box(w, height, d, color == null ? siding : color);
       mesh.position.set(x, y, z);
       mesh.userData.kind = 'building';
-      mesh.userData.role = 'safehouse';
+      mesh.userData.role = 'house';
       scene.add(mesh);
       city.buildings.push(mesh);
       walls.push(mesh);
       return mesh;
     }
 
-    var southLen = gap0 - minZ;
-    var northLen = maxZ - gap1;
-    solid(0.5, h, southLen, minX, h / 2, minZ + southLen / 2);
-    solid(0.5, h, northLen, minX, h / 2, gap1 + northLen / 2);
-    solid(0.5, 1.5, gap1 - gap0, minX, h - 0.75, doorZ);
-    solid(0.5, h, maxZ - minZ, maxX, h / 2, c.z);
-    solid(maxX - minX, h, 0.5, c.x, h / 2, minZ);
-    solid(maxX - minX, h, 0.5, c.x, h / 2, maxZ);
-    var roof = solid(maxX - minX + 0.6, 0.3, maxZ - minZ + 0.6, c.x, h + 0.15, c.z);
-    roof.userData.kind = 'roof';
-    roof.userData.surfaceY = h + 0.3;
-    city.roofs.push(roof);
+    function decor(w, height, d, color, x, y, z) {
+      var mesh = box(w, height, d, color);
+      mesh.position.set(x, y, z);
+      mesh.userData.decorative = true;
+      scene.add(mesh);
+      return mesh;
+    }
 
-    var floor = new T.Mesh(
-      new T.BoxGeometry(maxX - minX - 1.2, 0.08, maxZ - minZ - 1.2),
-      new T.MeshLambertMaterial({ color: 0xd7c4a4 })
-    );
-    floor.position.set(c.x, 0.28, c.z);
-    floor.userData.decorative = true;
-    scene.add(floor);
+    function glowBox(w, height, d, color, emissive, x, y, z) {
+      var mesh = decor(w, height, d, color, x, y, z);
+      mesh.material.emissive = new T.Color(emissive);
+      mesh.material.emissiveIntensity = 0.65;
+      return mesh;
+    }
 
-    var sign = labelPlane('SAFEHOUSE', 6.4, 1.2, '#f3d36b', '#1c2430');
-    sign.position.set(minX - 0.2, 4.6, doorZ);
-    sign.rotation.y = -Math.PI / 2;
-    scene.add(sign);
+    function spanZ(x, z0, z1, color) {
+      if (z1 - z0 < 0.2) return;
+      solid(tw, H, z1 - z0, x, H / 2, (z0 + z1) / 2, color);
+    }
 
+    function spanX(z, x0, x1, color) {
+      if (x1 - x0 < 0.2) return;
+      solid(x1 - x0, H, tw, (x0 + x1) / 2, H / 2, z, color);
+    }
+
+    function headerZ(x, z0, z1) {
+      solid(tw, 1.25, z1 - z0, x, H - 0.62, (z0 + z1) / 2, siding);
+    }
+
+    function headerX(z, x0, x1) {
+      solid(x1 - x0, 1.25, tw, (x0 + x1) / 2, H - 0.62, z, wallIn);
+    }
+
+    spanZ(westX, southZ, door0, siding);
+    spanZ(westX, door1, northZ, siding);
+    headerZ(westX, door0, door1);
+    spanZ(eastX, southZ, northZ, siding);
+    spanX(southZ, westX, eastX, siding);
+    spanX(northZ, westX, eastX, siding);
+    spanX(bedZ, westX, gapX0, wallIn);
+    spanX(bedZ, gapX1, eastX, wallIn);
+    headerX(bedZ, gapX0, gapX1);
+    spanX(kitZ, westX, gapX0, wallIn);
+    spanX(kitZ, gapX1, eastX, wallIn);
+    headerX(kitZ, gapX0, gapX1);
+
+    var innerW = eastX - westX - tw;
+    var innerD = northZ - southZ - tw;
+    decor(innerW, 0.08, innerD, wood, midX, floorY - 0.04, midZ);
+    decor(innerW - 0.2, 0.1, innerD - 0.2, 0xf6f1e8, midX, ceilY + 0.06, midZ);
+    decor(innerW - 0.4, 0.08, 0.1, trimC, midX, floorY + 0.08, southZ + tw);
+    decor(innerW - 0.4, 0.08, 0.1, trimC, midX, floorY + 0.08, northZ - tw);
+    decor(0.1, 0.08, innerD - 0.5, trimC, westX + tw, floorY + 0.08, midZ);
+    decor(0.1, 0.08, innerD - 0.5, trimC, eastX - tw, floorY + 0.08, midZ);
+
+    var rug = decor(3.2, 0.04, 2.2, 0x8d3b3b, midX + 0.6, floorY + 0.02, doorZ);
+    rug.material.color.setHex(0x8d3b3b);
+
+    var eave = 0.7;
+    var run = (eastX - westX) / 2 + eave;
+    var rise = 3.15;
+    var slope = Math.sqrt(run * run + rise * rise);
+    var pitch = Math.atan2(rise, run);
+    var roofLen = (northZ - southZ) + 1.3;
+    var ridgeY = H + rise;
+    function roofSide(sign) {
+      var mesh = new T.Mesh(new T.BoxGeometry(slope, 0.16, roofLen), shingles);
+      mesh.position.set(midX + sign * run / 2, H + rise / 2, midZ);
+      mesh.rotation.z = -sign * pitch;
+      mesh.userData.decorative = true;
+      scene.add(mesh);
+    }
+    roofSide(-1);
+    roofSide(1);
+    decor(0.42, 0.2, roofLen, 0x4a2c22, midX, ridgeY + 0.02, midZ);
+    decor(0.16, 0.22, roofLen, trimC, westX - eave, H - 0.02, midZ);
+    decor(0.16, 0.22, roofLen, trimC, eastX + eave, H - 0.02, midZ);
+    decor(0.22, 0.16, (eastX - westX) + 1.5, trimC, midX, H - 0.02, southZ - 0.55);
+    decor(0.22, 0.16, (eastX - westX) + 1.5, trimC, midX, H - 0.02, northZ + 0.55);
+    decor(0.62, 2.15, 0.62, 0x6d5348, midX + 1.4, ridgeY + 0.55, southZ + 2.4);
+
+    var winY = 1.85;
+    function windowX(x, z, face) {
+      var o = face * 0.2;
+      decor(0.08, 1.28, 1.12, trimC, x + o, winY, z);
+      glowBox(0.05, 0.96, 0.8, 0xffe2b0, 0xffb85a, x + o + face * 0.03, winY, z);
+      decor(0.06, 0.96, 0.05, trimC, x + o + face * 0.05, winY, z);
+      decor(0.06, 0.05, 0.8, trimC, x + o + face * 0.05, winY, z);
+    }
+    function windowZ(x, z, face) {
+      var o = face * 0.2;
+      decor(1.12, 1.28, 0.08, trimC, x, winY, z + o);
+      glowBox(0.8, 0.96, 0.05, 0xffe2b0, 0xffb85a, x, winY, z + o + face * 0.03);
+      decor(0.05, 0.96, 0.06, trimC, x, winY, z + o + face * 0.05);
+      decor(0.8, 0.05, 0.06, trimC, x, winY, z + o + face * 0.05);
+    }
+    windowX(westX, southZ + 2.3, -1);
+    windowX(westX, northZ - 2.1, -1);
+    windowX(eastX, c.z - 4.2, 1);
+    windowX(eastX, c.z + 1.2, 1);
+    windowX(eastX, c.z + 4.6, 1);
+    windowZ(midX - 1.5, southZ, -1);
+    windowZ(midX + 1.8, southZ, -1);
+    windowZ(midX, northZ, 1);
+    windowZ(midX + 2.4, northZ, 1);
+
+    decor(0.16, 2.35, 0.16, trimC, westX - 0.12, 1.28, door0);
+    decor(0.16, 2.35, 0.16, trimC, westX - 0.12, 1.28, door1);
+    decor(0.16, 0.16, door1 - door0 + 0.2, trimC, westX - 0.12, 2.42, doorZ);
+    var doorSlab = decor(0.1, 2.15, 0.92, 0x6b3a24, westX + 0.55, floorY + 1.1, door0 - 0.15);
+    doorSlab.rotation.y = 0.85;
+
+    var plaque = labelPlane('1421', 0.62, 0.28, '#f4efe6', '#2c241c');
+    plaque.position.set(westX - 0.22, 2.15, door1 + 0.55);
+    plaque.rotation.y = -Math.PI / 2;
+    scene.add(plaque);
+
+    var porchZ0 = doorZ - 2.15;
+    var porchZ1 = doorZ + 2.15;
+    var porchX0 = westX - 2.55;
+    var porchX1 = westX - 0.12;
+    decor(porchX1 - porchX0, 0.1, porchZ1 - porchZ0, 0x8d6844, (porchX0 + porchX1) / 2, 0.36, doorZ);
+    decor(1.3, 0.08, 1.5, 0x9a734c, porchX0 - 0.55, 0.28, doorZ);
+    decor(porchX1 - porchX0 + 0.3, 0.12, porchZ1 - porchZ0 + 0.4, 0x6e5340, (porchX0 + porchX1) / 2, 2.72, doorZ);
+    function post(x, z) {
+      decor(0.16, 2.35, 0.16, trimC, x, 1.5, z);
+    }
+    post(porchX0 + 0.12, porchZ0 + 0.12);
+    post(porchX0 + 0.12, porchZ1 - 0.12);
+    post(porchX1 - 0.05, porchZ0 + 0.12);
+    post(porchX1 - 0.05, porchZ1 - 0.12);
+    decor(0.08, 0.55, porchZ1 - porchZ0 - 1.7, trimC, porchX0 + 0.12, 0.85, doorZ + 1.15);
+    decor(0.08, 0.55, porchZ1 - porchZ0 - 1.7, trimC, porchX0 + 0.12, 0.85, doorZ - 1.15);
+    decor(porchX1 - porchX0 - 0.3, 0.55, 0.08, trimC, (porchX0 + porchX1) / 2, 0.85, porchZ0 + 0.12);
+    decor(porchX1 - porchX0 - 0.3, 0.55, 0.08, trimC, (porchX0 + porchX1) / 2, 0.85, porchZ1 - 0.12);
+    glowBox(0.22, 0.16, 0.22, 0xfff1c4, 0xffd27a, westX - 0.45, 2.5, doorZ);
+    var porchLight = new T.PointLight(0xffc98a, 0.7, 8, 2);
+    porchLight.position.set(westX - 0.7, 2.4, doorZ);
+    scene.add(porchLight);
+
+    var yardX = westX - 4.6;
+    decor(7.2, 0.08, 12.4, 0x3c7a46, yardX, 0.22, midZ - 0.4);
+    decor(1.35, 0.06, 1.45, 0xc8c2b6, porchX0 - 1.15, 0.3, doorZ);
+    decor(9.2, 0.06, 3.4, 0x8e9296, midX - 0.4, 0.26, northZ + 2.05);
+    function bush(x, z, s) {
+      var m = new T.Mesh(
+        new T.SphereGeometry(s, 8, 6),
+        new T.MeshLambertMaterial({ color: 0x2f6a3c })
+      );
+      m.position.set(x, 0.42 + s * 0.2, z);
+      m.userData.decorative = true;
+      scene.add(m);
+    }
+    bush(westX - 0.7, southZ + 1.1, 0.42);
+    bush(westX - 0.85, northZ - 1.3, 0.48);
+    bush(westX - 1.5, doorZ - 2.5, 0.36);
+    bush(eastX + 0.8, midZ + 1.5, 0.5);
+    decor(0.1, 0.62, 5.2, trimC, westX - 5.6, 0.52, southZ + 2.4);
+    decor(0.1, 0.62, 4.4, trimC, westX - 5.6, 0.52, northZ - 2.2);
+    decor(0.12, 1.05, 0.12, 0x5a4636, westX - 5.3, 0.72, doorZ + 1.7);
+    decor(0.42, 0.26, 0.28, 0x243044, westX - 5.3, 1.18, doorZ + 1.7);
+
+    solid(0.9, 0.7, 2.3, midX + 1.5, floorY + 0.4, doorZ - 0.15, 0x6d5344);
+    decor(0.95, 0.35, 2.35, 0x8a6a52, midX + 1.5, floorY + 0.82, doorZ - 0.15);
+    solid(0.7, 0.32, 1.15, midX + 2.55, floorY + 0.2, doorZ, 0x6b4a32);
+    solid(0.4, 0.55, 1.35, eastX - 0.55, floorY + 0.45, doorZ, 0x3d342c);
+    glowBox(0.08, 0.72, 1.05, 0xd7ecff, 0x9fd0ff, eastX - 0.32, floorY + 1.15, doorZ);
+    solid(0.32, 0.9, 0.32, eastX - 0.7, floorY + 0.5, kitZ - 0.7, 0x5c4030);
+    glowBox(0.22, 0.22, 0.22, 0xfff3c8, 0xffcc77, eastX - 0.7, floorY + 1.15, kitZ - 0.7);
+    decor(0.06, 0.7, 1.1, 0xc4553a, midX + 1.2, floorY + 1.7, eastX - 0.22);
+
+    var bedX = midX + 1.7;
+    var bedZc = southZ + 1.7;
+    solid(3.1, 0.48, 1.9, bedX, floorY + 0.28, bedZc, 0x6a4030);
+    decor(3.15, 0.18, 1.95, 0xd8d2c8, bedX, floorY + 0.55, bedZc);
+    decor(0.7, 0.22, 0.45, 0xf4f1ea, bedX + 0.85, floorY + 0.72, bedZc - 0.45);
+    decor(0.7, 0.22, 0.45, 0xf7f4ee, bedX + 0.85, floorY + 0.72, bedZc + 0.4);
+    decor(3.0, 0.55, 0.12, 0x5a3828, bedX, floorY + 0.85, bedZc + 0.95);
+    solid(0.5, 0.48, 0.5, bedX + 1.85, floorY + 0.28, bedZc + 0.85, 0x6b4e34);
+    solid(0.5, 0.95, 1.15, eastX - 0.5, floorY + 0.55, southZ + 3.15, 0x5c4334);
+
+    solid(7.2, 0.9, 0.6, midX + 0.8, floorY + 0.5, northZ - 0.55, 0xe8e0d4);
+    decor(7.0, 0.55, 0.4, 0xf3efe6, midX + 0.8, floorY + 1.85, northZ - 0.48);
+    solid(0.75, 1.7, 0.7, westX + 1.15, floorY + 0.9, northZ - 1.15, 0xd8dde2);
+    solid(1.3, 0.7, 0.8, midX + 0.2, floorY + 0.4, kitZ + 1.15, 0x8d6848);
+    decor(0.35, 0.7, 0.35, 0x6b5344, midX - 0.55, floorY + 0.4, kitZ + 1.15);
+    decor(0.35, 0.7, 0.35, 0x6b5344, midX + 0.95, floorY + 0.4, kitZ + 1.15);
+    decor(0.35, 0.7, 0.35, 0x6b5344, midX + 0.2, floorY + 0.4, kitZ + 0.65);
+    decor(0.35, 0.7, 0.35, 0x6b5344, midX + 0.2, floorY + 0.4, kitZ + 1.65);
+
+    glowBox(0.35, 0.12, 0.35, 0xfff6d8, 0xffe0a0, midX, ceilY - 0.12, c.z);
+    var roomLight = new T.PointLight(0xffe0b8, 1.15, 16, 2);
+    roomLight.position.set(midX, ceilY - 0.25, c.z);
+    scene.add(roomLight);
+
+    var stepY = 0.32;
+    var porchTop = 0.4;
     return {
-      spawn: { x: c.x - 3, y: 0.42, z: c.z, yaw: -Math.PI / 2 },
-      floor: { minX: minX + 0.7, maxX: maxX - 0.7, minZ: minZ + 0.7, maxZ: maxZ - 0.7, y: 0.36 },
-      interior: { minX: minX + 0.45, maxX: maxX - 0.45, minZ: minZ + 0.45, maxZ: maxZ - 0.45, floorY: 0.36 },
-      keepOut: { minX: minX + 0.2, maxX: maxX - 0.2, minZ: minZ + 0.2, maxZ: maxZ - 0.2 },
+      spawn: { x: porchX0 - 1.7, y: 0.42, z: doorZ, yaw: Math.PI / 2 },
+      floor: {
+        minX: westX - 0.08,
+        maxX: eastX - 0.28,
+        minZ: southZ + 0.28,
+        maxZ: northZ - 0.28,
+        y: floorY
+      },
+      floors: [
+        { minX: porchX0, maxX: westX + 0.02, minZ: porchZ0, maxZ: porchZ1, y: porchTop },
+        { minX: porchX0 - 1.2, maxX: porchX0 + 0.05, minZ: doorZ - 0.7, maxZ: doorZ + 0.7, y: stepY }
+      ],
+      interior: {
+        minX: westX + 0.22,
+        maxX: eastX - 0.22,
+        minZ: southZ + 0.22,
+        maxZ: northZ - 0.22,
+        floorY: floorY,
+        ceilingY: ceilY
+      },
+      keepOut: { minX: westX, maxX: eastX, minZ: southZ, maxZ: northZ },
       walls: walls,
-      park: new T.Vector3(minX - 4.2, 0.22, doorZ)
+      park: new T.Vector3(midX - 0.3, 0.22, northZ + 2.45),
+      parkYaw: -Math.PI / 2
     };
   }
 
