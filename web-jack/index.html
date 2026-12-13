@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Web Jack Saves Miami</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect fill='%231e9d45' width='16' height='16' rx='3'/%3E%3Cpath fill='%23ffd400' d='M8 2 L10 7 H14 L11 10 L12 15 L8 12 L4 15 L5 10 L2 7 H6 Z'/%3E%3C/svg%3E">
+<title>Crime City</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect fill='%231c2430' width='16' height='16' rx='2'/%3E%3Cpath fill='%23f3d36b' d='M2 12 L8 3 L14 12 Z'/%3E%3C/svg%3E">
 <style>
   [hidden] { display: none !important; }
   html, body {
@@ -15,7 +15,7 @@
     height: 100dvh;
     overflow: hidden;
     overscroll-behavior: none;
-    background: #7ec8ff;
+    background: #1c2430;
     font-family: "Trebuchet MS", "Segoe UI", sans-serif;
     user-select: none;
     -webkit-user-select: none;
@@ -24,324 +24,130 @@
     position: fixed;
     inset: 0;
     width: 100%;
+    color: #f4f1ea;
   }
   button { touch-action: manipulation; }
-  #view {
-    display: block;
-    width: 100%;
-    height: 100%;
-    touch-action: none;
-  }
-  #hud {
-    position: fixed;
-    inset: 0;
-    z-index: 20;
-    pointer-events: none;
-  }
+  #view { display: block; width: 100%; height: 100%; touch-action: none; }
+  #hud { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
   #titleChip {
     position: absolute;
-    top: 16px;
+    top: 14px;
     left: 16px;
-    background: #fffdf6;
-    color: #14315c;
-    border: 4px solid #1d4e89;
-    border-radius: 16px;
-    padding: 8px 14px 6px;
+    background: #1c2430;
+    color: #f3d36b;
+    border: 3px solid #f3d36b;
+    border-radius: 8px;
+    padding: 6px 12px 5px;
     font-weight: 900;
-    font-size: clamp(1.2rem, 3vw, 1.7rem);
-    letter-spacing: 0.04em;
-    box-shadow: 0 4px 0 #1d4e89;
+    font-size: clamp(1.15rem, 2.6vw, 1.55rem);
+    letter-spacing: 0.12em;
   }
   #titleChip span {
     display: block;
     font-size: 0.62em;
-    letter-spacing: 0;
-    color: #19a15a;
+    letter-spacing: 0.04em;
+    color: #d7deea;
   }
-  #bossBar {
+  #hpChip, #weaponChip, #charChip {
     position: absolute;
-    top: 16px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: min(420px, 70vw);
-    background: #fffdf6;
-    border: 4px solid #14315c;
-    border-radius: 18px;
-    padding: 8px 12px 10px;
-    box-shadow: 0 4px 0 #14315c;
-    text-align: center;
-  }
-  #bossName {
+    left: 16px;
+    min-width: 168px;
+    background: rgba(18, 24, 32, 0.88);
+    color: #f4f1ea;
+    border: 3px solid #2f6b45;
+    border-radius: 8px;
+    padding: 4px 8px 6px;
     font-weight: 900;
-    color: #14315c;
-    font-size: clamp(1rem, 2.6vw, 1.35rem);
-    letter-spacing: 0.06em;
+    font-size: 0.92rem;
   }
-  #bossTrack {
-    margin-top: 6px;
-    height: 22px;
+  #hpChip { top: 78px; }
+  #weaponChip { top: 132px; border-color: #f3d36b; }
+  #weaponChip.aiming { background: #f3d36b; color: #1c2430; }
+  #charChip { top: 184px; border-color: #7f8ea3; }
+  #hpTrack {
+    margin-top: 3px;
+    height: 12px;
     border-radius: 999px;
-    background: #e7eef8;
-    border: 3px solid #14315c;
+    background: #2a3340;
+    border: 2px solid #d7deea;
     overflow: hidden;
   }
-  #bossFill {
-    height: 100%;
-    width: 100%;
-    background: linear-gradient(90deg, #ff5d8f, #ffd84a);
-    border-radius: 999px;
-  }
-  #prompt {
+  #hpFill { height: 100%; width: 100%; background: #3ddc6a; }
+  #compass {
     position: absolute;
-    top: 112px;
+    top: 14px;
     left: 50%;
     transform: translateX(-50%);
-    z-index: 26;
-    max-width: min(720px, 94vw);
-    background: #ffe566;
-    color: #14315c;
-    border: 4px solid #14315c;
-    border-radius: 18px;
-    padding: 8px 18px;
-    font-weight: 900;
-    font-size: clamp(1.15rem, 2.6vw, 1.55rem);
-    line-height: 1.25;
-    white-space: nowrap;
+    min-width: 220px;
     text-align: center;
-    box-shadow: 0 4px 0 #14315c;
+    background: rgba(18, 24, 32, 0.88);
+    border: 3px solid #d7deea;
+    border-radius: 8px;
+    padding: 6px 14px 8px;
+  }
+  #heading {
+    font-weight: 900;
+    font-size: 1.35rem;
+    letter-spacing: 0.14em;
+    color: #f3d36b;
+  }
+  #streetName { font-weight: 800; font-size: 0.95rem; color: #f4f1ea; }
+  #speedo {
+    position: absolute;
+    right: 18px;
+    bottom: 18px;
+    width: 132px;
+    text-align: center;
+    background: rgba(18, 24, 32, 0.9);
+    border: 3px solid #f3d36b;
+    border-radius: 50%;
+    padding: 28px 8px;
+    font-weight: 900;
+  }
+  #speedNum { font-size: 2rem; color: #f3d36b; line-height: 1; }
+  #speedUnit { font-size: 0.75rem; letter-spacing: 0.14em; }
+  #minimapWrap {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    width: 168px;
+    height: 168px;
+    border: 3px solid #d7deea;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #121820;
+    box-shadow: 0 0 0 4px rgba(18, 24, 32, 0.45);
+  }
+  #minimap { width: 100%; height: 100%; display: block; }
+  #prompt {
+    position: absolute;
+    top: 92px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: min(640px, 92vw);
+    background: rgba(18, 24, 32, 0.88);
+    color: #f4f1ea;
+    border: 3px solid #f3d36b;
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-weight: 800;
+    text-align: center;
   }
   #helpbar {
     position: absolute;
     left: 50%;
     bottom: 16px;
     transform: translateX(-50%);
-    width: min(920px, 96vw);
-    background: #fffdf6;
-    color: #14315c;
-    border: 4px solid #1d4e89;
-    border-radius: 18px;
-    padding: 10px 16px;
+    width: min(760px, 70vw);
+    background: rgba(18, 24, 32, 0.88);
+    border: 3px solid #7f8ea3;
+    border-radius: 8px;
+    padding: 8px 12px;
     font-weight: 800;
-    font-size: clamp(0.95rem, 2.2vw, 1.2rem);
+    font-size: clamp(0.85rem, 1.8vw, 1.05rem);
     line-height: 1.35;
     text-align: center;
-    box-shadow: 0 4px 0 #1d4e89;
   }
-  #whoops {
-    position: absolute;
-    top: 42%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background: #ffffff;
-    color: #14315c;
-    border: 5px solid #19a15a;
-    border-radius: 20px;
-    padding: 12px 22px;
-    font-weight: 900;
-    font-size: clamp(1.4rem, 4vw, 2rem);
-  }
-  #pointer {
-    position: fixed;
-    z-index: 18;
-    transform: translate(-50%, -50%);
-    text-align: center;
-    pointer-events: none;
-  }
-  #pointerArrow {
-    font-size: 64px;
-    font-weight: 900;
-    line-height: 0.8;
-    color: #ff3b6b;
-    text-shadow: 0 4px 0 #fffdf6, 3px 3px 0 #14315c;
-  }
-  #pointerLabel {
-    display: inline-block;
-    margin-top: 2px;
-    background: #ffe566;
-    color: #14315c;
-    border: 3px solid #14315c;
-    border-radius: 999px;
-    padding: 2px 10px;
-    font-weight: 900;
-    font-size: 16px;
-    letter-spacing: 0.04em;
-  }
-  .pop {
-    position: fixed;
-    left: 50%;
-    top: 38%;
-    z-index: 36;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-    font-weight: 900;
-    font-size: clamp(2.4rem, 8vw, 4.5rem);
-    color: #ff3b6b;
-    text-shadow: 0 4px 0 #fffdf6, 3px 3px 0 #14315c;
-    animation: popUp 0.7s ease forwards;
-  }
-  #yeowch:not([hidden]) {
-    animation: yeow 0.28s ease-in-out infinite alternate;
-  }
-  #savedBanner:not([hidden]) {
-    animation: bannerIn 0.45s ease-out;
-  }
-  @keyframes popUp {
-    0% { transform: translate(-50%, -20%) scale(0.6); opacity: 0; }
-    20% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
-    100% { transform: translate(-50%, -90%) scale(1); opacity: 0; }
-  }
-  @keyframes yeow {
-    from { transform: translate(-50%, -50%) rotate(-8deg) scale(1); }
-    to { transform: translate(-50%, -58%) rotate(7deg) scale(1.08); }
-  }
-  @keyframes bannerIn {
-    from { transform: translateX(-50%) scale(0.7); }
-    to { transform: translateX(-50%) scale(1); }
-  }
-  #touchUi { display: none; }
-  body.touch-device #touchUi { display: block; }
-  body.touch-device #helpbar { display: none; }
-  body.touch-device #controlsHelp,
-  body.touch-device #arrowHint { display: none !important; }
-  body.touch-device #startScreen { padding: 10px !important; align-items: center; }
-  body.touch-device #startScreen > div { padding: 12px 14px 16px !important; }
-  body.touch-device #startScreen h1 { font-size: 2.3rem !important; margin-bottom: 4px !important; }
-  body.touch-device #objective { margin-bottom: 8px !important; font-size: 1.2rem !important; }
-  body.touch-device #titleChip {
-    top: calc(8px + env(safe-area-inset-top));
-    left: calc(8px + env(safe-area-inset-left));
-    font-size: 1.05rem;
-    padding: 6px 10px 4px;
-  }
-  body.touch-device #bossBar {
-    top: calc(8px + env(safe-area-inset-top));
-    width: min(300px, 42vw);
-    padding: 6px 10px 8px;
-  }
-  body.touch-device #prompt {
-    top: calc(96px + env(safe-area-inset-top));
-    font-size: 1.05rem;
-    padding: 6px 14px;
-    white-space: nowrap;
-  }
-  #lookCatcher {
-    position: fixed;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: 54%;
-    z-index: 24;
-    touch-action: none;
-  }
-  #stickZone {
-    position: fixed;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 46%;
-    z-index: 24;
-    touch-action: none;
-  }
-  #stickBase {
-    position: absolute;
-    left: calc(28px + env(safe-area-inset-left));
-    bottom: calc(28px + env(safe-area-inset-bottom));
-    width: 132px;
-    height: 132px;
-    border-radius: 50%;
-    background: rgba(255, 253, 246, 0.38);
-    border: 4px solid rgba(20, 49, 92, 0.8);
-    box-shadow: 0 4px 0 rgba(20, 49, 92, 0.35);
-  }
-  #stickNub {
-    position: absolute;
-    left: 38px;
-    top: 38px;
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    background: rgba(255, 229, 102, 0.85);
-    border: 4px solid #14315c;
-  }
-  #touchButtons {
-    position: fixed;
-    right: calc(14px + env(safe-area-inset-right));
-    bottom: calc(14px + env(safe-area-inset-bottom));
-    z-index: 26;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    width: min(236px, 36vw);
-    touch-action: none;
-  }
-  .tbtn {
-    appearance: none;
-    margin: 0;
-    min-height: 64px;
-    padding: 8px 6px;
-    border-radius: 18px;
-    border: 4px solid rgba(20, 49, 92, 0.9);
-    background: rgba(255, 253, 246, 0.58);
-    color: #14315c;
-    font: 900 1.15rem "Trebuchet MS", "Segoe UI", sans-serif;
-    letter-spacing: 0.04em;
-    box-shadow: 0 4px 0 rgba(20, 49, 92, 0.35);
-  }
-  .tbtn.held { transform: translateY(2px); box-shadow: 0 2px 0 rgba(20, 49, 92, 0.35); }
-  #btnSwing {
-    grid-column: 1 / -1;
-    min-height: 74px;
-    font-size: 1.45rem;
-    background: rgba(255, 229, 102, 0.72);
-  }
-  #btnJump { background: rgba(25, 161, 90, 0.62); color: #fff; }
-  #btnPunch { background: rgba(255, 59, 107, 0.62); color: #fff; }
-  #btnZap { background: rgba(47, 111, 237, 0.62); color: #fff; }
-  #btnYank { background: rgba(255, 138, 0, 0.7); color: #1a1a1a; }
-  #btnHeal { background: rgba(46, 196, 182, 0.72); color: #14315c; }
-  #btnBike { background: rgba(255, 229, 102, 0.78); color: #14315c; }
-  body.touch-device .tbtn { min-height: 48px; font-size: 0.95rem; padding: 4px; }
-  body.touch-device #btnSwing { min-height: 56px; font-size: 1.2rem; }
-  #hpChip {
-    position: absolute;
-    top: 86px;
-    left: 16px;
-    z-index: 20;
-    min-width: 148px;
-    background: #fffdf6;
-    color: #14315c;
-    border: 4px solid #19a15a;
-    border-radius: 14px;
-    padding: 4px 8px 6px;
-    font-weight: 900;
-    font-size: 0.95rem;
-    box-shadow: 0 3px 0 #19a15a;
-  }
-  #hpTrack {
-    margin-top: 3px;
-    height: 12px;
-    border-radius: 999px;
-    background: #e7eef8;
-    border: 2px solid #14315c;
-    overflow: hidden;
-  }
-  #hpFill { height: 100%; width: 100%; background: #19a15a; }
-  #weaponChip {
-    position: absolute;
-    top: 148px;
-    left: 16px;
-    z-index: 20;
-    min-width: 148px;
-    background: #fffdf6;
-    color: #14315c;
-    border: 4px solid #1d4e89;
-    border-radius: 14px;
-    padding: 4px 10px 6px;
-    font-weight: 900;
-    font-size: 0.95rem;
-    box-shadow: 0 3px 0 #1d4e89;
-  }
-  #weaponChip.aiming { background: #ffe566; }
   #crosshair {
     position: fixed;
     left: 50%;
@@ -355,99 +161,202 @@
   #crosshair:before, #crosshair:after {
     content: "";
     position: absolute;
-    background: #fffdf6;
-    box-shadow: 0 0 0 2px #14315c;
+    background: #f4f1ea;
+    box-shadow: 0 0 0 2px #1c2430;
   }
   #crosshair:before { left: 0; right: 0; top: 12px; height: 4px; }
   #crosshair:after { top: 0; bottom: 0; left: 12px; width: 4px; }
+  .pop {
+    position: fixed;
+    left: 50%;
+    top: 38%;
+    z-index: 36;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    font-weight: 900;
+    font-size: clamp(2rem, 6vw, 3.4rem);
+    color: #f3d36b;
+    text-shadow: 0 3px 0 #1c2430;
+    animation: popUp 0.7s ease forwards;
+  }
+  @keyframes popUp {
+    0% { transform: translate(-50%, -20%) scale(0.6); opacity: 0; }
+    20% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+    100% { transform: translate(-50%, -90%) scale(1); opacity: 0; }
+  }
+  #touchUi { display: none; }
+  body.touch-device #touchUi { display: block; }
+  body.touch-device #helpbar { display: none; }
+  body.touch-device #minimapWrap { width: 78px; height: 78px; left: 8px; top: 156px; bottom: auto; }
+  body.touch-device #speedo { right: 8px; bottom: 8px; width: 84px; padding: 14px 4px; }
+  body.touch-device #titleChip { font-size: 0.95rem; top: calc(8px + env(safe-area-inset-top)); left: 8px; }
+  body.touch-device #hpChip { top: calc(56px + env(safe-area-inset-top)); left: 8px; min-width: 132px; }
+  body.touch-device #weaponChip { top: calc(104px + env(safe-area-inset-top)); left: 8px; min-width: 132px; }
+  body.touch-device #charChip { display: none; }
+  body.touch-device #compass {
+    top: calc(8px + env(safe-area-inset-top));
+    right: 86px;
+    left: auto;
+    transform: none;
+    min-width: 108px;
+  }
+  body.touch-device #prompt {
+    top: auto;
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    left: 112px;
+    right: auto;
+    transform: none;
+    max-width: 210px;
+    font-size: 0.82rem;
+  }
+  body.touch-device #pauseBtn { top: calc(8px + env(safe-area-inset-top)); }
+  #lookCatcher {
+    position: fixed; top: 0; right: 0; bottom: 0; width: 54%; z-index: 24; touch-action: none;
+  }
+  #stickZone {
+    position: fixed; left: 0; top: 0; bottom: 0; width: 46%; z-index: 24; touch-action: none;
+  }
+  #stickBase {
+    position: absolute;
+    left: calc(18px + env(safe-area-inset-left));
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    background: rgba(244, 241, 234, 0.22);
+    border: 4px solid rgba(244, 241, 234, 0.8);
+  }
+  #stickNub {
+    position: absolute; left: 22px; top: 22px; width: 44px; height: 44px;
+    border-radius: 50%; background: rgba(243, 211, 107, 0.9); border: 4px solid #1c2430;
+  }
+  #touchButtons {
+    position: fixed;
+    right: calc(12px + env(safe-area-inset-right));
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    z-index: 26;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: min(220px, 38vw);
+  }
+  .tbtn {
+    appearance: none;
+    margin: 0;
+    min-height: 52px;
+    padding: 6px;
+    border-radius: 14px;
+    border: 3px solid rgba(244, 241, 234, 0.85);
+    background: rgba(18, 24, 32, 0.55);
+    color: #f4f1ea;
+    font: 900 0.95rem "Trebuchet MS", "Segoe UI", sans-serif;
+  }
+  .tbtn.held { transform: translateY(2px); }
+  #btnJump { background: rgba(47, 107, 69, 0.75); }
+  #btnBike { background: rgba(243, 211, 107, 0.85); color: #1c2430; }
   #gunDock { display: none; }
   body.touch-device #gunDock {
     display: flex;
     flex-direction: column;
     gap: 6px;
     position: fixed;
-    right: calc(28px + min(236px, 36vw) + env(safe-area-inset-right));
-    bottom: calc(18px + env(safe-area-inset-bottom));
+    right: calc(16px + min(220px, 38vw) + env(safe-area-inset-right));
+    bottom: calc(16px + env(safe-area-inset-bottom));
     z-index: 27;
     width: 118px;
   }
-  #btnFire {
-    min-height: 52px;
-    font-size: 1.15rem;
-    background: rgba(255, 59, 107, 0.88);
-    color: #fff;
-  }
+  #btnFire { min-height: 52px; background: rgba(180, 40, 40, 0.9); color: #fff; }
   #gunPick { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
-  #gunPick button {
+  #gunPick button, #pauseChars button, .heroCard {
     appearance: none;
     margin: 0;
+    border-radius: 10px;
+    border: 3px solid #d7deea;
+    background: #1c2430;
+    color: #f4f1ea;
+    font: 800 0.78rem "Trebuchet MS", "Segoe UI", sans-serif;
     min-height: 36px;
-    padding: 2px 4px;
-    border-radius: 12px;
-    border: 3px solid rgba(20, 49, 92, 0.9);
-    background: rgba(255, 253, 246, 0.72);
-    color: #14315c;
-    font: 800 0.72rem "Trebuchet MS", "Segoe UI", sans-serif;
   }
-  #gunPick button.on { background: #ffe566; }
+  #gunPick button.on, #pauseChars button.on, .heroCard.on { background: #f3d36b; color: #1c2430; }
   #gunPick button.locked { opacity: 0.45; }
-  #startScreen { align-items: flex-start !important; padding-top: 12px !important; }
-  #startScreen > div { max-height: calc(100vh - 24px); overflow: auto; }
-  #controlsHelp {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr;
-    gap: 2px 14px;
-    font-size: 0.98rem !important;
-    line-height: 1.3 !important;
-    max-width: 560px !important;
-  }
-  #heroPick { display: flex; gap: 8px; justify-content: center; margin: 0 0 10px; }
-  .heroCard {
-    flex: 1;
-    max-width: 190px;
-    border: 4px solid #1d4e89;
-    border-radius: 14px;
-    background: #fffdf6;
-    color: #14315c;
-    font: 900 1rem "Trebuchet MS", "Segoe UI", sans-serif;
-    padding: 8px 6px;
-    cursor: pointer;
-  }
-  .heroCard small { display: block; font-weight: 800; font-size: 0.78rem; }
-  .heroCard.on { background: #ffe566; }
-  body.touch-device #hpChip {
-    top: calc(58px + env(safe-area-inset-top));
-    left: calc(8px + env(safe-area-inset-left));
-    font-size: 0.85rem;
-  }
-  #turnOverlay {
-    display: none;
+  #startScreen {
     position: fixed;
     inset: 0;
-    z-index: 80;
-    align-items: center;
+    z-index: 30;
+    display: flex;
+    align-items: flex-end;
     justify-content: center;
-    padding: 24px;
-    background: linear-gradient(#79d2ff, #ffe7a3);
-    text-align: center;
+    padding: 12px 16px 18px;
+    background: linear-gradient(180deg, rgba(18, 24, 32, 0) 0%, rgba(18, 24, 32, 0) 34%, rgba(18, 24, 32, 0.78) 58%);
+    pointer-events: none;
   }
-  body.touch-device.portrait #turnOverlay { display: flex; }
+  #startCard {
+    width: min(640px, 100%);
+    background: rgba(18, 24, 32, 0.94);
+    border: 4px solid #f3d36b;
+    border-radius: 16px;
+    padding: 14px 16px 16px;
+    text-align: center;
+    max-height: 48vh;
+    overflow: auto;
+    pointer-events: auto;
+  }
+  #startCard h1 {
+    margin: 0 0 4px;
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+    letter-spacing: 0.08em;
+    color: #f3d36b;
+  }
+  #objective { margin: 0 0 8px; font-weight: 800; font-size: 1rem; }
+  #heroPick { display: flex; gap: 8px; justify-content: center; margin: 0 0 12px; }
+  .heroCard { flex: 1; max-width: 220px; padding: 10px 8px; cursor: pointer; font-size: 1rem; }
+  .heroCard small { display: block; font-weight: 800; }
+  #controlsHelp {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 12px;
+    text-align: left;
+    font-weight: 700;
+    font-size: 0.92rem;
+    margin: 0 auto 10px;
+    max-width: 520px;
+  }
+  @media (max-width: 720px) {
+    #compass { left: auto; right: 8px; transform: none; top: 8px; min-width: 108px; padding: 4px 8px; }
+    #titleChip { max-width: 42vw; font-size: 0.95rem; padding: 4px 8px; }
+    #hpChip { top: 64px; }
+    #weaponChip { top: 112px; }
+    #charChip { top: 158px; }
+    #prompt { top: auto; bottom: 108px; max-width: 70vw; }
+    #helpbar { display: none; }
+    #minimapWrap { width: 96px; height: 96px; }
+    #heading { font-size: 1.05rem; }
+  }
+  #playBtn, #resumeBtn {
+    appearance: none;
+    cursor: pointer;
+    min-height: 52px;
+    min-width: 200px;
+    padding: 10px 28px;
+    border: 3px solid #f3d36b;
+    border-radius: 999px;
+    background: #2f6b45;
+    color: #f4f1ea;
+    font: 800 1.4rem "Trebuchet MS", "Segoe UI", sans-serif;
+  }
   #pauseBtn {
     position: fixed;
     top: calc(10px + env(safe-area-inset-top));
     right: calc(10px + env(safe-area-inset-right));
     z-index: 28;
     appearance: none;
-    margin: 0;
     min-height: 36px;
     padding: 4px 12px;
     border-radius: 999px;
-    border: 3px solid rgba(20, 49, 92, 0.9);
-    background: rgba(255, 253, 246, 0.9);
-    color: #14315c;
+    border: 3px solid #f3d36b;
+    background: rgba(18, 24, 32, 0.9);
+    color: #f4f1ea;
     font: 800 0.85rem "Trebuchet MS", "Segoe UI", sans-serif;
-    letter-spacing: 0.04em;
-    box-shadow: 0 3px 0 rgba(20, 49, 92, 0.35);
   }
   #pauseOverlay {
     position: fixed;
@@ -456,90 +365,58 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 24px;
-    background: rgba(20, 49, 92, 0.35);
+    background: rgba(12, 16, 22, 0.45);
   }
   .pause-card {
-    background: #fffdf6;
-    color: #14315c;
-    border: 8px solid #1d4e89;
-    border-radius: 28px;
-    padding: 28px 32px 32px;
-    box-shadow: 0 12px 0 #1d4e89;
+    background: #121820;
+    border: 4px solid #f3d36b;
+    border-radius: 16px;
+    padding: 22px 24px 26px;
     text-align: center;
   }
-  .pause-card h2 {
-    margin: 0 0 18px;
-    font-size: clamp(2.6rem, 8vw, 4.2rem);
-    letter-spacing: 0.04em;
+  .pause-card h2 { margin: 0 0 8px; font-size: clamp(2rem, 6vw, 3.2rem); color: #f3d36b; }
+  #pauseChars { display: flex; gap: 8px; justify-content: center; margin: 0 0 14px; }
+  #pauseChars button { min-width: 120px; padding: 8px; cursor: pointer; }
+  #turnOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    align-items: center;
+    justify-content: center;
+    background: #1c2430;
+    text-align: center;
   }
-  #resumeBtn {
-    appearance: none;
-    cursor: pointer;
-    min-height: 68px;
-    min-width: 210px;
-    padding: 10px 36px;
-    border: 4px solid #0d5c34;
-    border-radius: 999px;
-    background: #19a15a;
-    color: #fff;
-    font: 800 clamp(1.3rem, 4vw, 1.8rem) "Trebuchet MS", "Segoe UI", sans-serif;
-  }
-  .turn-card {
-    background: #fffdf6;
-    border: 8px solid #1d4e89;
-    border-radius: 28px;
-    padding: 28px 22px;
-    box-shadow: 0 12px 0 #1d4e89;
-    color: #14315c;
-  }
+  body.touch-device.portrait #turnOverlay { display: flex; }
+  .turn-card { border: 4px solid #f3d36b; border-radius: 16px; padding: 24px; }
   .turn-icon {
-    width: 72px;
-    height: 112px;
-    margin: 0 auto 16px;
-    border: 6px solid #14315c;
-    border-radius: 16px;
-    transform: rotate(90deg);
-    background: #ffe566;
+    width: 72px; height: 112px; margin: 0 auto 12px;
+    border: 4px solid #f4f1ea; border-radius: 12px; transform: rotate(90deg);
   }
-  .turn-card h2 {
-    margin: 0 0 8px;
-    font-size: clamp(1.8rem, 7vw, 2.6rem);
-  }
-  .turn-card p { margin: 0; font-size: 1.25rem; font-weight: 800; }
 </style>
 </head>
 <body>
 <canvas id="view"></canvas>
 <div id="hud">
-  <div id="titleChip">WEB JACK<span>Save Miami</span></div>
-  <div id="hpChip">YOU <span id="hpText">200</span><div id="hpTrack"><div id="hpFill"></div></div></div>
-  <div id="weaponChip">GUN <span id="weaponName">FISTS</span></div>
-  <div id="bossBar">
-    <div id="bossName">BIG HORN</div>
-    <div id="bossTrack"><div id="bossFill"></div></div>
-  </div>
-  <div id="prompt">Follow the arrow to Big Horn!</div>
-  <div id="helpbar">Arrows or WASD run &nbsp;·&nbsp; Space jump &nbsp;·&nbsp; Hold Shift to swing<br>Q punch &nbsp;·&nbsp; 1 2 3 guns &nbsp;·&nbsp; 4 fists &nbsp;·&nbsp; Hold right mouse, left mouse fires</div>
-  <div id="whoops" hidden>Whoops! Back to the safehouse!</div>
-</div>
-<div id="pointer" hidden>
-  <div id="pointerArrow">▲</div>
-  <div id="pointerLabel">BIG HORN</div>
+  <div id="titleChip">CRIME CITY<span>Free roam</span></div>
+  <div id="hpChip">HEALTH <span id="hpText">200</span><div id="hpTrack"><div id="hpFill"></div></div></div>
+  <div id="weaponChip">WEAPON <span id="weaponName">FISTS</span></div>
+  <div id="charChip">CHARACTER <span id="charName">Face</span></div>
+  <div id="compass"><div id="heading">N</div><div id="streetName">Lumen St</div></div>
+  <div id="prompt">Pick a character, then hit the street.</div>
+  <div id="helpbar">WASD run · Space jump · 1 2 3 guns · 4 fists · Right mouse aims, left fires · V motorcycle · C switch · Tab pause</div>
+  <div id="minimapWrap" hidden><canvas id="minimap" width="168" height="168"></canvas></div>
+  <div id="speedo" hidden><div id="speedNum">0</div><div id="speedUnit">MPH</div></div>
 </div>
 <div id="touchUi">
   <div id="lookCatcher" data-zone="look"></div>
-  <div id="stickZone" data-zone="stick">
-    <div id="stickBase"><div id="stickNub"></div></div>
-  </div>
+  <div id="stickZone" data-zone="stick"><div id="stickBase"><div id="stickNub"></div></div></div>
   <div id="touchButtons">
-    <button type="button" class="tbtn" id="btnSwing" data-touch="swing">SWING</button>
     <button type="button" class="tbtn" id="btnJump" data-touch="jump">JUMP</button>
     <button type="button" class="tbtn" id="btnPunch" data-touch="punch">PUNCH</button>
-    <button type="button" class="tbtn" id="btnZap" data-touch="zap">ZAP</button>
-    <button type="button" class="tbtn" id="btnYank" data-touch="yank">YANK</button>
     <button type="button" class="tbtn" id="btnHeal" data-touch="heal">HEAL</button>
     <button type="button" class="tbtn" id="btnBike" data-touch="bike">BIKE</button>
+    <button type="button" class="tbtn" id="btnChar" data-touch="hero">CHAR</button>
   </div>
   <div id="gunDock">
     <button type="button" class="tbtn" id="btnFire" data-touch="fire">FIRE</button>
@@ -555,22 +432,47 @@
 <div id="turnOverlay">
   <div class="turn-card">
     <div class="turn-icon"></div>
-    <h2>Turn your phone sideways</h2>
-    <p>Web Jack likes a wide screen.</p>
+    <h2>Turn sideways</h2>
+    <p>Crime City likes a wide screen.</p>
+  </div>
+</div>
+<div id="startScreen">
+  <div id="startCard">
+    <h1>CRIME CITY</h1>
+    <p id="objective">Free roam. No timer, no boss, no finish line.</p>
+    <div id="heroPick">
+      <button type="button" class="heroCard on" data-hero="face">Face<small>Photo face, street clothes</small></button>
+      <button type="button" class="heroCard" data-hero="cj">CJ<small>Buzz cut, tank, jeans</small></button>
+    </div>
+    <div id="controlsHelp">
+      <div>W A S D or arrows — run</div>
+      <div>Mouse — look</div>
+      <div>Space — jump</div>
+      <div>V or G — motorcycle</div>
+      <div>1 2 3 — pistol, shotgun, rifle</div>
+      <div>4 — fists</div>
+      <div>Hold right mouse, left fires</div>
+      <div>C — switch character</div>
+      <div>F — heal</div>
+      <div>Tab — pause</div>
+    </div>
+    <button type="button" id="playBtn">Ride out</button>
   </div>
 </div>
 <button type="button" id="pauseBtn" hidden>Pause</button>
 <div id="pauseOverlay" hidden>
   <div class="pause-card">
     <h2>Paused</h2>
+    <p>Switch character</p>
+    <div id="pauseChars">
+      <button type="button" data-hero="face">Face</button>
+      <button type="button" data-hero="cj">CJ</button>
+    </div>
     <button type="button" id="resumeBtn">Resume</button>
   </div>
 </div>
-
 <script src="three.min.js"></script>
 <script src="characters.js"></script>
-<script src="city-swing.js"></script>
-<script src="fight.js"></script>
 <script src="collide.js"></script>
 <script src="hero-head.js"></script>
 <script src="heroes-v3.js"></script>
@@ -579,22 +481,18 @@
 (function () {
   'use strict';
 
-  if (!window.THREE || !window.CitySwing || !window.RooftopFight || !window.GameCharacters || !window.CityCollide || !window.GameHeroes || !window.GameMap) {
-    throw new Error('Web Jack needs three.min.js, characters.js, city-swing.js, fight.js, collide.js, heroes-v3.js, and map-v3.js in the same folder.');
+  if (!window.THREE || !window.GameCharacters || !window.CityCollide || !window.GameHeroes || !window.GameMap) {
+    throw new Error('Crime City is missing a script in this folder.');
   }
 
   var T = window.THREE;
-  var City = window.CitySwing;
-  var Fight = window.RooftopFight;
-  var Chars = window.GameCharacters;
   var Heroes = window.GameHeroes;
-  var GameMap = window.GameMap;
-
   var canvas = document.getElementById('view');
   var touchDevice = (navigator.maxTouchPoints || 0) > 0 ||
     (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
   var pixelCap = touchDevice ? 1.5 : 2;
   if (touchDevice) document.body.classList.add('touch-device');
+
   var renderer = new T.WebGLRenderer({
     canvas: canvas,
     antialias: !touchDevice,
@@ -605,239 +503,104 @@
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, pixelCap));
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.shadowMap.enabled = false;
-  renderer.setClearColor(0x7ec8ff, 1);
+  renderer.setClearColor(0x8eb4c9, 1);
 
   var scene = new T.Scene();
-  var camera = new T.PerspectiveCamera(64, window.innerWidth / Math.max(1, window.innerHeight), 0.12, 1600);
+  var camera = new T.PerspectiveCamera(62, window.innerWidth / Math.max(1, window.innerHeight), 0.12, 800);
+  var world = window.GameMap.build(scene);
+  var city = world;
 
-  var city = City.buildCity(scene);
-  scene.add(new T.AmbientLight(0xfff6ea, 0.38));
-  if (touchDevice && scene.fog) {
-    scene.fog.near = 70;
-    scene.fog.far = 240;
-  }
+  var previewFace = Heroes.build('face');
+  var previewCj = Heroes.build('cj');
+  previewFace.scale.setScalar(1.48);
+  previewCj.scale.setScalar(1.48);
+  scene.add(previewFace);
+  scene.add(previewCj);
 
-  var tallest = city.respawnPoints[0];
-  var ri;
-  for (ri = 1; ri < city.respawnPoints.length; ri++) {
-    if (city.respawnPoints[ri].y > tallest.y) tallest = city.respawnPoints[ri];
-  }
-  var arenaOrigin = { x: tallest.x, y: tallest.y + 12, z: tallest.z };
-  var arena = Fight.buildArena(scene, arenaOrigin);
-  if (arena.bomb && arena.bomb.userData) arena.bomb.userData.explodes = false;
-  // The cartoon bomb is huge. Park it on the side deck, in front of the start
-  // camera, so the whole face stays in the city instead of clipping the lens.
-  if (arena.bomb) {
-    arena.bomb.position.set(-11, 0, 6);
-    arena.bomb.rotation.y = Math.atan2(11, -30);
-  }
-
-  addMasts(scene, city.buildings, arenaOrigin.x, arenaOrigin.y, arenaOrigin.z);
-  var world = GameMap.dress(scene, city);
-
-  var jack = Chars.buildWebJack();
-  jack.scale.setScalar(1.48);
-  scene.add(jack);
-
-  var horn = Chars.buildBigHorn();
-  var hornScale = 7.35;
-  horn.scale.setScalar(hornScale);
-  scene.add(horn);
-
-  var boss = Fight.makeBoss(100);
-  boss.pos.set(world.cage.x, world.floor.y, world.cage.z);
-
-  var glassSaved = arena.glassMeshes.map(function (mesh) {
-    return {
-      x: mesh.position.x, y: mesh.position.y, z: mesh.position.z,
-      rx: mesh.rotation.x, ry: mesh.rotation.y, rz: mesh.rotation.z,
-      opacity: mesh.material.opacity,
-      transparent: mesh.material.transparent,
-      visible: mesh.visible
-    };
-  });
-
-  var pom = arena.bomb.getObjectByName('unlitFuse');
-  var sparks = [];
-  var si;
-  for (si = 0; si < 8; si++) {
-    var spark = new T.Mesh(
-      new T.SphereGeometry(0.14, 6, 6),
-      new T.MeshBasicMaterial({ color: 0xfff3a0 })
-    );
-    spark.visible = false;
-    if (pom) pom.add(spark);
-    sparks.push(spark);
-  }
-
-  var web = new T.Mesh(
-    new T.CylinderGeometry(0.055, 0.055, 1, 6),
-    new T.MeshBasicMaterial({ color: 0xf7fbff })
-  );
-  web.visible = false;
-  scene.add(web);
-  var anchorBall = new T.Mesh(
-    new T.SphereGeometry(0.38, 10, 8),
-    new T.MeshBasicMaterial({ color: 0xffe14a })
-  );
-  anchorBall.visible = false;
-  scene.add(anchorBall);
-
-  var marker = new T.Mesh(
-    new T.ConeGeometry(0.55, 1.25, 8),
-    new T.MeshBasicMaterial({ color: 0xffe14a })
-  );
-  marker.rotation.x = Math.PI;
-  scene.add(marker);
+  var jack = previewFace;
+  var heroChoice = 'face';
+  var spawn = world.spawn;
+  var player = {
+    position: new T.Vector3(spawn.x, spawn.y, spawn.z),
+    velocity: new T.Vector3(),
+    yaw: spawn.yaw,
+    grounded: true
+  };
 
   var blob = new T.Mesh(
-    new T.CircleGeometry(0.62, 16),
-    new T.MeshBasicMaterial({ color: 0x14315c, transparent: true, opacity: 0.22, depthWrite: false })
+    new T.CircleGeometry(0.7, 20),
+    new T.MeshBasicMaterial({ color: 0xf3d36b, transparent: true, opacity: 0.85, depthWrite: false })
   );
   blob.rotation.x = -Math.PI / 2;
   scene.add(blob);
 
-  var stars = new T.Group();
-  stars.visible = false;
-  var starColors = [0xffe14a, 0xfffaf0, 0xffd84a];
-  for (si = 0; si < 5; si++) {
-    stars.add(makeStar(starColors[si % starColors.length]));
-  }
-  scene.add(stars);
-
-  var confetti = [];
-  var confettiColors = [0xff5d8f, 0xffd84a, 0x7dffb3, 0x7ec8ff, 0xff8a3d, 0xfff6ea];
-
-  var start = new T.Vector3(world.spawn.x, world.spawn.y, world.spawn.z);
-  var player = {
-    position: start.clone(),
-    velocity: new T.Vector3(),
-    yaw: world.spawn.yaw,
-    grounded: true
-  };
-  jack.position.copy(player.position);
-
-  var swing = { attached: false, anchor: null };
-  var coyote = 0.2;
-  var jumpBuffer = 0;
-  var punchT = 0;
-  var zapT = 0;
-  var yankT = 0;
-  var cdPunch = 0;
-  var cdZap = 0;
-  var cdYank = 0;
-  var runPhase = 0;
-  var hitFlash = 0;
-  var shake = 0;
-  var orbitAng = 0.4;
-  var danceT = 0;
-  var playing = false;
-  var paused = false;
-  var justStarted = false;
-  var celebrated = false;
-  var whoopsT = 0;
-  var clock = 0;
-  var camFx0 = Math.sin(player.yaw);
-  var camFz0 = Math.cos(player.yaw);
-  var camPos = new T.Vector3(start.x, start.y + 2.2, start.z);
-  var camLook = new T.Vector3(start.x + camFx0 * 2, start.y + 1.4, start.z + camFz0 * 2);
-  camera.position.copy(camPos);
-  camera.lookAt(camLook);
-
   var down = {};
   var pressed = {};
-  var mouse = { left: false, leftAt: 0, leftEdge: false, dx: 0, tap: false, right: false, mid: false, aim: false };
+  var mouse = { left: false, leftAt: 0, leftEdge: false, dx: 0, tap: false, aim: false };
   var gpPrev = {};
   var joy = { id: null, x: 0, y: 0 };
   var lookTouch = { id: null, lastX: 0, dx: 0 };
-  var touchHold = { swing: false, fire: false };
-  var touchEdge = { jump: false, punch: false, zap: false, yank: false, heal: false, bike: false, fire: false };
+  var touchHold = { fire: false };
+  var touchEdge = { jump: false, punch: false, heal: false, bike: false, fire: false, hero: false };
+  var touchMap = {};
   var moveSm = { x: 0, z: 0 };
+  var steerSm = 0;
+  var bikeLean = 0;
+  var rideSpeed = 0;
+  var wheelSpin = 0;
+  var playing = false;
+  var paused = false;
+  var justStarted = false;
+  var mounted = false;
+  var selectLatch = false;
   var playerHp = 200;
   var maxHp = 200;
-  var cageLeft = 30;
-  var mounted = false;
-  var heroChoice = 'street';
-  var selectLatch = false;
-  var bossHitCd = 0.4;
+  var coyote = 0.18;
+  var jumpBuffer = 0;
+  var punchT = 0;
+  var cdPunch = 0;
+  var runPhase = 0;
+  var camPos = new T.Vector3();
+  var camLook = new T.Vector3();
+
   var hpTextEl = document.getElementById('hpText');
   var hpFillEl = document.getElementById('hpFill');
-  var touchMap = {};
-
   var promptEl = document.getElementById('prompt');
   var helpEl = document.getElementById('helpbar');
-  var whoopsEl = document.getElementById('whoops');
-  var fillEl = document.getElementById('bossFill');
-  var nameEl = document.getElementById('bossName');
-  var barEl = document.getElementById('bossBar');
-  var pointerEl = document.getElementById('pointer');
-  var pointerArrow = document.getElementById('pointerArrow');
-  var titleEl = document.getElementById('titleChip');
-
-  document.body.insertAdjacentHTML('beforeend', Fight.uiHtml());
+  var headingEl = document.getElementById('heading');
+  var streetEl = document.getElementById('streetName');
+  var speedoEl = document.getElementById('speedo');
+  var speedNumEl = document.getElementById('speedNum');
+  var charNameEl = document.getElementById('charName');
   var startScreen = document.getElementById('startScreen');
-  var playBtn = document.getElementById('playBtn');
-  var againBtn = document.getElementById('againBtn');
-  var savedBanner = document.getElementById('savedBanner');
-  var yeowchEl = document.getElementById('yeowch');
-  var helpBox = document.getElementById('controlsHelp');
-  if (helpBox) {
-    helpBox.innerHTML =
-      '<div>Arrows or W A S D — run</div>' +
-      '<div>Mouse — look around</div>' +
-      '<div>Space — jump</div>' +
-      '<div>Hold Shift — web swing</div>' +
-      '<div>Q or a quick click — punch</div>' +
-      '<div>1 2 3 — pistol, shotgun, rifle. 4 — fists</div>' +
-      '<div>Hold right mouse to aim. Left mouse fires while aiming</div>' +
-      '<div>F — heal 5</div>' +
-      '<div>V or G — motorcycle</div>' +
-      '<div>R — web zap</div>' +
-      '<div>E or middle mouse — web yank</div>' +
-      '<div>Gamepad — stick, A jump, X punch, B zap, Y yank, trigger swing, Back heal, Start bike</div>' +
-      '<div style="margin-top:8px;font-weight:800;">Big Horn is caged for 30 seconds.</div>' +
-      '<div>The big bomb never blows up.</div>';
-  }
-  if (touchDevice && helpBox) {
-    helpBox.insertAdjacentHTML('beforeend', '<div>Phone: stick runs, drag the right side to look, tap the big buttons.</div>');
-  }
-  var arrowHint = document.getElementById('arrowHint');
-  if (arrowHint) {
-    arrowHint.insertAdjacentHTML('beforeend', '<div style="font-size:clamp(1.05rem,3vw,1.3rem);">W A S D works too. Follow the big arrow.</div>');
-  }
+  var mapCanvas = document.getElementById('minimap');
+  var mapG = mapCanvas.getContext('2d');
 
-  var objectiveEl = document.getElementById('objective');
-  if (objectiveEl) objectiveEl.textContent = 'Stop Big Horn. You get 30 seconds, then he gets out.';
-  if (playBtn && playBtn.parentNode) {
-    var picker = document.createElement('div');
-    picker.id = 'heroPick';
-    picker.innerHTML =
-      '<button type="button" class="heroCard on" data-hero="street">Hero 1<small>Street Jack</small></button>' +
-      '<button type="button" class="heroCard" data-hero="photo">Hero 2<small>Picture head</small></button>';
-    var helpHost = document.getElementById('controlsHelp');
-    (helpHost || playBtn).parentNode.insertBefore(picker, helpHost || playBtn);
-    var cards = picker.querySelectorAll('.heroCard');
-    for (var ci = 0; ci < cards.length; ci++) {
-      cards[ci].addEventListener('click', function (ev) {
-        heroChoice = ev.currentTarget.getAttribute('data-hero') || 'street';
-        var k;
-        for (k = 0; k < cards.length; k++) {
-          if (cards[k].getAttribute('data-hero') === heroChoice) cards[k].classList.add('on');
-          else cards[k].classList.remove('on');
-        }
-      });
+  function markHeroUi() {
+    var cards = document.querySelectorAll('.heroCard, #pauseChars button');
+    var i;
+    for (i = 0; i < cards.length; i++) {
+      cards[i].classList.toggle('on', cards[i].getAttribute('data-hero') === heroChoice);
     }
+    if (charNameEl) charNameEl.textContent = heroChoice === 'cj' ? 'CJ' : 'Face';
   }
 
-  playBtn.addEventListener('click', function () { beginPlay(); });
-  againBtn.addEventListener('click', function () { restart(); });
+  document.getElementById('heroPick').addEventListener('click', function (ev) {
+    var btn = ev.target.closest('[data-hero]');
+    if (!btn) return;
+    heroChoice = btn.getAttribute('data-hero') || 'face';
+    markHeroUi();
+  });
+  document.getElementById('pauseChars').addEventListener('click', function (ev) {
+    var btn = ev.target.closest('[data-hero]');
+    if (!btn || !playing) return;
+    switchHero(btn.getAttribute('data-hero') || 'face');
+  });
+  document.getElementById('playBtn').addEventListener('click', function () { beginPlay(); });
   document.getElementById('pauseBtn').addEventListener('click', function () {
     if (playing) setPaused(!paused);
   });
-  document.getElementById('resumeBtn').addEventListener('click', function () {
-    setPaused(false);
-  });
+  document.getElementById('resumeBtn').addEventListener('click', function () { setPaused(false); });
 
   window.addEventListener('resize', onResize);
   window.addEventListener('keydown', function (e) {
@@ -846,13 +609,20 @@
       if (playing) setPaused(!paused);
       return;
     }
+    if (e.code === 'KeyC') {
+      e.preventDefault();
+      if (!playing) {
+        heroChoice = heroChoice === 'cj' ? 'face' : 'cj';
+        markHeroUi();
+      } else {
+        switchHero(heroChoice === 'cj' ? 'face' : 'cj');
+      }
+      return;
+    }
     if (paused) return;
     if (!down[e.code]) pressed[e.code] = true;
     down[e.code] = true;
-    var block = {
-      Space: 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1,
-      KeyW: 1, KeyA: 1, KeyS: 1, KeyD: 1
-    };
+    var block = { Space: 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1, KeyW: 1, KeyA: 1, KeyS: 1, KeyD: 1 };
     if (block[e.code]) e.preventDefault();
   });
   window.addEventListener('keyup', function (e) {
@@ -860,11 +630,11 @@
     down[e.code] = false;
   });
   window.addEventListener('mousemove', function (e) {
-    if (!playing || boss.phase !== 'fight') return;
+    if (!playing || paused) return;
     mouse.dx += e.movementX || 0;
   });
   window.addEventListener('mousedown', function (e) {
-    if (e.target && e.target.closest && e.target.closest('button')) return;
+    if (e.target && e.target.closest && e.target.closest('button, #startScreen, #pauseOverlay')) return;
     if (paused) return;
     if (e.button === 0) {
       mouse.left = true;
@@ -872,8 +642,6 @@
       mouse.leftEdge = true;
     } else if (e.button === 2) {
       mouse.aim = true;
-    } else if (e.button === 1) {
-      mouse.mid = true;
     }
   });
   window.addEventListener('mouseup', function (e) {
@@ -889,6 +657,7 @@
   window.addEventListener('blur', function () {
     down = {};
     mouse.left = false;
+    mouse.aim = false;
     releaseAllTouches();
   });
 
@@ -897,7 +666,6 @@
     var r = base.getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2, max: r.width * 0.34 };
   }
-
   function moveStick(clientX, clientY) {
     var c = stickCenter();
     var dx = clientX - c.x;
@@ -906,18 +674,11 @@
     var scale = len > c.max ? c.max / len : 1;
     dx *= scale;
     dy *= scale;
-    var nub = document.getElementById('stickNub');
-    nub.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    document.getElementById('stickNub').style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
     var mag = Math.sqrt(dx * dx + dy * dy) / c.max;
-    if (mag < 0.18) {
-      joy.x = 0;
-      joy.y = 0;
-    } else {
-      joy.x = -dx / c.max;
-      joy.y = -dy / c.max;
-    }
+    if (mag < 0.18) { joy.x = 0; joy.y = 0; }
+    else { joy.x = -dx / c.max; joy.y = -dy / c.max; }
   }
-
   function resetStick() {
     joy.id = null;
     joy.x = 0;
@@ -925,24 +686,20 @@
     var nub = document.getElementById('stickNub');
     if (nub) nub.style.transform = 'translate(0,0)';
   }
-
   function releaseAllTouches() {
     resetStick();
     lookTouch.id = null;
-    touchHold.swing = false;
     touchHold.fire = false;
     touchMap = {};
     var heldBtns = document.querySelectorAll('.tbtn.held');
     var i;
     for (i = 0; i < heldBtns.length; i++) heldBtns[i].classList.remove('held');
   }
-
   function touchTarget(touch) {
     var el = document.elementFromPoint(touch.clientX, touch.clientY);
     if (!el || !el.closest) return null;
     return el.closest('[data-touch], [data-zone]');
   }
-
   function beginTouch(touch) {
     var zone = touchTarget(touch);
     var kind = zone && zone.getAttribute('data-touch');
@@ -951,14 +708,15 @@
       touchMap[touch.identifier] = kind;
       var btn = kind === 'gun' ? zone : document.querySelector('[data-touch="' + kind + '"]');
       if (btn) btn.classList.add('held');
-      if (kind === 'swing') touchHold.swing = true;
-      else if (kind === 'fire') {
+      if (kind === 'fire') {
         touchHold.fire = true;
         touchEdge.fire = true;
       } else if (kind === 'gun') {
         var pick = zone.getAttribute('data-gun');
         if (pick === 'fists') equipGun('fists');
         else tryEquip(pick);
+      } else if (kind === 'hero') {
+        switchHero(heroChoice === 'cj' ? 'face' : 'cj');
       } else if (touchEdge.hasOwnProperty(kind)) touchEdge[kind] = true;
       return;
     }
@@ -972,7 +730,6 @@
     lookTouch.id = touch.identifier;
     lookTouch.lastX = touch.clientX;
   }
-
   function moveTouch(touch) {
     var role = touchMap[touch.identifier];
     if (role === 'stick') moveStick(touch.clientX, touch.clientY);
@@ -981,17 +738,12 @@
       lookTouch.lastX = touch.clientX;
     }
   }
-
   function endTouch(touch) {
     var role = touchMap[touch.identifier];
     delete touchMap[touch.identifier];
     if (role === 'stick') resetStick();
     else if (role === 'look' && lookTouch.id === touch.identifier) lookTouch.id = null;
-    else if (role === 'swing') {
-      touchHold.swing = false;
-      var swingBtn = document.getElementById('btnSwing');
-      if (swingBtn) swingBtn.classList.remove('held');
-    } else if (role === 'fire') {
+    else if (role === 'fire') {
       touchHold.fire = false;
       var fireBtn = document.getElementById('btnFire');
       if (fireBtn) fireBtn.classList.remove('held');
@@ -1000,10 +752,9 @@
       if (btn) btn.classList.remove('held');
     }
   }
-
   document.addEventListener('touchstart', function (e) {
     if (!touchDevice) return;
-    if (e.target && e.target.closest && e.target.closest('#startScreen, #againBtn, #pauseBtn, #pauseOverlay')) return;
+    if (e.target && e.target.closest && e.target.closest('#startScreen, #pauseBtn, #pauseOverlay')) return;
     if (e.cancelable) e.preventDefault();
     var i;
     for (i = 0; i < e.changedTouches.length; i++) beginTouch(e.changedTouches[i]);
@@ -1028,169 +779,33 @@
   window.addEventListener('orientationchange', updateOrient);
   updateOrient();
 
-  function applyHero() {
-    var pos = jack.position.clone();
-    var rotY = jack.rotation.y;
-    scene.remove(jack);
-    jack = Heroes.build(heroChoice);
-    jack.scale.setScalar(1.48);
-    jack.position.copy(pos);
-    jack.rotation.y = rotY;
-    scene.add(jack);
-  }
-
-  function beginPlay() {
-    if (playing) return;
-    applyHero();
-    playing = true;
-    justStarted = true;
-    if (startScreen) {
-      startScreen.hidden = true;
-      startScreen.style.display = 'none';
-    }
-    syncPauseBtn();
-    var gesture = !navigator.userActivation || navigator.userActivation.isActive;
-    if (gesture) {
-      try {
-        var AC = window.AudioContext || window.webkitAudioContext;
-        if (AC && !beginPlay.audio) beginPlay.audio = new AC();
-        if (beginPlay.audio && beginPlay.audio.state === 'suspended') beginPlay.audio.resume();
-      } catch (err) {
-        beginPlay.audio = null;
-      }
-      if (touchDevice && document.fullscreenEnabled) {
-        var rootEl = document.documentElement;
-        var reqFs = rootEl.requestFullscreen || rootEl.webkitRequestFullscreen;
-        if (reqFs) {
-          try {
-            var fs = reqFs.call(rootEl);
-            if (fs && fs.catch) fs.catch(function () {});
-          } catch (err2) {}
-        }
-      }
-    }
-  }
-
-  function blip(freq, dur, type) {
-    var audio = beginPlay.audio;
-    if (!audio || audio.state !== 'running') return;
-    try {
-      var o = audio.createOscillator();
-      var g = audio.createGain();
-      o.type = type || 'square';
-      o.frequency.setValueAtTime(freq, audio.currentTime);
-      g.gain.setValueAtTime(0.045, audio.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + dur);
-      o.connect(g);
-      g.connect(audio.destination);
-      o.start();
-      o.stop(audio.currentTime + dur);
-    } catch (err) {}
-  }
-
-  function restart() {
-    restoreGlass();
-    boss = Fight.makeBoss(100);
-    boss.pos.set(world.cage.x, world.floor.y, world.cage.z);
-    cageLeft = 30;
-    playerHp = maxHp;
-    mounted = false;
-    bossHitCd = 0.4;
-    moveSm.x = 0;
-    moveSm.z = 0;
-    world.resetCage();
-    world.bike.position.copy(world.bikePark);
-    resetPose(horn);
-    resetPose(jack);
-    horn.scale.setScalar(hornScale);
-    player.position.copy(start);
-    player.velocity.set(0, 0, 0);
-    player.grounded = true;
-    swing.attached = false;
-    swing.anchor = null;
-    punchT = zapT = yankT = 0;
-    cdPunch = cdZap = cdYank = 0;
-    hitFlash = 0;
-    shake = 0;
-    danceT = 0;
-    orbitAng = 0.4;
-    celebrated = false;
-    coyote = 0.2;
-    clearConfetti();
-    stars.visible = false;
-    if (yeowchEl) yeowchEl.hidden = true;
-    if (savedBanner) savedBanner.hidden = true;
-    if (againBtn) againBtn.hidden = true;
-    if (pom && pom.material && pom.material.color) pom.material.color.setHex(0xfff3a0);
-    if (pom && pom.userData) pom.userData.lit = false;
-    jack.position.copy(player.position);
-    horn.position.copy(boss.pos);
-    horn.rotation.set(0, 0, 0);
-  }
-
-  function restoreGlass() {
-    var i;
-    for (i = 0; i < arena.glassMeshes.length; i++) {
-      var mesh = arena.glassMeshes[i];
-      var saved = glassSaved[i];
-      if (!mesh || !saved) continue;
-      mesh.position.set(saved.x, saved.y, saved.z);
-      mesh.rotation.set(saved.rx, saved.ry, saved.rz);
-      mesh.visible = saved.visible;
-      if (mesh.material) {
-        mesh.material.opacity = saved.opacity;
-        mesh.material.transparent = saved.transparent;
-      }
-      if (mesh.userData) mesh.userData.shattered = false;
-    }
-  }
-
-  function resetPose(root) {
-    var names = ['hip', 'torso', 'belly', 'head', 'armL', 'armR', 'legL', 'legR', 'horn'];
-    var i;
-    for (i = 0; i < names.length; i++) {
-      var obj = root.getObjectByName(names[i]);
-      if (!obj) continue;
-      obj.rotation.set(0, 0, 0);
-      var rest = obj.userData && obj.userData.rest;
-      if (rest) {
-        obj.position.set(rest.px, rest.py, rest.pz);
-        obj.scale.set(rest.sx, rest.sy, rest.sz);
-      }
-    }
-  }
-
   function onResize() {
-    var w = window.innerWidth;
-    var h = Math.max(1, window.innerHeight);
-    camera.aspect = w / h;
+    camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, pixelCap));
-    renderer.setSize(w, h);
+    renderer.setSize(window.innerWidth, window.innerHeight);
     updateOrient();
   }
-
   function updateOrient() {
-    var portrait = window.innerHeight > window.innerWidth + 20;
-    document.body.classList.toggle('portrait', !!(touchDevice && portrait));
+    document.body.classList.toggle('portrait', !!(touchDevice && window.innerHeight > window.innerWidth + 20));
   }
-
   function held(code) { return !!down[code]; }
   function hit(code) { return !!pressed[code]; }
+  function approach(cur, target, maxDelta) {
+    if (cur < target) return Math.min(target, cur + maxDelta);
+    if (cur > target) return Math.max(target, cur - maxDelta);
+    return cur;
+  }
 
   function readGamepad() {
     var pad = null;
     var list = [];
-    try {
-      list = (navigator.getGamepads && navigator.getGamepads()) || [];
-    } catch (err) {
-      list = [];
-    }
+    try { list = (navigator.getGamepads && navigator.getGamepads()) || []; } catch (err) { list = []; }
     var i;
     for (i = 0; i < list.length; i++) {
       if (list[i] && list[i].connected) { pad = list[i]; break; }
     }
-    var out = { x: 0, y: 0, look: 0, jump: false, punch: false, zap: false, yank: false, swing: false };
+    var out = { x: 0, y: 0, look: 0, jump: false, punch: false, heal: false, bike: false, fire: false };
     if (!pad) return out;
     function axis(n) {
       var v = pad.axes && pad.axes[n] ? pad.axes[n] : 0;
@@ -1198,8 +813,7 @@
     }
     function btn(n) {
       var b = pad.buttons && pad.buttons[n];
-      if (!b) return false;
-      return !!(b.pressed || b.value > 0.45);
+      return !!(b && (b.pressed || b.value > 0.45));
     }
     function edge(n) {
       var now = btn(n);
@@ -1215,35 +829,99 @@
     if (btn(12)) out.y -= 1;
     out.look = axis(2);
     out.jump = edge(0);
-    out.zap = edge(1);
     out.punch = edge(2);
-    out.yank = edge(3);
-    out.swing = btn(4) || btn(5) || btn(6) || btn(7);
     out.heal = edge(8);
     out.bike = edge(9);
+    out.fire = btn(7);
     return out;
   }
 
-  function approach(cur, target, maxDelta) {
-    if (cur < target) return Math.min(target, cur + maxDelta);
-    if (cur > target) return Math.max(target, cur - maxDelta);
-    return cur;
+  function layoutShowcase() {
+    var s = world.showcase;
+    previewFace.position.set(s.x - 1.45, 0.22, s.z);
+    previewCj.position.set(s.x + 1.45, 0.22, s.z);
+    previewFace.rotation.set(0, 0, 0);
+    previewCj.rotation.set(0, 0, 0);
+    previewFace.scale.setScalar(heroChoice === 'face' ? 1.56 : 1.4);
+    previewCj.scale.setScalar(heroChoice === 'cj' ? 1.56 : 1.4);
+    var mark = heroChoice === 'cj' ? previewCj : previewFace;
+    blob.position.set(mark.position.x, 0.26, mark.position.z);
+    blob.visible = true;
   }
 
-  function toggleBike() {
-    if (mounted) {
-      mounted = false;
+  function beginPlay() {
+    if (playing) return;
+    var chosen = heroChoice === 'cj' ? previewCj : previewFace;
+    var other = heroChoice === 'cj' ? previewFace : previewCj;
+    scene.remove(other);
+    jack = chosen;
+    jack.scale.setScalar(1.48);
+    jack.position.set(spawn.x, spawn.y, spawn.z);
+    jack.rotation.set(0, spawn.yaw, 0);
+    player.position.set(spawn.x, spawn.y, spawn.z);
+    player.velocity.set(0, 0, 0);
+    player.yaw = spawn.yaw;
+    player.grounded = true;
+    playing = true;
+    justStarted = true;
+    startScreen.hidden = true;
+    blob.visible = false;
+    document.getElementById('minimapWrap').hidden = false;
+    var faceX = Math.sin(spawn.yaw);
+    var faceZ = Math.cos(spawn.yaw);
+    camPos.set(spawn.x - faceX * 5.6, spawn.y + 3.1, spawn.z - faceZ * 5.6);
+    camLook.set(spawn.x + faceX * 1.4, spawn.y + 1.35, spawn.z + faceZ * 1.4);
+    camera.position.copy(camPos);
+    camera.lookAt(camLook);
+    if (promptEl) promptEl.textContent = 'Safehouse. The bike is outside. Guns are down the street.';
+    syncPauseBtn();
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC && !beginPlay.audio) beginPlay.audio = new AC();
+      if (beginPlay.audio && beginPlay.audio.state === 'suspended') beginPlay.audio.resume();
+    } catch (err) { beginPlay.audio = null; }
+  }
+
+  function switchHero(id) {
+    if (!playing) {
+      heroChoice = id === 'cj' ? 'cj' : 'face';
+      markHeroUi();
       return;
     }
-    if (!player.grounded || swing.attached) return;
-    var dx = player.position.x - world.bike.position.x;
-    var dz = player.position.z - world.bike.position.z;
-    if (dx * dx + dz * dz < 14) {
-      mounted = true;
-      blip(210, 0.08, 'square');
-    } else {
-      popup('Get to the bike!', '#1d4e89');
+    id = id === 'cj' ? 'cj' : 'face';
+    if (id === heroChoice && jack.parent) {
+      markHeroUi();
+      return;
     }
+    heroChoice = id;
+    var parent = jack.parent || scene;
+    var localPos = jack.position.clone();
+    var localRot = jack.rotation.clone();
+    parent.remove(jack);
+    jack = Heroes.build(id);
+    jack.scale.setScalar(1.48);
+    jack.position.copy(localPos);
+    jack.rotation.copy(localRot);
+    parent.add(jack);
+    markHeroUi();
+    popup(id === 'cj' ? 'CJ' : 'Face', '#f3d36b');
+  }
+
+  function blip(freq, dur, type) {
+    var audio = beginPlay.audio;
+    if (!audio || audio.state !== 'running') return;
+    try {
+      var o = audio.createOscillator();
+      var g = audio.createGain();
+      o.type = type || 'square';
+      o.frequency.setValueAtTime(freq, audio.currentTime);
+      g.gain.setValueAtTime(0.04, audio.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + dur);
+      o.connect(g);
+      g.connect(audio.destination);
+      o.start();
+      o.stop(audio.currentTime + dur);
+    } catch (err) {}
   }
 
   function popup(text, color) {
@@ -1252,117 +930,61 @@
     el.textContent = text;
     if (color) el.style.color = color;
     document.body.appendChild(el);
-    setTimeout(function () {
-      if (el.parentNode) el.parentNode.removeChild(el);
-    }, 720);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 720);
   }
 
-  function tryHit(kind) {
-    if (!playing || boss.phase !== 'fight') return;
-    var reach = kind === 'punch' ? 9.5 : (kind === 'zap' ? 34 : 42);
-    var dx = player.position.x - boss.pos.x;
-    var dy = player.position.y - boss.pos.y;
-    var dz = player.position.z - boss.pos.z;
-    var dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-    var onDeck = Math.abs(player.position.y - arenaOrigin.y) < 3 &&
-      Math.abs(player.position.x - arenaOrigin.x) < 22 &&
-      Math.abs(player.position.z - arenaOrigin.z) < 22;
-    if (dist > reach && !(onDeck && kind !== 'punch')) {
-      popup('Get closer!', '#1d4e89');
+  function toggleBike() {
+    if (mounted) {
+      dismount();
       return;
     }
-    if (onDeck && kind === 'punch' && dist > reach) {
-      popup('Step in and punch!', '#1d4e89');
+    if (!player.grounded) return;
+    var dx = player.position.x - world.bike.position.x;
+    var dz = player.position.z - world.bike.position.z;
+    if (dx * dx + dz * dz > 22) {
+      popup('Get to the bike', '#f3d36b');
       return;
     }
-    Fight.hitBoss(boss, kind);
-    hitFlash = 0.22;
-    if (kind === 'punch') {
-      punchT = 0.28;
-      popup('BONK!', '#ff3b6b');
-      blip(180, 0.12, 'square');
-    } else if (kind === 'zap') {
-      zapT = 0.32;
-      popup('ZAP!', '#2f6fed');
-      blip(620, 0.14, 'square');
-    } else {
-      yankT = 0.4;
-      popup('YANK!', '#19a15a');
-      blip(240, 0.2, 'sawtooth');
-      var gx = arena.glassCenter.x - boss.pos.x;
-      var gz = arena.glassCenter.z - boss.pos.z;
-      var gl = Math.sqrt(gx * gx + gz * gz) || 1;
-      if (boss.phase === 'fight') {
-        boss.pos.x += (gx / gl) * 1.4;
-        boss.pos.z += (gz / gl) * 1.4;
-      }
-    }
+    mounted = true;
+    rideSpeed = 0;
+    steerSm = 0;
+    bikeLean = 0;
+    player.position.copy(world.bike.position);
+    player.yaw = world.bike.rotation.y;
+    player.velocity.set(0, 0, 0);
+    scene.remove(jack);
+    world.bike.add(jack);
+    jack.position.set(0, 0.12, -0.05);
+    jack.rotation.set(0, 0, 0);
+    blip(180, 0.09, 'sawtooth');
   }
 
-  function respawn(fullHeal) {
+  function dismount() {
+    if (!mounted) return;
     mounted = false;
-    if (fullHeal) playerHp = maxHp;
-    player.position.copy(start);
+    var sideX = Math.cos(player.yaw) * 1.6;
+    var sideZ = -Math.sin(player.yaw) * 1.6;
+    world.bike.remove(jack);
+    scene.add(jack);
+    player.position.set(world.bike.position.x + sideX, world.floor.y, world.bike.position.z + sideZ);
     player.velocity.set(0, 0, 0);
     player.grounded = true;
-    player.yaw = world.spawn.yaw;
-    swing.attached = false;
-    swing.anchor = null;
-    coyote = 0.2;
-    whoopsT = 1.6;
-    whoopsEl.textContent = 'Whoops! Back to the safehouse!';
-    whoopsEl.hidden = false;
-    blip(300, 0.18, 'triangle');
+    rideSpeed = 0;
+    jack.position.copy(player.position);
+    jack.rotation.set(0, player.yaw, 0);
+    jack.scale.setScalar(1.48);
   }
 
-  function arenaPads() {
-    var ox = arenaOrigin.x;
-    var oy = arenaOrigin.y;
-    var oz = arenaOrigin.z;
-    var pads = [
-      { minX: ox - 20.4, maxX: ox + 20.4, minZ: oz - 20.4, maxZ: oz - 7.6, y: oy },
-      { minX: ox - 20.4, maxX: ox + 20.4, minZ: oz + 7.6, maxZ: oz + 20.4, y: oy },
-      { minX: ox - 20.4, maxX: ox - 7.6, minZ: oz - 7.6, maxZ: oz + 7.6, y: oy },
-      { minX: ox + 7.6, maxX: ox + 20.4, minZ: oz - 7.6, maxZ: oz + 7.6, y: oy }
-    ];
-    if (!boss.shattered) {
-      pads.push({ minX: ox - 8.4, maxX: ox + 8.4, minZ: oz - 8.4, maxZ: oz + 8.4, y: oy });
-    }
-    if (world.floor) pads.push(world.floor);
-    if (world.safeFloor) pads.push(world.safeFloor);
-    if (world.shop && world.shop.floor) pads.push(world.shop.floor);
-    return pads;
-  }
-
-  function stayOnDeck() {
-    if (Math.abs(player.position.y - arenaOrigin.y) > 1.5) return;
-    var limit = 18.4;
-    var lx = player.position.x - arenaOrigin.x;
-    var lz = player.position.z - arenaOrigin.z;
-    if (lx > limit) {
-      player.position.x = arenaOrigin.x + limit;
-      if (player.velocity.x > 0) player.velocity.x = 0;
-    } else if (lx < -limit) {
-      player.position.x = arenaOrigin.x - limit;
-      if (player.velocity.x < 0) player.velocity.x = 0;
-    }
-    if (lz > limit) {
-      player.position.z = arenaOrigin.z + limit;
-      if (player.velocity.z > 0) player.velocity.z = 0;
-    } else if (lz < -limit) {
-      player.position.z = arenaOrigin.z - limit;
-      if (player.velocity.z < 0) player.velocity.z = 0;
-    }
-  }
-
-  function findSupport(feetY, prevY) {
-    var best = null;
-    var pads = arenaPads();
+  function pads() {
+    var list = [world.floor];
+    if (world.safeFloor) list.push(world.safeFloor);
+    if (world.shop && world.shop.floor) list.push(world.shop.floor);
     var i;
     for (i = 0; i < city.roofs.length; i++) {
       var roof = city.roofs[i];
-      var params = roof.geometry.parameters;
-      pads.push({
+      var params = roof.geometry && roof.geometry.parameters;
+      if (!params) continue;
+      list.push({
         minX: roof.position.x - params.width / 2,
         maxX: roof.position.x + params.width / 2,
         minZ: roof.position.z - params.depth / 2,
@@ -1370,10 +992,17 @@
         y: roof.userData.surfaceY
       });
     }
+    return list;
+  }
+
+  function findSupport(feetY, prevY) {
+    var best = null;
+    var list = pads();
     var high = prevY > feetY ? prevY : feetY;
     var low = prevY < feetY ? prevY : feetY;
-    for (i = 0; i < pads.length; i++) {
-      var p = pads[i];
+    var i;
+    for (i = 0; i < list.length; i++) {
+      var p = list[i];
       if (player.position.x < p.minX - 0.35 || player.position.x > p.maxX + 0.35) continue;
       if (player.position.z < p.minZ - 0.35 || player.position.z > p.maxZ + 0.35) continue;
       if (low > p.y + 0.45) continue;
@@ -1383,326 +1012,21 @@
     return best;
   }
 
-  function pushBuildings() {
-    if (!swing.attached) {
-      var beforeX = player.position.x;
-      var beforeZ = player.position.z;
-      CityCollide.collide(player.position, mounted ? 0.9 : 0.55, city.buildings);
-      if ((player.position.x - beforeX) * player.velocity.x < 0) player.velocity.x = 0;
-      if ((player.position.z - beforeZ) * player.velocity.z < 0) player.velocity.z = 0;
-    }
-    if (arena.bomb && arena.bomb.getWorldPosition) {
-      var bp = arena.bomb.getWorldPosition(pushBuildings._bp || (pushBuildings._bp = new T.Vector3()));
-      var bx = player.position.x - bp.x;
-      var bz = player.position.z - bp.z;
-      var bd = Math.sqrt(bx * bx + bz * bz);
-      if (bd < 3.3 && Math.abs(player.position.y - arenaOrigin.y) < 5) {
-        var push = (3.35 - bd) / (bd || 1);
-        player.position.x += bx * push;
-        player.position.z += bz * push;
-      }
-    }
-  }
-
-  function poseJack(dt, moving, airborne) {
-    if (boss.phase === 'done') {
-      danceT += dt;
-      Chars.setDancePose(jack, danceT);
-      if (crosshairEl) crosshairEl.hidden = true;
-      if (weaponChipEl) weaponChipEl.classList.remove('aiming');
-      if (heldGuns) {
-        var gunKey;
-        for (gunKey in heldGuns) {
-          if (heldGuns.hasOwnProperty(gunKey)) heldGuns[gunKey].visible = false;
-        }
-      }
-      return;
-    }
-    var hip = jack.getObjectByName('hip');
-    var torso = jack.getObjectByName('torso');
-    var head = jack.getObjectByName('head');
-    var armL = jack.getObjectByName('armL');
-    var armR = jack.getObjectByName('armR');
-    var legL = jack.getObjectByName('legL');
-    var legR = jack.getObjectByName('legR');
-    var belly = jack.getObjectByName('belly');
-    if (hip && hip.userData.rest) {
-      hip.position.x = hip.userData.rest.px;
-      hip.position.y = hip.userData.rest.py;
-      hip.rotation.set(0, 0, 0);
-    }
-    if (torso) torso.rotation.set(0, 0, 0);
-    if (head) head.rotation.set(0, 0, 0);
-    if (belly && belly.userData.rest) {
-      belly.scale.set(belly.userData.rest.sx, belly.userData.rest.sy, belly.userData.rest.sz);
-    }
-    var swingArm = -0.15;
-    var leg = 0;
-    if (swing.attached) {
-      swingArm = -2.5;
-      if (armL) armL.rotation.set(0.5, 0, 0.3);
-    } else if (airborne) {
-      swingArm = -0.8;
-      leg = 0.35;
-      if (armL) armL.rotation.set(-0.6, 0, 0.2);
-    } else if (moving) {
-      runPhase += dt * 11;
-      var s = Math.sin(runPhase);
-      leg = s * 0.75;
-      swingArm = -s * 0.55;
-      if (armL) armL.rotation.set(s * 0.55, 0, 0);
-      if (hip && hip.userData.rest) hip.position.y = hip.userData.rest.py + Math.abs(s) * 0.045;
-    } else {
-      if (armL) armL.rotation.set(0, 0, 0.12);
-      runPhase = 0;
-    }
-    if (armR && punchT <= 0 && zapT <= 0 && yankT <= 0) armR.rotation.set(swingArm, 0, -0.12);
-    if (legL) legL.rotation.set(leg, 0, 0);
-    if (legR) legR.rotation.set(-leg, 0, 0);
-    if (punchT > 0 && armR) {
-      armR.rotation.set(-1.55, 0, -0.35);
-      punchT -= dt;
-    }
-    if (zapT > 0) {
-      if (armR) armR.rotation.set(-1.35, 0, -0.5);
-      if (armL) armL.rotation.set(-1.15, 0, 0.5);
-      zapT -= dt;
-    }
-    if (yankT > 0) {
-      if (armR) armR.rotation.set(-0.4, 0, -1.1);
-      if (armL) armL.rotation.set(-0.4, 0, 1.1);
-      yankT -= dt;
-    }
-    if (head && head.userData.rest) {
-      head.position.y = head.userData.rest.py + Math.sin(clock * 3.2) * 0.02;
-    }
-  }
-
-  function poseHorn(dt) {
-    var legL = horn.getObjectByName('legL');
-    var legR = horn.getObjectByName('legR');
-    var armL = horn.getObjectByName('armL');
-    var armR = horn.getObjectByName('armR');
-    var belly = horn.getObjectByName('belly');
-    var kick = boss.legKick || 0;
-    if (boss.phase === 'fight') {
-      var bob = Math.sin(clock * 2.4);
-      if (legL) legL.rotation.x = bob * 0.18;
-      if (legR) legR.rotation.x = -bob * 0.18;
-      if (armL) { armL.rotation.x = -0.35 + Math.sin(clock * 3.1) * 0.18; armL.rotation.z = 0.15; }
-      if (armR) { armR.rotation.x = -0.25 + Math.sin(clock * 3.1 + 1) * 0.2; armR.rotation.z = -0.2; }
-      if (belly && belly.userData.rest) {
-        var puff = 1 + Math.abs(bob) * 0.04;
-        belly.scale.set(belly.userData.rest.sx * puff, belly.userData.rest.sy, belly.userData.rest.sz * puff);
-      }
-    } else {
-      if (legL) legL.rotation.x = kick * 1.65;
-      if (legR) legR.rotation.x = -kick * 1.4;
-      if (armL) { armL.rotation.z = 0.9; armL.rotation.x = -0.6 - kick * 0.4; }
-      if (armR) { armR.rotation.z = -0.9; armR.rotation.x = -0.5 - kick * 0.35; }
-    }
-    horn.scale.setScalar(hornScale * (1 + Math.max(0, hitFlash)));
-  }
-
-  function updateWeb() {
-    if (!swing.attached || !swing.anchor) {
-      web.visible = false;
-      anchorBall.visible = false;
-      return;
-    }
-    var ry = jack.rotation.y;
-    var from = updateWeb._a || (updateWeb._a = new T.Vector3());
-    from.set(
-      player.position.x + Math.cos(ry) * 0.48,
-      player.position.y + 1.25,
-      player.position.z - Math.sin(ry) * 0.48
-    );
-    var to = swing.anchor;
-    var mid = updateWeb._b || (updateWeb._b = new T.Vector3());
-    mid.copy(from).add(to).multiplyScalar(0.5);
-    var dir = updateWeb._c || (updateWeb._c = new T.Vector3());
-    dir.copy(to).sub(from);
-    var len = dir.length();
-    if (len < 0.05) {
-      web.visible = false;
-      return;
-    }
-    web.visible = true;
-    web.position.copy(mid);
-    web.scale.set(1, len, 1);
-    dir.multiplyScalar(1 / len);
-    web.quaternion.setFromUnitVectors(updateWeb._up || (updateWeb._up = new T.Vector3(0, 1, 0)), dir);
-    anchorBall.visible = true;
-    anchorBall.position.copy(to);
-  }
-
-  function updateArrow() {
-    if (!playing || boss.phase === 'done') {
-      pointerEl.hidden = true;
-      return;
-    }
-    pointerEl.hidden = false;
-    var w = window.innerWidth;
-    var h = window.innerHeight;
-    var v = updateArrow._v || (updateArrow._v = new T.Vector3());
-    v.set(boss.pos.x, boss.pos.y + 3.4, boss.pos.z);
-    v.project(camera);
-    var behind = v.z > 1;
-    var sx = (v.x * 0.5 + 0.5) * w;
-    var sy = (-v.y * 0.5 + 0.5) * h;
-    if (behind) {
-      sx = w - sx;
-      sy = h - sy;
-    }
-    var cx = w * 0.5;
-    var cy = h * 0.5;
-    var dx = sx - cx;
-    var dy = sy - cy;
-    var inView = !behind && sx > 36 && sx < w - 36 && sy > 36 && sy < h - 36;
-    if (inView) {
-      pointerEl.hidden = true;
-      return;
-    }
-    var promptBox = promptEl.getBoundingClientRect();
-    var barBox = barEl.getBoundingClientRect();
-    var hudBottom = 120;
-    if (barBox && barBox.height) hudBottom = Math.max(hudBottom, barBox.bottom);
-    if (promptBox && promptBox.height) hudBottom = Math.max(hudBottom, promptBox.bottom);
-    var rect = {
-      left: 92,
-      right: w - 168,
-      top: hudBottom + 58,
-      bottom: h - 108
-    };
-    if (rect.top > rect.bottom - 24) rect.top = Math.max(72, rect.bottom - 24);
-    var t = 1;
-    if (dx > 0) t = Math.min(t, (rect.right - cx) / dx);
-    else if (dx < 0) t = Math.min(t, (rect.left - cx) / dx);
-    if (dy > 0) t = Math.min(t, (rect.bottom - cy) / dy);
-    else if (dy < 0) t = Math.min(t, (rect.top - cy) / dy);
-    if (!isFinite(t) || t < 0) t = 0;
-    if (t > 1) t = 1;
-    pointerEl.style.left = (cx + dx * t) + 'px';
-    pointerEl.style.top = (cy + dy * t) + 'px';
-    pointerArrow.textContent = '▲';
-    pointerArrow.style.transform = 'rotate(' + Math.atan2(dx, -dy) + 'rad)';
-  }
-
-  function updatePrompt(moving) {
-    var text = 'Follow the arrow to Big Horn!';
-    if (!playing) text = 'Click Play!';
-    else if (boss.phase === 'done') text = 'Griddy!';
-    else if (cageLeft > 0) text = 'Head start: ' + Math.ceil(cageLeft);
-    else if (boss.phase === 'stuck') text = 'YEOWCH! Butt first!';
-    else if (boss.phase === 'fall' || boss.phase === 'stumble') text = 'There he goes!';
-    else if (swing.attached) text = 'Let go to fling!';
-    else if (!player.grounded) text = 'Hold SHIFT to swing!';
-    else {
-      var dx = player.position.x - boss.pos.x;
-      var dz = player.position.z - boss.pos.z;
-      var dist = Math.sqrt(dx * dx + dz * dz);
-      if (dist < 11) text = 'Punch, zap, or yank!';
-      else if (Math.abs(player.position.y - arenaOrigin.y) > 6) text = 'Swing up to the rooftop!';
-      else text = 'Run to Big Horn!';
-    }
-    promptEl.textContent = text;
-    if (moving && text === promptEl.textContent) { /* keep */ }
-  }
-
-  function updateFuse(defused) {
-    if (!pom || !pom.material || !pom.material.color) return;
-    var i;
-    if (defused) {
-      pom.material.color.setHex((Math.sin(clock * 4) > 0) ? 0xb6ffc8 : 0x7dffa8);
-      if (pom.userData) pom.userData.lit = false;
-      for (i = 0; i < sparks.length; i++) sparks[i].visible = false;
-      return;
-    }
-    if (pom.userData) pom.userData.lit = true;
-    pom.material.color.setHex((Math.sin(clock * 24) > 0) ? 0xfff3a0 : 0xff7a18);
-    for (i = 0; i < sparks.length; i++) {
-      var s = sparks[i];
-      s.visible = ((i + Math.floor(clock * 16)) % 3) !== 0;
-      var ang = clock * 6 + i;
-      s.position.set(Math.cos(ang) * 0.45, Math.sin(ang * 1.3) * 0.35, Math.sin(ang) * 0.45);
-    }
-  }
-
-  function spawnConfetti() {
-    var n;
-    for (n = 0; n < 42; n++) {
-      var m = new T.Mesh(
-        new T.BoxGeometry(0.28, 0.16, 0.08),
-        new T.MeshBasicMaterial({ color: confettiColors[n % confettiColors.length] })
-      );
-      m.position.copy(player.position);
-      m.position.y += 1.6;
-      m.userData.v = new T.Vector3((Math.random() - 0.5) * 12, 7 + Math.random() * 7, (Math.random() - 0.5) * 12);
-      m.userData.life = 0;
-      scene.add(m);
-      confetti.push(m);
-    }
-  }
-
-  function stepConfetti(dt) {
-    var i;
-    for (i = confetti.length - 1; i >= 0; i--) {
-      var m = confetti[i];
-      m.userData.life += dt;
-      m.userData.v.y -= 14 * dt;
-      m.position.x += m.userData.v.x * dt;
-      m.position.y += m.userData.v.y * dt;
-      m.position.z += m.userData.v.z * dt;
-      m.rotation.x += dt * 5;
-      m.rotation.z += dt * 4;
-      if (m.userData.life > 3.5) {
-        scene.remove(m);
-        confetti.splice(i, 1);
-      }
-    }
-  }
-
-  function clearConfetti() {
-    var i;
-    for (i = 0; i < confetti.length; i++) scene.remove(confetti[i]);
-    confetti.length = 0;
-  }
-
-  function placeStars() {
-    var show = boss.phase === 'stuck' || boss.phase === 'done';
-    stars.visible = show;
-    if (!show) return;
-    var tip = arena.spikeTip;
-    stars.position.set(tip.x, tip.y + 2.4, tip.z);
-    stars.rotation.y = clock * 2.2;
-    var i;
-    for (i = 0; i < stars.children.length; i++) {
-      var ang = (i / stars.children.length) * Math.PI * 2 + clock;
-      var rad = 1.6 + (i % 2) * 0.45;
-      stars.children[i].position.set(Math.cos(ang) * rad, Math.sin(clock * 3 + i) * 0.35, Math.sin(ang) * rad);
-      stars.children[i].rotation.z = clock * 3 + i;
-    }
-  }
-
   function buildingBounds(mesh) {
     if (!mesh || !mesh.geometry || !mesh.geometry.parameters) return null;
     if (mesh.userData && mesh.userData.decorative) return null;
     var params = mesh.geometry.parameters;
-    if (params.width == null || params.height == null || params.depth == null) return null;
-    var scale = mesh.scale || {};
-    var sx = Math.abs(scale.x == null ? 1 : scale.x);
-    var sy = Math.abs(scale.y == null ? 1 : scale.y);
-    var sz = Math.abs(scale.z == null ? 1 : scale.z);
-    var hw = params.width * sx / 2;
-    var hh = params.height * sy / 2;
-    var hd = params.depth * sz / 2;
+    if (params.width == null) return null;
+    var sx = Math.abs(mesh.scale.x == null ? 1 : mesh.scale.x);
+    var sy = Math.abs(mesh.scale.y == null ? 1 : mesh.scale.y);
+    var sz = Math.abs(mesh.scale.z == null ? 1 : mesh.scale.z);
     return {
-      minX: mesh.position.x - hw,
-      maxX: mesh.position.x + hw,
-      minY: mesh.position.y - hh,
-      maxY: mesh.position.y + hh,
-      minZ: mesh.position.z - hd,
-      maxZ: mesh.position.z + hd
+      minX: mesh.position.x - params.width * sx / 2,
+      maxX: mesh.position.x + params.width * sx / 2,
+      minY: mesh.position.y - params.height * sy / 2,
+      maxY: mesh.position.y + params.height * sy / 2,
+      minZ: mesh.position.z - params.depth * sz / 2,
+      maxZ: mesh.position.z + params.depth * sz / 2
     };
   }
 
@@ -1715,39 +1039,19 @@
     var maxs = [box.maxX, box.maxY, box.maxZ];
     var i;
     for (i = 0; i < 3; i++) {
-      var origin = origins[i];
-      var dir = dirs[i];
-      if (Math.abs(dir) < 1e-8) {
-        if (origin < mins[i] || origin > maxs[i]) return null;
+      if (Math.abs(dirs[i]) < 1e-8) {
+        if (origins[i] < mins[i] || origins[i] > maxs[i]) return null;
       } else {
-        var t1 = (mins[i] - origin) / dir;
-        var t2 = (maxs[i] - origin) / dir;
-        if (t1 > t2) {
-          var swap = t1;
-          t1 = t2;
-          t2 = swap;
-        }
+        var t1 = (mins[i] - origins[i]) / dirs[i];
+        var t2 = (maxs[i] - origins[i]) / dirs[i];
+        if (t1 > t2) { var swap = t1; t1 = t2; t2 = swap; }
         if (t1 > tmin) tmin = t1;
         if (t2 < tmax) tmax = t2;
         if (tmin > tmax) return null;
       }
     }
     if (tmax < 0) return null;
-    if (tmin < 0) return 0;
-    return tmin;
-  }
-
-  function rayBuildings(ox, oy, oz, dx, dy, dz, maxDist) {
-    var best = null;
-    var i;
-    for (i = 0; i < city.buildings.length; i++) {
-      var bounds = buildingBounds(city.buildings[i]);
-      if (!bounds) continue;
-      var hit = rayBox(ox, oy, oz, dx, dy, dz, bounds, maxDist);
-      if (hit == null) continue;
-      if (best == null || hit < best) best = hit;
-    }
-    return best;
+    return tmin < 0 ? 0 : tmin;
   }
 
   function clampCamera(eye, pos) {
@@ -1756,28 +1060,22 @@
     var dz = pos.z - eye.z;
     var len = Math.sqrt(dx * dx + dy * dy + dz * dz);
     if (len < 0.05) return;
-    dx /= len;
-    dy /= len;
-    dz /= len;
-    var hit = rayBuildings(eye.x, eye.y, eye.z, dx, dy, dz, len);
-    if (hit == null || hit > len - 0.02) return;
-    var dist = hit - 0.55;
-    if (dist < 0.45) dist = Math.max(0.2, hit * 0.45);
+    dx /= len; dy /= len; dz /= len;
+    var best = null;
+    var i;
+    for (i = 0; i < city.buildings.length; i++) {
+      var bounds = buildingBounds(city.buildings[i]);
+      if (!bounds) continue;
+      var hit = rayBox(eye.x, eye.y, eye.z, dx, dy, dz, bounds, len);
+      if (hit == null) continue;
+      if (best == null || hit < best) best = hit;
+    }
+    if (best == null || best > len - 0.02) return;
+    var dist = Math.max(0.35, best - 0.45);
     pos.set(eye.x + dx * dist, eye.y + dy * dist, eye.z + dz * dist);
   }
 
-  function inSafehouse(x, z) {
-    var box = world.interior;
-    if (!box) return false;
-    return x > box.minX && x < box.maxX && z > box.minZ && z < box.maxZ;
-  }
-
-  function fadeWallsIfCameraInside() {
-    fadeWallList(world.safeWalls);
-    if (world.shop) fadeWallList(world.shop.walls);
-  }
-
-  function fadeWallList(list) {
+  function fadeWalls(list) {
     if (!list) return;
     var i;
     for (i = 0; i < list.length; i++) {
@@ -1790,7 +1088,7 @@
         camera.position.z > bounds.minZ && camera.position.z < bounds.maxZ;
       if (inside) {
         mat.transparent = true;
-        mat.opacity = 0.2;
+        mat.opacity = 0.18;
         mat.depthWrite = false;
       } else if (mat.transparent) {
         mat.opacity = 1;
@@ -1800,144 +1098,72 @@
     }
   }
 
-  function updateCamera(dt) {
-    var desired = updateCamera._d || (updateCamera._d = new T.Vector3());
-    var look = updateCamera._l || (updateCamera._l = new T.Vector3());
-    var eye = updateCamera._e || (updateCamera._e = new T.Vector3());
-    var phase = boss.phase;
-    eye.set(player.position.x, player.position.y + 1.5, player.position.z);
-    if (phase === 'done') {
-      if (!updateCamera.griddyCam) {
-        updateCamera.griddyCam = {
-          x: player.position.x + 1.85,
-          z: player.position.z + 0.28
-        };
-      }
-      var gcam = updateCamera.griddyCam;
-      var head = jack.getObjectByName('head');
-      if (head) {
-        var headPos = updateCamera._head || (updateCamera._head = new T.Vector3());
-        var nose = updateCamera._nose || (updateCamera._nose = new T.Vector3());
-        head.updateMatrixWorld(true);
-        headPos.set(0, 0.16, 0).applyMatrix4(head.matrixWorld);
-        nose.set(0, 0.15, 0.28).applyMatrix4(head.matrixWorld);
-        var faceX = nose.x - headPos.x;
-        var faceZ = nose.z - headPos.z;
-        var aimX = gcam.x - headPos.x;
-        var aimZ = gcam.z - headPos.z;
-        var delta = Math.atan2(aimX, aimZ) - Math.atan2(faceX, faceZ) - Math.PI;
-        jack.rotation.y += Math.atan2(Math.sin(delta), Math.cos(delta));
-        head.updateMatrixWorld(true);
-        nose.set(0, 0.15, -0.28).applyMatrix4(head.matrixWorld);
-        camPos.set(gcam.x, nose.y, gcam.z);
-        camLook.set(nose.x, nose.y, nose.z);
-        camera.position.copy(camPos);
-        camera.lookAt(camLook);
-      }
+  function poseHero(dt, moving, airborne) {
+    var hip = jack.getObjectByName('hip');
+    var torso = jack.getObjectByName('torso');
+    var head = jack.getObjectByName('head');
+    var armL = jack.getObjectByName('armL');
+    var armR = jack.getObjectByName('armR');
+    var legL = jack.getObjectByName('legL');
+    var legR = jack.getObjectByName('legR');
+    if (hip && hip.userData.rest) {
+      hip.position.x = hip.userData.rest.px;
+      hip.position.y = hip.userData.rest.py;
+      hip.rotation.set(0, 0, 0);
+    }
+    if (torso) torso.rotation.set(0, 0, 0);
+    if (head) head.rotation.set(0, 0, 0);
+    if (mounted) {
+      if (hip && hip.userData.rest) hip.position.y = hip.userData.rest.py - 0.08;
+      if (torso) torso.rotation.x = 0.42;
+      if (head) head.rotation.x = -0.2;
+      if (armL) armL.rotation.set(-1.55, 0.35, 0.7);
+      if (armR) armR.rotation.set(-1.55, -0.35, -0.7);
+      if (legL) legL.rotation.set(-1.2, 0.25, 0.28);
+      if (legR) legR.rotation.set(-1.2, -0.25, -0.28);
+      jack.rotation.z = bikeLean * 0.15;
       return;
-    } else if (phase === 'stumble' || phase === 'fall' || phase === 'stuck') {
-      updateCamera.griddyCam = null;
-      updateCamera.griddyTurned = false;
-      var focus = phase === 'stumble' ? arena.glassCenter : arena.spikeTip;
-      var lift = phase === 'stuck' ? 5.5 : 9;
-      desired.set(focus.x + 14, focus.y + lift, focus.z + 14);
-      look.set(focus.x, focus.y + (phase === 'stuck' ? 1.2 : 2), focus.z);
-    } else {
-      updateCamera.griddyCam = null;
-      updateCamera.griddyTurned = false;
-      var dist = 8.1;
-      var fx = Math.sin(player.yaw);
-      var fz = Math.cos(player.yaw);
-      desired.set(
-        player.position.x - fx * dist,
-        player.position.y + 4.4,
-        player.position.z - fz * dist
-      );
-      look.set(
-        player.position.x + fx * 1.6,
-        player.position.y + 1.35,
-        player.position.z + fz * 1.6
-      );
     }
-    if (phase !== 'done') clampCamera(eye, desired);
-    var blend = 1 - Math.pow(0.0008, dt || 0.016);
-    camPos.lerp(desired, Math.min(1, blend));
-    if (phase !== 'done') clampCamera(eye, camPos);
-    camLook.lerp(look, Math.min(1, blend));
-    camera.position.copy(camPos);
-    fadeWallsIfCameraInside();
-    if (shake > 0) {
-      camera.position.x += (Math.random() - 0.5) * shake;
-      camera.position.y += (Math.random() - 0.5) * shake * 0.6;
-      shake = Math.max(0, shake - dt * 1.4);
+    jack.rotation.z = 0;
+    var arm = -0.15;
+    var leg = 0;
+    if (airborne) {
+      arm = -0.8;
+      leg = 0.35;
+      if (armL) armL.rotation.set(-0.6, 0, 0.2);
+    } else if (moving) {
+      runPhase += dt * 11;
+      var s = Math.sin(runPhase);
+      leg = s * 0.75;
+      arm = -s * 0.55;
+      if (armL) armL.rotation.set(s * 0.55, 0, 0);
+      if (hip && hip.userData.rest) hip.position.y = hip.userData.rest.py + Math.abs(s) * 0.04;
+    } else if (armL) {
+      armL.rotation.set(0, 0, 0.12);
+      runPhase = 0;
     }
-    camera.lookAt(camLook);
+    if (armR && punchT <= 0) armR.rotation.set(arm, 0, -0.12);
+    if (mouse.aim && equipped !== 'fists' && armR) armR.rotation.set(-1.35, -0.15, -0.2);
+    if (legL) legL.rotation.set(leg, 0, 0);
+    if (legR) legR.rotation.set(-leg, 0, 0);
+    if (punchT > 0 && armR) {
+      armR.rotation.set(-1.5, 0, -0.3);
+      punchT -= dt;
+    }
   }
 
-  function rejectSafehouse() {
-    var box = world.keepOut;
-    if (!box) return;
-    if (boss.pos.x <= box.minX || boss.pos.x >= box.maxX) return;
-    if (boss.pos.z <= box.minZ || boss.pos.z >= box.maxZ) return;
-    var left = boss.pos.x - box.minX;
-    var right = box.maxX - boss.pos.x;
-    var down = boss.pos.z - box.minZ;
-    var up = box.maxZ - boss.pos.z;
-    var m = Math.min(left, right, down, up);
-    if (m === left) boss.pos.x = box.minX;
-    else if (m === right) boss.pos.x = box.maxX;
-    else if (m === down) boss.pos.z = box.minZ;
-    else boss.pos.z = box.maxZ;
-  }
-
-  function chaseBoss(dt) {
-    boss.pos.y = world.floor.y;
-    if (cageLeft > 0) {
-      boss.pos.x = world.cage.x;
-      boss.pos.z = world.cage.z;
-      cageLeft -= dt;
-      if (cageLeft <= 0) {
-        cageLeft = 0;
-        world.openCage();
-      }
-    } else {
-      var dx = player.position.x - boss.pos.x;
-      var dz = player.position.z - boss.pos.z;
-      var dist = Math.sqrt(dx * dx + dz * dz) || 1;
-      var dirX = dx / dist;
-      var dirZ = dz / dist;
-      if (boss.slideT > 0) {
-        dirX = boss.slideX;
-        dirZ = boss.slideZ;
-        boss.slideT -= dt;
-      }
-      var speed = 9;
-      var nx = boss.pos.x + dirX * speed * dt;
-      var nz = boss.pos.z + dirZ * speed * dt;
-      var probe = { x: nx, y: boss.pos.y, z: nz };
-      CityCollide.collide(probe, 2.1, city.buildings);
-      if (Math.abs(probe.x - nx) + Math.abs(probe.z - nz) > 0.04) {
-        var flip = boss.slideFlip ? -1 : 1;
-        boss.slideFlip = !boss.slideFlip;
-        boss.slideX = -dirZ * flip;
-        boss.slideZ = dirX * flip;
-        boss.slideT = 0.55;
-      }
-      boss.pos.x = probe.x;
-      boss.pos.z = probe.z;
-      rejectSafehouse();
-    }
-    var fdx = player.position.x - boss.pos.x;
-    var fdz = player.position.z - boss.pos.z;
-    boss.rotation.y = Math.atan2(fdx, fdz);
-    boss.rotation.x = 0;
-    boss.rotation.z = 0;
+  function spinWheels(dt) {
+    var front = world.bike.getObjectByName('wheelF');
+    var rear = world.bike.getObjectByName('wheelR');
+    wheelSpin += rideSpeed * dt / 0.5;
+    if (front) front.rotation.y = wheelSpin;
+    if (rear) rear.rotation.y = wheelSpin;
   }
 
   var GUN_SPEC = {
-    pistol: { name: 'PISTOL', range: 48, cone: 0.22, hit: 'pistol', cooldown: 0.34, auto: false, color: 0x2a2a2a },
-    shotgun: { name: 'SHOTGUN', range: 22, cone: 0.9, hit: 'shotgun', cooldown: 0.7, auto: false, color: 0x6b3a1f },
-    rifle: { name: 'RIFLE', range: 64, cone: 0.18, hit: 'rifle', cooldown: 0.09, auto: true, color: 0x1c2a22 }
+    pistol: { name: 'PISTOL', cooldown: 0.34, auto: false },
+    shotgun: { name: 'SHOTGUN', cooldown: 0.7, auto: false },
+    rifle: { name: 'RIFLE', cooldown: 0.09, auto: true }
   };
   var ownedGuns = { pistol: false, shotgun: false, rifle: false };
   var equipped = 'fists';
@@ -1970,16 +1196,10 @@
     scene.add(g);
     return g;
   }
-
   function ensureHeldGuns() {
     if (heldGuns) return;
-    heldGuns = {
-      pistol: makeHeldGun('pistol'),
-      shotgun: makeHeldGun('shotgun'),
-      rifle: makeHeldGun('rifle')
-    };
+    heldGuns = { pistol: makeHeldGun('pistol'), shotgun: makeHeldGun('shotgun'), rifle: makeHeldGun('rifle') };
   }
-
   function syncGunUi() {
     var spec = GUN_SPEC[equipped];
     var aiming = !!(spec && mouse.aim);
@@ -1990,31 +1210,25 @@
     var i;
     for (i = 0; i < chips.length; i++) {
       var id = chips[i].getAttribute('data-gun');
-      var have = id === 'fists' || ownedGuns[id];
-      chips[i].classList.toggle('locked', !have);
+      chips[i].classList.toggle('locked', !(id === 'fists' || ownedGuns[id]));
       chips[i].classList.toggle('on', id === equipped);
     }
     ensureHeldGuns();
     var key;
-    for (key in heldGuns) {
-      if (heldGuns.hasOwnProperty(key)) heldGuns[key].visible = key === equipped;
-    }
+    for (key in heldGuns) if (heldGuns.hasOwnProperty(key)) heldGuns[key].visible = key === equipped;
   }
-
   function equipGun(id) {
     if (id !== 'fists' && !GUN_SPEC[id]) return;
     equipped = id;
     syncGunUi();
   }
-
   function tryEquip(id) {
     if (!ownedGuns[id]) {
-      popup('Grab it in the shop', '#1d4e89');
+      popup('Grab it in the shop', '#f3d36b');
       return;
     }
     equipGun(id);
   }
-
   function placeHeldGun() {
     if (!heldGuns || !heldGuns[equipped]) return;
     var gun = heldGuns[equipped];
@@ -2023,33 +1237,25 @@
     var fx = Math.sin(player.yaw);
     var fz = Math.cos(player.yaw);
     gun.position.set(
-      player.position.x + fx * 0.55 + rx * 0.32,
-      player.position.y + 1.15,
-      player.position.z + fz * 0.55 + rz * 0.32
+      player.position.x + fx * 0.7 + rx * 0.42,
+      player.position.y + 1.2,
+      player.position.z + fz * 0.7 + rz * 0.42
     );
     gun.rotation.y = player.yaw;
+    gun.rotation.z = mounted ? bikeLean * 0.4 : 0;
   }
-
   function addTrace(yawOff, length, color) {
-    var mesh = new T.Mesh(
-      new T.BoxGeometry(0.05, 0.05, 1),
-      new T.MeshBasicMaterial({ color: color })
-    );
+    var mesh = new T.Mesh(new T.BoxGeometry(0.05, 0.05, 1), new T.MeshBasicMaterial({ color: color }));
     var yaw = player.yaw + yawOff;
     var fx = Math.sin(yaw);
     var fz = Math.cos(yaw);
     mesh.scale.z = length;
-    mesh.position.set(
-      player.position.x + fx * length * 0.5,
-      player.position.y + 1.25,
-      player.position.z + fz * length * 0.5
-    );
+    mesh.position.set(player.position.x + fx * length * 0.5, player.position.y + 1.3, player.position.z + fz * length * 0.5);
     mesh.rotation.y = yaw;
-    mesh.userData.life = 0.07;
+    mesh.userData.life = 0.16;
     scene.add(mesh);
     gunTraces.push(mesh);
   }
-
   function stepTraces(dt) {
     var i;
     for (i = gunTraces.length - 1; i >= 0; i--) {
@@ -2060,44 +1266,26 @@
       }
     }
   }
-
-  function shotHits(spec) {
-    var dx = boss.pos.x - player.position.x;
-    var dz = boss.pos.z - player.position.z;
-    var dist = Math.sqrt(dx * dx + dz * dz);
-    if (dist > spec.range || dist < 0.05) return false;
-    var fx = Math.sin(player.yaw);
-    var fz = Math.cos(player.yaw);
-    return (fx * dx + fz * dz) / dist > Math.cos(spec.cone);
-  }
-
   function fireGun(id) {
     var spec = GUN_SPEC[id];
-    if (!spec || gunCd > 0 || boss.phase !== 'fight') return;
+    if (!spec || gunCd > 0) return;
     gunCd = spec.cooldown;
     if (id === 'shotgun') {
-      addTrace(-0.45, 8, 0xffe14a);
-      addTrace(-0.22, 9, 0xfff3a0);
-      addTrace(0, 10, 0xffe14a);
-      addTrace(0.22, 9, 0xfff3a0);
-      addTrace(0.45, 8, 0xffe14a);
-      blip(140, 0.16, 'sawtooth');
+      addTrace(-0.4, 7, 0xf3d36b);
+      addTrace(-0.2, 8, 0xfff6d8);
+      addTrace(0, 9, 0xf3d36b);
+      addTrace(0.2, 8, 0xfff6d8);
+      addTrace(0.4, 7, 0xf3d36b);
+      blip(130, 0.14, 'sawtooth');
     } else if (id === 'rifle') {
-      addTrace((Math.random() - 0.5) * 0.06, 16, 0xfff3a0);
+      addTrace((Math.random() - 0.5) * 0.08, 16, 0xfff3a0);
       blip(520, 0.04, 'square');
     } else {
       addTrace(0, 14, 0xfff6ea);
-      blip(360, 0.06, 'square');
-    }
-    if (shotHits(spec)) {
-      Fight.hitBoss(boss, spec.hit);
-      hitFlash = 0.16;
-      shake = id === 'shotgun' ? 0.28 : 0.12;
-      if (id !== 'rifle') popup(spec.name, spec.color === 0x6b3a1f ? '#6b3a1f' : '#14315c');
+      blip(340, 0.06, 'square');
     }
   }
-
-  function updateGuns(dt) {
+  function updateGuns(dt, gp) {
     ensureHeldGuns();
     gunCd = Math.max(0, gunCd - dt);
     var guns = world.shop && world.shop.guns;
@@ -2108,11 +1296,11 @@
         if (ownedGuns[gun.id] || !gun.mesh) continue;
         var dx = player.position.x - gun.x;
         var dz = player.position.z - gun.z;
-        if (dx * dx + dz * dz < 12) {
+        if (dx * dx + dz * dz < 42) {
           ownedGuns[gun.id] = true;
           gun.mesh.visible = false;
           equipGun(gun.id);
-          popup(GUN_SPEC[gun.id].name, '#19a15a');
+          popup(GUN_SPEC[gun.id].name, '#3ddc6a');
           blip(480, 0.08, 'square');
         }
       }
@@ -2125,100 +1313,215 @@
     if (spec) {
       var desktop = mouse.aim && (spec.auto ? mouse.left : mouse.leftEdge);
       var touch = spec.auto ? touchHold.fire : touchEdge.fire;
-      if (desktop || touch) fireGun(equipped);
+      var pad = spec.auto ? gp.fire : false;
+      if (desktop || touch || pad) fireGun(equipped);
     }
     placeHeldGun();
     syncGunUi();
     stepTraces(dt);
   }
 
+  function currentStreet(x, z) {
+    var best = 'Lumen St';
+    var bestD = 1e9;
+    var i;
+    var d;
+    var streets = world.streets;
+    for (i = 0; i < streets.vertical.length; i++) {
+      d = Math.abs(x - streets.vertical[i].x);
+      if (d < bestD) { bestD = d; best = streets.vertical[i].name; }
+    }
+    for (i = 0; i < streets.horizontal.length; i++) {
+      d = Math.abs(z - streets.horizontal[i].z);
+      if (d < bestD) { bestD = d; best = streets.horizontal[i].name; }
+    }
+    return best;
+  }
+
+  function updateCompass() {
+    var deg = player.yaw * 180 / Math.PI;
+    deg = ((deg % 360) + 360) % 360;
+    var dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+    if (headingEl) headingEl.textContent = dirs[Math.round(deg / 45) % 8];
+    if (streetEl) streetEl.textContent = currentStreet(player.position.x, player.position.z);
+    if (speedoEl) speedoEl.hidden = !mounted;
+    if (speedNumEl) speedNumEl.textContent = String(Math.round(Math.abs(rideSpeed) * 2.15));
+  }
+
+  function drawMinimap() {
+    var w = mapCanvas.width;
+    var h = mapCanvas.height;
+    var b = world.bounds;
+    mapG.fillStyle = '#1a222c';
+    mapG.fillRect(0, 0, w, h);
+    function px(x, z) {
+      return {
+        x: (x - b.minX) / (b.maxX - b.minX) * w,
+        y: (1 - (z - b.minZ) / (b.maxZ - b.minZ)) * h
+      };
+    }
+    mapG.fillStyle = '#3a3e44';
+    var span = px(b.maxX, b.minZ);
+    var origin = px(b.minX, b.maxZ);
+    mapG.fillRect(origin.x, origin.y, span.x - origin.x, span.y - origin.y);
+    mapG.fillStyle = '#8d877c';
+    var i;
+    for (i = 0; i < world.blocks.length; i++) {
+      var block = world.blocks[i];
+      var a = px(block.x - block.w / 2, block.z + block.d / 2);
+      var c = px(block.x + block.w / 2, block.z - block.d / 2);
+      mapG.fillRect(a.x, a.y, c.x - a.x, c.y - a.y);
+    }
+    if (world.shop && world.shop.guns && world.shop.guns[0]) {
+      var shop = px(world.shop.guns[0].x, world.shop.guns[0].z);
+      mapG.fillStyle = '#f3d36b';
+      mapG.fillRect(shop.x - 3, shop.y - 3, 6, 6);
+    }
+    if (!mounted) {
+      var bike = px(world.bike.position.x, world.bike.position.z);
+      mapG.fillStyle = '#ff4455';
+      mapG.beginPath();
+      mapG.arc(bike.x, bike.y, 3, 0, Math.PI * 2);
+      mapG.fill();
+    }
+    var p = px(player.position.x, player.position.z);
+    mapG.save();
+    mapG.translate(p.x, p.y);
+    mapG.rotate(player.yaw);
+    mapG.fillStyle = '#f4f1ea';
+    mapG.beginPath();
+    mapG.moveTo(0, -11);
+    mapG.lineTo(7, 8);
+    mapG.lineTo(-7, 8);
+    mapG.closePath();
+    mapG.fill();
+    mapG.restore();
+  }
+
+  function updatePrompt() {
+    if (!playing || !promptEl) return;
+    var dx = player.position.x - world.bike.position.x;
+    var dz = player.position.z - world.bike.position.z;
+    if (mounted) promptEl.textContent = 'Throttle with W. S brakes. The bike leans into the turn.';
+    else if (dx * dx + dz * dz < 22) promptEl.textContent = 'Press V to ride.';
+    else promptEl.textContent = currentStreet(player.position.x, player.position.z);
+  }
+
+  function updateCamera(dt) {
+    if (!playing) {
+      var s = world.showcase;
+    camera.position.set(s.x, 1.2, s.z + 3.5);
+    camera.lookAt(s.x, 1.45, s.z);
+      return;
+    }
+    var dist = mounted ? 7.6 : 5.6;
+    var fx = Math.sin(player.yaw);
+    var fz = Math.cos(player.yaw);
+    var desired = updateCamera._d || (updateCamera._d = new T.Vector3());
+    var look = updateCamera._l || (updateCamera._l = new T.Vector3());
+    var eye = updateCamera._e || (updateCamera._e = new T.Vector3());
+    eye.set(player.position.x, player.position.y + 1.45, player.position.z);
+    desired.set(player.position.x - fx * dist, player.position.y + (mounted ? 3.4 : 2.8), player.position.z - fz * dist);
+    look.set(player.position.x + fx * 2.2, player.position.y + 1.3, player.position.z + fz * 2.2);
+    clampCamera(eye, desired);
+    var k = 1 - Math.pow(0.001, dt);
+    camPos.lerp(desired, k);
+    camLook.lerp(look, k);
+    camera.position.copy(camPos);
+    camera.lookAt(camLook);
+  }
+
   function update(dt) {
-    clock += dt;
+    world.step(dt);
     var gp = readGamepad();
     if (!playing) {
       var pick = 0;
       if (gp.x > 0.45 || hit('ArrowRight') || hit('KeyD')) pick = 1;
       if (gp.x < -0.45 || hit('ArrowLeft') || hit('KeyA')) pick = -1;
       if (pick && !selectLatch) {
-        heroChoice = pick > 0 ? 'photo' : 'street';
-        var cardsNow = document.querySelectorAll('.heroCard');
-        var hi;
-        for (hi = 0; hi < cardsNow.length; hi++) {
-          cardsNow[hi].classList.toggle('on', cardsNow[hi].getAttribute('data-hero') === heroChoice);
-        }
+        heroChoice = pick > 0 ? 'cj' : 'face';
+        markHeroUi();
         selectLatch = true;
       }
       if (!pick && Math.abs(gp.x) < 0.2) selectLatch = false;
+      if (hit('Enter') || hit('Space') || gp.jump) beginPlay();
+      layoutShowcase();
+      updateCamera(dt);
+      rendererClearInputs();
+      return;
     }
-    if (!playing && (hit('Enter') || hit('Space') || gp.jump)) beginPlay();
-    if (playing && boss.phase === 'done' && hit('Enter')) restart();
 
-    var freeze = !playing || boss.phase !== 'fight';
     var moveX = 0;
     var moveZ = 0;
-    if (!freeze) {
-      // Keys use the opposite strafe sign from the touch stick. joy.x is already
-      // negated, and that stick feels correct, so A/D and the arrows match it.
-      if (held('KeyA') || held('ArrowLeft')) moveX += 1;
-      if (held('KeyD') || held('ArrowRight')) moveX -= 1;
-      if (held('KeyW') || held('ArrowUp')) moveZ += 1;
-      if (held('KeyS') || held('ArrowDown')) moveZ -= 1;
-      moveX += gp.x + joy.x;
-      moveZ += -gp.y + joy.y;
-      if (moveX > 1) moveX = 1;
-      if (moveX < -1) moveX = -1;
-      if (moveZ > 1) moveZ = 1;
-      if (moveZ < -1) moveZ = -1;
-      var ramp = mounted ? 0.45 : 0.3;
-      var blend = dt / ramp;
-      moveSm.x = approach(moveSm.x, moveX, blend);
-      moveSm.z = approach(moveSm.z, moveZ, blend);
-      // Mouse right yaws the same way as a touch drag to the right.
-      player.yaw -= mouse.dx * 0.0032;
-      player.yaw -= lookTouch.dx * 0.0065;
-      player.yaw += gp.look * dt * 2.3;
-    } else {
-      moveSm.x = 0;
-      moveSm.z = 0;
-    }
+    if (held('KeyA') || held('ArrowLeft')) moveX += 1;
+    if (held('KeyD') || held('ArrowRight')) moveX -= 1;
+    if (held('KeyW') || held('ArrowUp')) moveZ += 1;
+    if (held('KeyS') || held('ArrowDown')) moveZ -= 1;
+    moveX += gp.x + joy.x;
+    moveZ += -gp.y + joy.y;
+    if (moveX > 1) moveX = 1;
+    if (moveX < -1) moveX = -1;
+    if (moveZ > 1) moveZ = 1;
+    if (moveZ < -1) moveZ = -1;
+    var blend = dt / (mounted ? 0.28 : 0.18);
+    moveSm.x = approach(moveSm.x, moveX, blend);
+    moveSm.z = approach(moveSm.z, moveZ, blend);
 
     var fx = Math.sin(player.yaw);
     var fz = Math.cos(player.yaw);
     var rx = Math.cos(player.yaw);
     var rz = -Math.sin(player.yaw);
-    var forward = update._f || (update._f = new T.Vector3());
-    forward.set(fx, 0, fz);
 
-    var wantSwing = !freeze && (held('ShiftLeft') || held('ShiftRight') || gp.swing || touchHold.swing);
-    if (wantSwing && mounted) mounted = false;
-    var jumpPressed = !justStarted && !freeze && (hit('Space') || gp.jump || touchEdge.jump);
-    if (jumpPressed) jumpBuffer = 0.16;
+    if (!justStarted && !mounted && (hit('Space') || gp.jump || touchEdge.jump)) jumpBuffer = 0.14;
 
-    if (wantSwing && !swing.attached && !inSafehouse(player.position.x, player.position.z)) {
-      swing.anchor = City.findSwingAnchor(player.position, forward, city.buildings);
-      swing.attached = !!swing.anchor;
-      if (swing.attached) blip(520, 0.08, 'square');
-    }
+    if (mounted) {
+      steerSm = approach(steerSm, moveSm.x, dt / 0.2);
+      var grip = 0.5 + Math.min(1, Math.abs(rideSpeed) / 11) * 0.9;
+      grip /= 1 + Math.max(0, Math.abs(rideSpeed) - 24) * 0.025;
+      var yawBefore = player.yaw;
+      player.yaw -= steerSm * 1.35 * grip * dt;
+      player.yaw -= mouse.dx * 0.0022;
+      player.yaw -= lookTouch.dx * 0.0048;
+      player.yaw += gp.look * dt * 1.4;
+      var yawDelta = player.yaw - yawBefore;
+      var leanTarget = Math.max(-0.52, Math.min(0.52, -yawDelta / Math.max(dt, 0.001) * 0.28));
+      if (Math.abs(rideSpeed) < 1.4) leanTarget *= Math.abs(rideSpeed) / 1.4;
+      bikeLean = approach(bikeLean, leanTarget, dt * 2.8);
 
-    if (swing.attached && (!wantSwing || jumpPressed)) {
-      var released = City.swingStep(player, swing.anchor, dt, false);
-      player.position.copy(released.position);
-      player.velocity.copy(released.velocity);
-      player.velocity.y += jumpPressed ? 8 : 3.5;
-      swing.attached = false;
-      swing.anchor = null;
-      player.grounded = false;
-      coyote = 0;
-      if (jumpPressed) jumpBuffer = 0;
-    } else if (swing.attached) {
-      player.velocity.x += (fx * moveSm.z + rx * moveSm.x) * 20 * dt;
-      player.velocity.z += (fz * moveSm.z + rz * moveSm.x) * 20 * dt;
-      var stepped = City.swingStep(player, swing.anchor, dt, true);
-      player.position.copy(stepped.position);
-      player.velocity.copy(stepped.velocity);
-      player.grounded = false;
-    } else if (!freeze) {
-      var speed = mounted ? 22 : 12;
+      var throttle = moveSm.z;
+      var accel = 0;
+      var TOP = 42;
+      if (throttle > 0.12) accel = 17 * throttle * (1 - Math.max(0, rideSpeed) / (TOP * 1.2));
+      else if (throttle < -0.12) accel = -36;
+      else accel = rideSpeed > 0 ? -(6.2 + rideSpeed * 0.2) : (rideSpeed < 0 ? 6.2 : 0);
+      rideSpeed += accel * dt;
+      if (rideSpeed > TOP) rideSpeed = TOP;
+      if (rideSpeed < -9) rideSpeed = -9;
+      fx = Math.sin(player.yaw);
+      fz = Math.cos(player.yaw);
+      player.velocity.x = fx * rideSpeed;
+      player.velocity.z = fz * rideSpeed;
+      player.velocity.y = 0;
+      var expectX = player.position.x + player.velocity.x * dt;
+      var expectZ = player.position.z + player.velocity.z * dt;
+      player.position.x = expectX;
+      player.position.z = expectZ;
+      player.position.y = world.floor.y;
+      window.CityCollide.collide(player.position, 1.05, city.buildings);
+      if (Math.abs(player.position.x - expectX) + Math.abs(player.position.z - expectZ) > 0.12) rideSpeed *= 0.4;
+      player.grounded = true;
+      world.bike.position.copy(player.position);
+      world.bike.rotation.set(0, player.yaw, bikeLean);
+      spinWheels(dt);
+    } else {
+      player.yaw -= mouse.dx * 0.0032;
+      player.yaw -= lookTouch.dx * 0.0065;
+      player.yaw += gp.look * dt * 2.3;
+      fx = Math.sin(player.yaw);
+      fz = Math.cos(player.yaw);
+      rx = Math.cos(player.yaw);
+      rz = -Math.sin(player.yaw);
+      var speed = 12;
       if (player.grounded) {
         if (Math.abs(moveSm.x) > 0.02 || Math.abs(moveSm.z) > 0.02) {
           player.velocity.x = (fx * moveSm.z + rx * moveSm.x) * speed;
@@ -2229,189 +1532,105 @@
           player.velocity.z *= damp;
         }
         if (jumpBuffer > 0 && coyote > 0) {
-          player.velocity.y = 13;
+          player.velocity.y = 12;
           player.grounded = false;
           coyote = 0;
           jumpBuffer = 0;
-          player.position.y += 0.08;
-          blip(420, 0.09, 'square');
-        } else {
-          player.velocity.y = 0;
-        }
+          blip(420, 0.08, 'square');
+        } else player.velocity.y = 0;
       } else {
         if (Math.abs(moveSm.x) > 0.02 || Math.abs(moveSm.z) > 0.02) {
           player.velocity.x += (fx * moveSm.z + rx * moveSm.x) * 14 * dt;
           player.velocity.z += (fz * moveSm.z + rz * moveSm.x) * 14 * dt;
         }
-        var horiz = Math.sqrt(player.velocity.x * player.velocity.x + player.velocity.z * player.velocity.z);
-        if (horiz > 26) {
-          player.velocity.x *= 26 / horiz;
-          player.velocity.z *= 26 / horiz;
-        }
-        player.velocity.y -= City.GRAVITY * dt;
+        player.velocity.y -= 24 * dt;
       }
       var prevY = player.position.y;
       player.position.x += player.velocity.x * dt;
       player.position.y += player.velocity.y * dt;
       player.position.z += player.velocity.z * dt;
-      pushBuildings();
-      if (player.velocity.y <= 0.45) {
+      var bx = player.position.x;
+      var bz = player.position.z;
+      window.CityCollide.collide(player.position, 0.55, city.buildings);
+      if ((player.position.x - bx) * player.velocity.x < 0) player.velocity.x = 0;
+      if ((player.position.z - bz) * player.velocity.z < 0) player.velocity.z = 0;
+      if (player.velocity.y <= 0.4) {
         var support = findSupport(player.position.y, prevY);
         if (support) {
           player.position.y = support.y;
           player.velocity.y = 0;
           player.grounded = true;
-          coyote = 0.18;
-        } else {
-          player.grounded = false;
-        }
-      } else {
-        player.grounded = false;
-      }
-      if (player.grounded) stayOnDeck();
+          coyote = 0.16;
+        } else player.grounded = false;
+      } else player.grounded = false;
       if (!player.grounded) coyote -= dt;
-    }
-
-    if (inSafehouse(player.position.x, player.position.z)) {
-      if (player.position.y < world.interior.floorY) {
-        player.position.y = world.interior.floorY;
-        player.velocity.y = Math.max(0, player.velocity.y);
+      if (player.position.y < world.floor.y - 1) {
+        player.position.y = world.floor.y;
+        player.velocity.y = 0;
         player.grounded = true;
       }
-    } else if (player.position.y < -0.2 || player.position.x < 2) {
-      respawn(false);
+      world.bike.rotation.z = approach(world.bike.rotation.z, 0, dt * 2.5);
+      bikeLean = approach(bikeLean, 0, dt * 2.5);
     }
 
-    if (!freeze) {
-      cdPunch = Math.max(0, cdPunch - dt);
-      cdZap = Math.max(0, cdZap - dt);
-      cdYank = Math.max(0, cdYank - dt);
-      if ((hit('KeyQ') || hit('KeyJ') || (mouse.tap && !mouse.aim) || gp.punch || touchEdge.punch) && cdPunch <= 0) {
-        cdPunch = 0.42;
-        tryHit('punch');
-      }
-      if (hit('KeyF') || gp.heal || touchEdge.heal) {
-        if (playerHp < maxHp) {
-          playerHp = Math.min(maxHp, playerHp + 5);
-          popup('+5', '#19a15a');
-          blip(660, 0.08, 'square');
-        }
-      }
-      if (hit('KeyV') || hit('KeyG') || gp.bike || touchEdge.bike) toggleBike();
-      bossHitCd = Math.max(0, bossHitCd - dt);
-      if (cageLeft <= 0 && boss.phase === 'fight') {
-        var hx = player.position.x - boss.pos.x;
-        var hz = player.position.z - boss.pos.z;
-        var hd = Math.sqrt(hx * hx + hz * hz);
-        if (hd < 7 && bossHitCd <= 0) {
-          bossHitCd = 1;
-          playerHp = Math.max(0, playerHp - 10);
-          popup('-10', '#ff3b6b');
-          shake = 0.35;
-          if (playerHp <= 0) {
-            playerHp = maxHp;
-            respawn(true);
-          }
-        }
-      }
-      if ((hit('KeyR') || gp.zap || touchEdge.zap) && cdZap <= 0) {
-        cdZap = 0.48;
-        tryHit('zap');
-      }
-      if ((hit('KeyE') || hit('KeyX') || mouse.mid || gp.yank || touchEdge.yank) && cdYank <= 0) {
-        cdYank = 0.72;
-        tryHit('yank');
-      }
-      updateGuns(dt);
-      if (boss.phase === 'fight') chaseBoss(dt);
-    }
+    var b = world.bounds;
+    if (player.position.x < b.minX + 2) { player.position.x = b.minX + 2; rideSpeed *= 0.2; }
+    if (player.position.x > b.maxX - 2) { player.position.x = b.maxX - 2; rideSpeed *= 0.2; }
+    if (player.position.z < b.minZ + 2) { player.position.z = b.minZ + 2; rideSpeed *= 0.2; }
+    if (player.position.z > b.maxZ - 2) { player.position.z = b.maxZ - 2; rideSpeed *= 0.2; }
+    if (mounted) world.bike.position.copy(player.position);
 
-    var prevPhase = update.prevPhase || 'fight';
-    Fight.stepBoss(boss, arena, playing ? dt : 0);
-    if (boss.phase === 'stuck' && prevPhase !== 'stuck') {
-      shake = 0.85;
-      if (yeowchEl) yeowchEl.hidden = false;
-      blip(140, 0.28, 'sawtooth');
+    cdPunch = Math.max(0, cdPunch - dt);
+    if ((hit('KeyQ') || hit('KeyJ') || (mouse.tap && !mouse.aim) || gp.punch || touchEdge.punch) && cdPunch <= 0 && !mounted) {
+      cdPunch = 0.4;
+      punchT = 0.18;
+      blip(220, 0.05, 'square');
     }
-    if (boss.phase === 'done' && !celebrated) {
-      celebrated = true;
-      if (yeowchEl) yeowchEl.hidden = true;
-      if (savedBanner) savedBanner.hidden = false;
-      if (againBtn) againBtn.hidden = false;
-      spawnConfetti();
-      blip(523, 0.12, 'square');
-      setTimeout(function () { blip(659, 0.12, 'square'); }, 120);
-      setTimeout(function () { blip(784, 0.18, 'square'); }, 240);
+    if (hit('KeyF') || gp.heal || touchEdge.heal) {
+      if (playerHp < maxHp) {
+        playerHp = Math.min(maxHp, playerHp + 5);
+        popup('+5', '#3ddc6a');
+      }
     }
-    if (boss.phase !== 'stuck' && boss.phase !== 'done' && yeowchEl) yeowchEl.hidden = true;
-    update.prevPhase = boss.phase;
+    if (hit('KeyV') || hit('KeyG') || gp.bike || touchEdge.bike) toggleBike();
+    updateGuns(dt, gp);
 
-    horn.position.set(boss.pos.x, boss.pos.y, boss.pos.z);
-    horn.rotation.set(boss.rotation.x, boss.rotation.y, boss.rotation.z);
-    poseHorn(dt);
-
-    var faceX = fx;
-    var faceZ = fz;
-    if (!swing.attached && (Math.abs(player.velocity.x) + Math.abs(player.velocity.z) > 2)) {
-      faceX = player.velocity.x;
-      faceZ = player.velocity.z;
+    if (!mounted) {
+      var faceX = fx;
+      var faceZ = fz;
+      if (Math.abs(player.velocity.x) + Math.abs(player.velocity.z) > 1.2) {
+        faceX = player.velocity.x;
+        faceZ = player.velocity.z;
+      }
+      jack.rotation.y = Math.atan2(faceX, faceZ);
+      jack.position.copy(player.position);
     }
-    if (boss.phase !== 'done') jack.rotation.y = Math.atan2(faceX, faceZ);
-    jack.position.copy(player.position);
-    if (mounted) {
-      world.bike.position.set(player.position.x, player.position.y, player.position.z);
-      world.bike.rotation.y = jack.rotation.y;
-    }
-    poseJack(dt, !freeze && (moveX !== 0 || moveZ !== 0), !player.grounded && !swing.attached);
-    world.step(dt, boss.pos);
+    poseHero(dt, Math.abs(moveX) + Math.abs(moveZ) > 0.05, !player.grounded && !mounted);
+    fadeWalls(world.safeWalls);
+    if (world.shop) fadeWalls(world.shop.walls);
     if (hpTextEl) hpTextEl.textContent = String(playerHp);
     if (hpFillEl) hpFillEl.style.width = ((playerHp / maxHp) * 100) + '%';
-
-    var defused = boss.phase !== 'fight';
-    updateFuse(defused);
-    if (defused && nameEl) nameEl.textContent = 'BOMB IS SAFE';
-    else if (nameEl) nameEl.textContent = 'BIG HORN';
-    var hpPct = boss.maxHp > 0 ? Math.max(0, boss.hp / boss.maxHp) : 0;
-    fillEl.style.width = (hpPct * 100) + '%';
-    barEl.hidden = boss.phase === 'done';
-    helpEl.hidden = boss.phase === 'done';
-    titleEl.style.display = boss.phase === 'done' ? 'none' : 'block';
-
-    marker.visible = playing && boss.phase === 'fight';
-    marker.position.set(boss.pos.x, boss.pos.y + 12 + Math.sin(clock * 4) * 0.25, boss.pos.z);
-
-    blob.visible = player.grounded && boss.phase === 'fight';
-    blob.position.set(player.position.x, player.position.y + 0.05, player.position.z);
-
-    updateWeb();
-    placeStars();
-    stepConfetti(dt);
-    updateCamera(dt);
-    updateArrow();
+    updateCompass();
+    drawMinimap();
     updatePrompt();
-
-    if (whoopsT > 0) {
-      whoopsT -= dt;
-      whoopsEl.hidden = false;
-      if (whoopsT <= 0) whoopsEl.hidden = true;
-    }
-
+    updateCamera(dt);
+    if (helpEl) helpEl.hidden = playing;
     jumpBuffer = Math.max(0, jumpBuffer - dt);
-    hitFlash = Math.max(0, hitFlash - dt * 2.4);
     justStarted = false;
+    rendererClearInputs();
+  }
+
+  function rendererClearInputs() {
     mouse.dx = 0;
     mouse.tap = false;
     mouse.leftEdge = false;
-    mouse.right = false;
-    mouse.mid = false;
     lookTouch.dx = 0;
     touchEdge.jump = false;
     touchEdge.punch = false;
-    touchEdge.zap = false;
-    touchEdge.yank = false;
     touchEdge.heal = false;
     touchEdge.bike = false;
     touchEdge.fire = false;
+    touchEdge.hero = false;
     pressed = {};
   }
 
@@ -2419,41 +1638,37 @@
     var locked = document.pointerLockElement || document.webkitPointerLockElement;
     if (!locked) return;
     var exit = document.exitPointerLock || document.webkitExitPointerLock;
-    if (!exit) return;
-    try { exit.call(document); } catch (err) {}
+    if (exit) try { exit.call(document); } catch (err) {}
   }
-
   function syncPauseBtn() {
     var btn = document.getElementById('pauseBtn');
     if (btn) btn.hidden = !(touchDevice && playing);
   }
-
   function setPaused(next) {
     if (!playing) return;
-    next = !!next;
-    if (next === paused) return;
-    paused = next;
-    var overlay = document.getElementById('pauseOverlay');
-    if (overlay) overlay.hidden = !paused;
+    paused = !!next;
+    document.getElementById('pauseOverlay').hidden = !paused;
     if (paused) releasePointerLock();
+    markHeroUi();
   }
-
   function dropPausedGestures() {
     mouse.dx = 0;
     mouse.tap = false;
     mouse.leftEdge = false;
-    mouse.right = false;
-    mouse.mid = false;
     lookTouch.dx = 0;
     touchEdge.jump = false;
     touchEdge.punch = false;
-    touchEdge.zap = false;
-    touchEdge.yank = false;
     touchEdge.heal = false;
     touchEdge.bike = false;
     touchEdge.fire = false;
     pressed = {};
   }
+
+  markHeroUi();
+  layoutShowcase();
+  updateCamera(0.016);
+  syncGunUi();
+  drawMinimap();
 
   var last = performance.now();
   function frame(now) {
@@ -2470,53 +1685,7 @@
     update(dt);
     renderer.render(scene, camera);
   }
-
-  update(0.016);
-  renderer.render(scene, camera);
   requestAnimationFrame(frame);
-
-  function addMasts(sceneRef, buildings, ox, oy, oz) {
-    var corners = [[26, 26], [26, -26], [-26, 26], [-26, -26]];
-    var top = oy + 28;
-    var base = 18;
-    var h = top - base;
-    var i;
-    for (i = 0; i < corners.length; i++) {
-      var mast = new T.Mesh(
-        new T.BoxGeometry(1.25, h, 1.25),
-        new T.MeshLambertMaterial({ color: i % 2 ? 0xffd84a : 0xfffdf6 })
-      );
-      mast.position.set(ox + corners[i][0], base + h / 2, oz + corners[i][1]);
-      mast.userData.kind = 'mast';
-      sceneRef.add(mast);
-      buildings.push(mast);
-      var band = new T.Mesh(
-        new T.BoxGeometry(1.45, 1.1, 1.45),
-        new T.MeshLambertMaterial({ color: 0xff5d8f })
-      );
-      band.position.set(ox + corners[i][0], oy + 6, oz + corners[i][1]);
-      sceneRef.add(band);
-      var lamp = new T.Mesh(
-        new T.SphereGeometry(0.72, 10, 8),
-        new T.MeshBasicMaterial({ color: 0xfff3a0 })
-      );
-      lamp.position.set(ox + corners[i][0], top + 0.35, oz + corners[i][1]);
-      sceneRef.add(lamp);
-    }
-  }
-
-  function makeStar(color) {
-    var g = new T.Group();
-    var mat = new T.MeshBasicMaterial({ color: color });
-    var a = new T.Mesh(new T.BoxGeometry(0.95, 0.2, 0.08), mat);
-    var b = new T.Mesh(new T.BoxGeometry(0.2, 0.95, 0.08), mat);
-    var c = new T.Mesh(new T.BoxGeometry(0.72, 0.16, 0.08), mat);
-    var d = new T.Mesh(new T.BoxGeometry(0.72, 0.16, 0.08), mat);
-    c.rotation.z = Math.PI / 4;
-    d.rotation.z = -Math.PI / 4;
-    g.add(a, b, c, d);
-    return g;
-  }
 })();
 </script>
 </body>

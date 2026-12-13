@@ -1,8 +1,8 @@
 /*
- * Drop-in heroes for Web Jack.
+ * Playable characters for Crime City.
  * Classic script. Expects THREE, GameCharacters, and window.HERO_HEAD_PNG.
- * Public API: window.GameHeroes.build('street' | 'photo')
- * The photo head is a flat cutout. Edges stay jagged. Nothing here is stored remotely.
+ * Public API: window.GameHeroes.build('face' | 'cj')
+ * The photo head is a flat cutout on the face character. Nothing is stored remotely.
  */
 (function () {
   'use strict';
@@ -26,21 +26,33 @@
       map: tex,
       transparent: true,
       alphaTest: 0.5,
-      side: window.THREE.DoubleSide,
+      side: window.THREE.FrontSide,
       depthWrite: true
     });
-    var plane = new window.THREE.Mesh(new window.THREE.PlaneGeometry(0.36, 0.47), mat);
+    var plane = new window.THREE.Mesh(new window.THREE.PlaneGeometry(0.38, 0.5), mat);
     plane.name = 'photoHead';
-    plane.position.set(0.02, 0.17, 0.12);
-    plane.rotation.z = 0.06;
-    plane.rotation.y = -0.05;
+    plane.position.set(0.01, 0.16, 0.16);
     head.add(plane);
+
+    var skin = new window.THREE.MeshLambertMaterial({ color: 0x6b3e26 });
+    var skull = new window.THREE.Mesh(new window.THREE.SphereGeometry(0.15, 16, 12), skin);
+    skull.position.set(0, 0.16, -0.02);
+    head.add(skull);
+    var hair = new window.THREE.Mesh(
+      new window.THREE.SphereGeometry(0.155, 12, 8),
+      new window.THREE.MeshLambertMaterial({ color: 0x2a2118 })
+    );
+    hair.position.set(0, 0.23, -0.03);
+    hair.scale.set(1.05, 0.55, 0.9);
+    head.add(hair);
   }
 
   function build(which) {
-    var jack = window.GameCharacters.buildWebJack();
-    if (which === 'photo') attachPhoto(jack);
-    return jack;
+    if (which === 'cj') return window.GameCharacters.buildCJ();
+    var face = window.GameCharacters.buildWebJack();
+    attachPhoto(face);
+    face.name = 'face';
+    return face;
   }
 
   window.GameHeroes = { build: build };

@@ -1,5 +1,5 @@
 /*
- * Original kid-hero, armored bruiser, and cartoon bomb for a THREE scene.
+ * Face character and CJ for a THREE scene.
  * Classic script. Expects a global THREE. No imports.
  * Public API: window.GameCharacters
  */
@@ -274,269 +274,110 @@
     return hero;
   }
 
-  function buildBigHorn() {
-    var PLATE = 0x9aa0a6;
-    var PLATE_DARK = 0x6a7076;
-    var PLATE_LIGHT = 0xc5c9ce;
-    var JOINT = 0x34383c;
-    var HORN = 0xd7dbe0;
+  // Athletic street character: buzz cut, white tank, blue jeans, sneakers.
+  function buildCJ() {
+    var SKIN = 0x4a2c1c;
+    var SKIN_DEEP = 0x2c180f;
+    var HAIR = 0x140e0c;
+    var JEANS = 0x1a3c86;
+    var TANK = 0xf4f1ea;
+    var SHOE = 0xf7f7f5;
+    var SOLE = 0x1a1a1a;
 
     var hero = new THREE.Group();
-    hero.name = 'bigHorn';
+    hero.name = 'cj';
 
-    var hip = pivot('hip', 0, 0.35, 0);
-    var pelvis = box(0.48, 0.16, 0.32, PLATE_DARK, 'armor');
+    var hip = pivot('hip', 0, 0.58, 0);
+    var pelvis = box(0.32, 0.12, 0.18, JEANS, 'cloth');
+    pelvis.position.y = 0.02;
     hip.add(pelvis);
 
     function addLeg(name, x) {
-      var leg = pivot(name, x, -0.08, 0);
-      var thigh = box(0.2, 0.2, 0.2, PLATE, 'armor');
-      thigh.position.y = -0.08;
-      leg.add(thigh);
-      var boot = box(0.22, 0.1, 0.26, PLATE_DARK, 'armor');
-      boot.position.set(0, -0.22, 0.03);
-      leg.add(boot);
-      var joint = box(0.12, 0.05, 0.12, JOINT, 'flat');
-      joint.position.y = 0.02;
-      leg.add(joint);
+      var leg = pivot(name, x, -0.02, 0);
+      addLimbSegment(leg, 0.09, 0.2, JEANS, 'cloth', -0.14);
+      addLimbSegment(leg, 0.075, 0.16, SKIN_DEEP, 'cloth', -0.36);
+      var shoe = box(0.13, 0.07, 0.24, SHOE, 'cloth');
+      shoe.position.set(0, -0.5, 0.05);
+      leg.add(shoe);
+      var sole = box(0.13, 0.025, 0.24, SOLE, 'cloth');
+      sole.position.set(0, -0.54, 0.05);
+      leg.add(sole);
       hip.add(leg);
       return leg;
     }
 
-    addLeg('legL', 0.17);
-    addLeg('legR', -0.17);
+    addLeg('legL', 0.11);
+    addLeg('legR', -0.11);
 
-    var torso = pivot('torso', 0, 0.16, 0);
-    var chest = box(0.74, 0.5, 0.44, PLATE, 'armor');
-    chest.position.y = 0.32;
+    var torso = pivot('torso', 0, 0.12, 0);
+    var chest = box(0.48, 0.32, 0.22, TANK, 'cloth');
+    chest.position.y = 0.3;
     torso.add(chest);
+    var waist = box(0.34, 0.14, 0.18, TANK, 'cloth');
+    waist.position.y = 0.1;
+    torso.add(waist);
+    var belt = box(0.36, 0.05, 0.2, SOLE, 'cloth');
+    belt.position.y = 0.02;
+    torso.add(belt);
 
-    var backPlate = box(0.58, 0.4, 0.08, PLATE_DARK, 'armor');
-    backPlate.position.set(0, 0.34, -0.24);
-    torso.add(backPlate);
-
-    // Mismatched shoulder plates keep the armor looking cobbled-together.
-    var shoulderL = box(0.28, 0.1, 0.34, PLATE_LIGHT, 'armor');
-    shoulderL.position.set(0.42, 0.54, 0);
-    shoulderL.rotation.z = -0.12;
-    torso.add(shoulderL);
-    var shoulderR = box(0.22, 0.14, 0.28, PLATE_DARK, 'armor');
-    shoulderR.position.set(-0.4, 0.5, 0.02);
-    shoulderR.rotation.z = 0.2;
-    torso.add(shoulderR);
-
-    var belly = pivot('belly', 0, 0.2, 0.3);
-    var bellyPlate = box(0.5, 0.28, 0.2, PLATE_LIGHT, 'armor');
-    belly.add(bellyPlate);
-    var rivet = sphere(0.035, 0x3e444a, 'armor');
-    rivet.position.z = 0.11;
-    belly.add(rivet);
+    var belly = pivot('belly', 0, 0.16, 0.1);
+    var flat = box(0.28, 0.1, 0.06, TANK, 'cloth');
+    belly.add(flat);
     torso.add(belly);
 
-    var head = pivot('head', 0, 0.64, 0.04);
-    var skull = box(0.36, 0.28, 0.32, PLATE, 'armor');
-    skull.position.y = 0.12;
+    var head = pivot('head', 0, 0.5, 0);
+    var skull = sphere(0.15, SKIN, 'cloth');
+    skull.position.y = 0.15;
     head.add(skull);
-
-    var snout = box(0.22, 0.16, 0.28, PLATE_DARK, 'armor');
-    snout.position.set(0, 0.02, 0.26);
-    head.add(snout);
-
-    var nostrilL = sphere(0.02, 0x1a1c1e, 'flat');
-    nostrilL.position.set(0.045, 0.03, 0.4);
-    head.add(nostrilL);
-    var nostrilR = sphere(0.02, 0x1a1c1e, 'flat');
-    nostrilR.position.set(-0.04, 0.025, 0.4);
-    head.add(nostrilR);
-
-    var hornGeo = coneGeometry(0.14, 0.82);
-    var horn;
-    if (hornGeo) {
-      horn = makeMesh(hornGeo, HORN, 'armor');
-    } else {
-      horn = box(0.18, 0.82, 0.18, HORN, 'armor');
-    }
-    horn.name = 'horn';
-    // Base sits on the snout; the cone leans forward and a little up.
-    horn.position.set(0.05, 0.26, 0.72);
-    horn.rotation.x = Math.PI / 2 - 0.55;
-    head.add(horn);
-
-    var earL = box(0.08, 0.1, 0.05, PLATE_DARK, 'armor');
-    earL.position.set(0.2, 0.24, 0);
-    head.add(earL);
-    var earR = box(0.08, 0.1, 0.05, PLATE_DARK, 'armor');
-    earR.position.set(-0.2, 0.24, 0);
-    head.add(earR);
-
-    var eyeL = sphere(0.022, 0x140e0a, 'flat');
-    eyeL.position.set(0.07, 0.16, 0.19);
+    var buzz = sphere(0.152, HAIR, 'cloth');
+    buzz.position.y = 0.2;
+    buzz.scale.set(1, 0.55, 1);
+    head.add(buzz);
+    var brow = box(0.12, 0.025, 0.04, HAIR, 'flat');
+    brow.position.set(0, 0.2, 0.12);
+    head.add(brow);
+    var eyeL = sphere(0.02, 0x140e0a, 'flat');
+    eyeL.position.set(0.05, 0.17, 0.13);
     head.add(eyeL);
-    var eyeR = sphere(0.022, 0x140e0a, 'flat');
-    eyeR.position.set(-0.065, 0.155, 0.19);
+    var eyeR = sphere(0.02, 0x140e0a, 'flat');
+    eyeR.position.set(-0.05, 0.17, 0.13);
     head.add(eyeR);
-
-    var browL = box(0.09, 0.025, 0.04, 0x2a2e32, 'armor');
-    browL.position.set(0.08, 0.205, 0.2);
-    browL.rotation.z = 0.5;
-    head.add(browL);
-    var browR = box(0.09, 0.025, 0.04, 0x2a2e32, 'armor');
-    browR.position.set(-0.075, 0.2, 0.2);
-    browR.rotation.z = -0.55;
-    head.add(browR);
-
+    var nose = box(0.04, 0.045, 0.05, SKIN_DEEP, 'cloth');
+    nose.position.set(0, 0.13, 0.16);
+    head.add(nose);
+    var mouth = box(0.07, 0.02, 0.02, 0x2a140e, 'flat');
+    mouth.position.set(0, 0.08, 0.14);
+    head.add(mouth);
+    var earL = sphere(0.035, SKIN_DEEP, 'cloth');
+    earL.position.set(0.14, 0.15, 0);
+    head.add(earL);
+    var earR = sphere(0.035, SKIN_DEEP, 'cloth');
+    earR.position.set(-0.14, 0.15, 0);
+    head.add(earR);
     torso.add(head);
 
     function addArm(name, x) {
-      var arm = pivot(name, x, 0.4, 0);
-      var upper = box(0.18, 0.28, 0.18, PLATE, 'armor');
-      upper.position.y = -0.18;
-      arm.add(upper);
-      var band = box(0.14, 0.05, 0.14, JOINT, 'flat');
-      band.position.y = -0.34;
-      arm.add(band);
-      var fist = box(0.17, 0.15, 0.17, PLATE_DARK, 'armor');
-      fist.position.y = -0.46;
-      arm.add(fist);
+      var arm = pivot(name, x, 0.42, 0);
+      addLimbSegment(arm, 0.07, 0.16, SKIN, 'cloth', -0.12);
+      addLimbSegment(arm, 0.06, 0.14, SKIN_DEEP, 'cloth', -0.3);
+      var hand = sphere(0.055, SKIN, 'cloth');
+      hand.position.y = -0.42;
+      arm.add(hand);
       torso.add(arm);
       return arm;
     }
 
-    addArm('armL', 0.48);
-    addArm('armR', -0.46);
+    addArm('armL', 0.3);
+    addArm('armR', -0.3);
 
     hip.add(torso);
     hero.add(hip);
-
-    rememberNamed(hero, ['hip', 'torso', 'belly', 'head', 'horn', 'armL', 'armR', 'legL', 'legR']);
+    rememberNamed(hero, ['hip', 'torso', 'belly', 'head', 'armL', 'armR', 'legL', 'legR']);
     return hero;
-  }
-
-  function buildBomb() {
-    var bomb = new THREE.Group();
-    bomb.name = 'bomb';
-
-    var body = sphere(0.3, 0x1a1a1a, 'flat');
-    body.name = 'body';
-    body.scale.set(1, 0.96, 1);
-    bomb.add(body);
-
-    var shine = sphere(0.07, 0x3a3a3a, 'flat');
-    shine.position.set(-0.1, 0.14, 0.18);
-    bomb.add(shine);
-
-    var fuseGeo = cylinderGeometry(0.028, 0.034, 0.16);
-    var fuse = fuseGeo
-      ? makeMesh(fuseGeo, 0xc49a6c, 'cloth')
-      : box(0.06, 0.16, 0.06, 0xc49a6c, 'cloth');
-    fuse.name = 'fuse';
-    fuse.position.set(0.04, 0.36, 0);
-    fuse.rotation.z = -0.38;
-    bomb.add(fuse);
-
-    var collarGeo = cylinderGeometry(0.05, 0.05, 0.03);
-    var collar = collarGeo
-      ? makeMesh(collarGeo, 0x2a2a2a, 'flat')
-      : box(0.1, 0.03, 0.1, 0x2a2a2a, 'flat');
-    collar.position.set(0, 0.3, 0);
-    bomb.add(collar);
-
-    var fuseTip = new THREE.Mesh(
-      new THREE.SphereGeometry(0.04, 10, 8),
-      makeMaterial(0xfff3cc, 'spark', true)
-    );
-    fuseTip.name = 'fuseTip';
-    fuseTip.castShadow = true;
-    var tipOffset = new THREE.Vector3(0, 0.08 + 0.028, 0);
-    tipOffset.applyEuler(fuse.rotation);
-    fuseTip.position.copy(fuse.position).add(tipOffset);
-    bomb.add(fuseTip);
-
-    return bomb;
-  }
-
-  // Justin Jefferson's Griddy. Four beats of heel-toe skips with both
-  // arms swinging past the hips, then four beats of the goggles pose.
-  function pointArmAt(arm, tx, ty, tz) {
-    if (!arm || typeof THREE === 'undefined') return;
-    var dx = tx - arm.position.x;
-    var dy = ty - arm.position.y;
-    var dz = tz - arm.position.z;
-    var len = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
-    dx /= len;
-    dy /= len;
-    dz /= len;
-    var yAxis = new THREE.Vector3(-dx, -dy, -dz);
-    var xAxis = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 0, 1), yAxis);
-    if (xAxis.lengthSq() < 1e-6) xAxis.crossVectors(new THREE.Vector3(1, 0, 0), yAxis);
-    xAxis.normalize();
-    var zAxis = new THREE.Vector3().crossVectors(xAxis, yAxis).normalize();
-    arm.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis));
-  }
-
-  function setDancePose(jack, t) {
-    if (!jack || !jack.getObjectByName) return;
-
-    var beat = t * 3.15;
-    var phrase = Math.floor(beat / 4) % 2;
-    var u = beat - Math.floor(beat);
-    var tap = Math.sin(u * Math.PI);
-    var step = Math.floor(beat) % 2;
-    var sway = Math.sin(beat * Math.PI);
-    var goggles = phrase === 1;
-
-    var hip = jack.getObjectByName('hip');
-    var torso = jack.getObjectByName('torso');
-    var head = jack.getObjectByName('head');
-    var belly = jack.getObjectByName('belly');
-    var armL = jack.getObjectByName('armL');
-    var armR = jack.getObjectByName('armR');
-    var legL = jack.getObjectByName('legL');
-    var legR = jack.getObjectByName('legR');
-
-    if (hip) {
-      var hipRest = hip.userData.rest || remember(hip).userData.rest;
-      hip.position.x = hipRest.px;
-      hip.position.y = hipRest.py + tap * 0.07;
-      hip.position.z = hipRest.pz || 0;
-      hip.rotation.set(-0.1, 0, step ? 0.06 : -0.06);
-    }
-    if (torso) {
-      var torsoRest = torso.userData.rest || remember(torso).userData.rest;
-      var side = goggles ? sway * 0.28 : sway * 0.05;
-      torso.rotation.set(-0.42 - tap * 0.1, side * 0.45, side);
-      torso.position.y = torsoRest.py + tap * 0.03;
-    }
-    if (belly && belly.userData.rest) {
-      var bellyRest = belly.userData.rest;
-      belly.scale.set(bellyRest.sx, bellyRest.sy, bellyRest.sz);
-      belly.position.y = bellyRest.py;
-      belly.position.z = bellyRest.pz;
-    }
-    if (head) {
-      var headRest = head.userData.rest || remember(head).userData.rest;
-      head.rotation.set(0.16, goggles ? -sway * 0.2 : 0, goggles ? sway * 0.38 : sway * 0.06);
-      head.position.y = headRest.py + tap * 0.02;
-    }
-    var heel = 0.2 + tap * 0.95;
-    var plant = -0.22 + tap * 0.08;
-    if (legL) legL.rotation.set(step === 0 ? heel : plant, 0, step === 0 ? 0.05 : 0);
-    if (legR) legR.rotation.set(step === 1 ? heel : plant, 0, step === 1 ? -0.05 : 0);
-    if (goggles) {
-      pointArmAt(armL, 0.08, 0.7, -0.22);
-      pointArmAt(armR, -0.08, 0.7, -0.22);
-    } else {
-      var swing = Math.sin(beat * Math.PI);
-      var ax = 0.45 - swing * 1.05;
-      if (armL) armL.rotation.set(ax, 0.08, 0.28);
-      if (armR) armR.rotation.set(ax, -0.08, -0.28);
-    }
   }
 
   window.GameCharacters = {
     buildWebJack: buildWebJack,
-    buildBigHorn: buildBigHorn,
-    buildBomb: buildBomb,
-    setDancePose: setDancePose
+    buildCJ: buildCJ
   };
 })();

@@ -1,12 +1,37 @@
 /*
- * Streets, safehouse, cage, airport, pedestrians, and the motorcycle.
+ * Crime City streets, blocks, safehouse, gun shop, and motorcycle.
  * Classic script. Expects a global THREE.
- * Public API: window.GameMap.dress(scene, city)
+ * Public API: window.GameMap.build(scene)
  */
 (function () {
   'use strict';
 
   var T = window.THREE;
+  var COLS = 4;
+  var ROWS = 4;
+  var CELL = 34;
+  var ROAD = 12;
+  var ORIGIN_X = 18;
+  var ORIGIN_Z = -68;
+  var VERT_NAMES = ['Pier Ave', 'Market St', 'Crown Ave', 'Lumen St', 'Harbor Ave'];
+  var HORIZ_NAMES = ['Front St', 'Cedar St', 'Union St', 'Hill St', 'North Rd'];
+  var WALL_COLORS = [0x8d4b3c, 0x6d655c, 0xc4a574, 0x3e5c56, 0x5c3a48, 0xd5cfc2, 0x4a5568, 0xa36b45];
+  var SIGNS = ['LIQUOR', 'PIZZA', 'PAWN', 'MOTEL', 'DINER', 'BARBER', 'LAUNDRY', 'MARKET'];
+
+  function roadX(i) { return ORIGIN_X + i * CELL; }
+  function roadZ(j) { return ORIGIN_Z + j * CELL; }
+
+  function blockCenter(ix, iz) {
+    return {
+      x: ORIGIN_X + (ix + 0.5) * CELL,
+      z: ORIGIN_Z + (iz + 0.5) * CELL
+    };
+  }
+
+  function hash(n) {
+    var x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  }
 
   function box(w, h, d, color) {
     var mesh = new T.Mesh(
@@ -18,131 +43,468 @@
     return mesh;
   }
 
-  function dress(scene, city) {
-    var asphalt = new T.MeshLambertMaterial({ color: 0x3c4148 });
-    var sidewalkMat = new T.MeshLambertMaterial({ color: 0xc9c3b4 });
-    var lineMat = new T.MeshLambertMaterial({ color: 0xe6c84a });
-    var walkMat = new T.MeshLambertMaterial({ color: 0xf4f1ea });
-    scene.traverse(function (obj) {
-      if (obj.isMesh && obj.userData && obj.userData.kind === 'ground') obj.material = asphalt;
-    });
+  function build(scene) {
+    var buildings = [];
+    var roofs = [];
+    var minX = ORIGIN_X - 10;
+    var maxX = ORIGIN_X + COLS * CELL + 10;
+    var minZ = ORIGIN_Z - 10;
+    var maxZ = ORIGIN_Z + ROWS * CELL + 10;
+    var bounds = { minX: minX, maxX: maxX, minZ: minZ, maxZ: maxZ };
 
-    var COLS = 6;
-    var ROWS = 7;
-    var BLOCK = 28;
-    var ORIGIN_X = 20;
-    var originZ = -((ROWS - 1) * BLOCK) / 2;
-    var i;
+    scene.background = new T.Color(0x8eb4c9);
+    scene.fog = new T.Fog(0xb7c9d4, 90, 280);
+    scene.add(new T.HemisphereLight(0xd5e6f2, 0x8a8175, 0.72));
+    var sun = new T.DirectionalLight(0xfff1d6, 0.95);
+    sun.position.set(40, 90, 24);
+    scene.add(sun);
 
-    for (i = 0; i < COLS - 1; i++) {
-      var rx = ORIGIN_X + (i + 0.5) * BLOCK;
-      addSidewalk(scene, sidewalkMat, rx - 5.2, 0.16, 0, 2.2, 204);
-      addSidewalk(scene, sidewalkMat, rx + 5.2, 0.16, 0, 2.2, 204);
-      var line = box(0.28, 0.04, 150, 0xe6c84a);
-      line.material = lineMat;
-      line.position.set(rx, 0.2, 0);
-      scene.add(line);
-    }
-    for (i = 0; i < ROWS - 1; i++) {
-      var rz = originZ + (i + 0.5) * BLOCK;
-      addSidewalk(scene, sidewalkMat, 90, 0.16, rz - 5.2, 176, 2.2);
-      addSidewalk(scene, sidewalkMat, 90, 0.16, rz + 5.2, 176, 2.2);
-    }
+    var ground = new T.Mesh(
+      new T.PlaneGeometry(maxX - minX, maxZ - minZ),
+      new T.MeshLambertMaterial({ color: 0x3a3e44, map: roadTexture(bounds) })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.set((minX + maxX) / 2, 0.02, (minZ + maxZ) / 2);
+    ground.userData.kind = 'ground';
+    scene.add(ground);
 
-    var cageX = ORIGIN_X + 2.5 * BLOCK;
-    var cageZ = originZ + 2.5 * BLOCK;
-    var stripe;
-    for (i = -3; i <= 3; i++) {
-      stripe = box(7.2, 0.05, 0.45, 0xf7f4ee);
-      stripe.material = walkMat;
-      stripe.position.set(cageX, 0.21, cageZ + i * 0.9);
-      scene.add(stripe);
+    var blocks = [];
+    var ix;
+    var iz;
+    for (ix = 0; ix < COLS; ix++) {
+      for (iz = 0; iz < ROWS; iz++) {
+        blocks.push(addBlock(scene, buildings, roofs, ix, iz));
+      }
     }
 
-    var cage = buildCage(scene, cageX, cageZ);
-    var house = buildSafehouse(scene, city);
-    var shop = buildGunShop(scene, city);
+    addCurbs(scene);
+    var lights = addStreetlights(scene);
+    var signals = addSignals(scene);
+    addTrees(scene);
+    addCars(scene);
+
+    var cityBag = { buildings: buildings, roofs: roofs };
+    var house = buildSafehouse(scene, cityBag);
+    var shop = buildGunShop(scene, cityBag);
     var bike = buildBike(scene, house.park);
-    var airport = buildAirport(scene, city);
-    var peds = buildPeds(scene);
+
+    var vertical = [];
+    var horizontal = [];
+    var i;
+    for (i = 0; i <= COLS; i++) vertical.push({ x: roadX(i), name: VERT_NAMES[i] });
+    for (i = 0; i <= ROWS; i++) horizontal.push({ z: roadZ(i), name: HORIZ_NAMES[i] });
 
     return {
+      buildings: cityBag.buildings,
+      roofs: cityBag.roofs,
+      blocks: blocks,
+      bounds: bounds,
+      streets: { vertical: vertical, horizontal: horizontal },
       spawn: house.spawn,
-      floor: { minX: 6, maxX: 248, minZ: -128, maxZ: 120, y: 0.22 },
+      floor: { minX: minX, maxX: maxX, minZ: minZ, maxZ: maxZ, y: 0.22 },
       safeFloor: house.floor,
       interior: house.interior,
       safeWalls: house.walls,
       keepOut: house.keepOut,
       shop: shop,
-      cage: { x: cageX, z: cageZ },
       bike: bike,
       bikePark: house.park.clone(),
-      airport: airport,
-      openCage: cage.open,
-      resetCage: cage.reset,
-      step: function (dt, danger) { stepPeds(peds, dt, danger); }
+      showcase: { x: roadX(2), z: roadZ(2) },
+      step: function (dt) { stepSignals(signals, dt); stepLamps(lights, dt); }
     };
   }
 
-  function addSidewalk(scene, mat, x, y, z, w, d) {
-    var mesh = new T.Mesh(new T.BoxGeometry(w, 0.08, d), mat);
-    mesh.position.set(x, y, z);
-    mesh.userData.kind = 'ground';
+  function roadTexture(bounds) {
+    var S = 1024;
+    var canvas = document.createElement('canvas');
+    canvas.width = S;
+    canvas.height = S;
+    var g = canvas.getContext('2d');
+    g.fillStyle = '#3a3e44';
+    g.fillRect(0, 0, S, S);
+
+    function px(x, z) {
+      return {
+        x: (x - bounds.minX) / (bounds.maxX - bounds.minX) * S,
+        y: (1 - (z - bounds.minZ) / (bounds.maxZ - bounds.minZ)) * S
+      };
+    }
+
+    var ix;
+    var iz;
+    g.fillStyle = '#b7b1a4';
+    for (ix = 0; ix < COLS; ix++) {
+      for (iz = 0; iz < ROWS; iz++) {
+        var c = blockCenter(ix, iz);
+        var half = (CELL - ROAD) / 2;
+        var a = px(c.x - half, c.z + half);
+        var b = px(c.x + half, c.z - half);
+        g.fillRect(a.x, a.y, b.x - a.x, b.y - a.y);
+      }
+    }
+
+    g.strokeStyle = '#d8d2c4';
+    g.lineWidth = 3;
+    g.setLineDash([14, 16]);
+    var i;
+    for (i = 0; i <= COLS; i++) {
+      var top = px(roadX(i), bounds.maxZ);
+      var bot = px(roadX(i), bounds.minZ);
+      g.beginPath();
+      g.moveTo(top.x, top.y);
+      g.lineTo(bot.x, bot.y);
+      g.stroke();
+    }
+    for (i = 0; i <= ROWS; i++) {
+      var left = px(bounds.minX, roadZ(i));
+      var right = px(bounds.maxX, roadZ(i));
+      g.beginPath();
+      g.moveTo(left.x, left.y);
+      g.lineTo(right.x, right.y);
+      g.stroke();
+    }
+    g.setLineDash([]);
+
+    g.strokeStyle = '#f4f1ea';
+    g.lineWidth = 2;
+    for (ix = 1; ix < COLS; ix++) {
+      for (iz = 1; iz < ROWS; iz++) {
+        paintCross(g, px, roadX(ix), roadZ(iz));
+      }
+    }
+
+    var tex = new T.CanvasTexture(canvas);
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  function paintCross(g, px, x, z) {
+    var k;
+    for (k = -3; k <= 3; k++) {
+      var a = px(x - 4.2, z + k * 0.7);
+      var b = px(x - 2.4, z + k * 0.7 + 0.28);
+      g.strokeStyle = '#f4f1ea';
+      g.beginPath();
+      g.moveTo(a.x, a.y);
+      g.lineTo(b.x, b.y);
+      g.stroke();
+      a = px(x + k * 0.7, z - 4.2);
+      b = px(x + k * 0.7 + 0.28, z - 2.4);
+      g.beginPath();
+      g.moveTo(a.x, a.y);
+      g.lineTo(b.x, b.y);
+      g.stroke();
+    }
+  }
+
+  function addBlock(scene, buildings, roofs, ix, iz) {
+    var c = blockCenter(ix, iz);
+    var lot = CELL - ROAD - 1.2;
+    var walk = box(lot, 0.12, lot, 0xb7b1a4);
+    walk.position.set(c.x, 0.12, c.z);
+    walk.userData.decorative = true;
+    scene.add(walk);
+
+    if ((ix === 3 && iz === 2) || (ix === 2 && iz === 2)) {
+      return { x: c.x, z: c.z, w: lot, d: lot, special: true };
+    }
+    if (ix === 1 && iz === 2) {
+      addLot(scene, buildings, c.x, c.z, lot);
+      return { x: c.x, z: c.z, w: lot, d: lot, lot: true };
+    }
+
+    var gap = 3.2;
+    var depth = (lot - gap) / 2;
+    var hA = 5 + Math.floor(hash(ix * 19 + iz * 7) * 9);
+    var hB = 4 + Math.floor(hash(ix * 3 + iz * 13 + 2) * 7);
+    var colorA = WALL_COLORS[Math.floor(hash(ix + iz * 5) * WALL_COLORS.length)];
+    var colorB = WALL_COLORS[Math.floor(hash(ix * 9 + iz + 4) * WALL_COLORS.length)];
+    addShop(scene, buildings, roofs, c.x, c.z - (gap / 2 + depth / 2), lot - 1.4, depth - 0.4, hA, colorA, SIGNS[(ix + iz * 3) % SIGNS.length], 1);
+    addShop(scene, buildings, roofs, c.x, c.z + (gap / 2 + depth / 2), lot - 1.4, depth - 0.4, hB, colorB, SIGNS[(ix * 2 + iz + 1) % SIGNS.length], -1);
+    return { x: c.x, z: c.z, w: lot, d: lot };
+  }
+
+  function addShop(scene, buildings, roofs, x, z, w, d, h, color, label, face) {
+    var mesh = box(w, h, d, color);
+    mesh.position.set(x, h / 2, z);
+    mesh.userData.kind = 'building';
+    scene.add(mesh);
+    buildings.push(mesh);
+    var roof = box(w + 0.4, 0.28, d + 0.4, 0x4a4038);
+    roof.position.set(x, h + 0.14, z);
+    roof.userData.kind = 'roof';
+    roof.userData.surfaceY = h + 0.28;
+    scene.add(roof);
+    roofs.push(roof);
+    buildings.push(roof);
+
+    var sign = labelPlane(label, Math.min(w * 0.72, 8), 1.15, '#1c2430', '#f3d36b');
+    sign.position.set(x, h * 0.72, z + face * (d / 2 + 0.08));
+    if (face < 0) sign.rotation.y = Math.PI;
+    scene.add(sign);
+
+    var awning = box(Math.min(w * 0.8, 8.5), 0.12, 1.3, 0xc0392b);
+    awning.position.set(x, h * 0.55, z + face * (d / 2 + 0.55));
+    awning.userData.decorative = true;
+    scene.add(awning);
+
+    var winY;
+    for (winY = 1.6; winY < h - 1.2; winY += 2.1) {
+      var glass = box(w * 0.55, 0.9, 0.08, 0x9fd0de);
+      glass.position.set(x, winY, z + face * (d / 2 + 0.02));
+      glass.userData.decorative = true;
+      scene.add(glass);
+    }
+  }
+
+  function addLot(scene, buildings, x, z, lot) {
+    var pad = box(lot - 2, 0.04, lot - 2, 0x4a4e55);
+    pad.position.set(x, 0.2, z);
+    pad.userData.decorative = true;
+    scene.add(pad);
+    var i;
+    for (i = -2; i <= 2; i++) {
+      var stall = box(0.12, 0.02, lot * 0.35, 0xf4f1ea);
+      stall.position.set(x + i * 2.4, 0.24, z);
+      stall.userData.decorative = true;
+      scene.add(stall);
+    }
+    var fence = box(lot - 1, 0.9, 0.16, 0x8a9098);
+    fence.position.set(x, 0.7, z + lot / 2 - 0.5);
+    fence.userData.kind = 'building';
+    scene.add(fence);
+    buildings.push(fence);
+  }
+
+  function addCurbs(scene) {
+    var ix;
+    var iz;
+    for (ix = 0; ix < COLS; ix++) {
+      for (iz = 0; iz < ROWS; iz++) {
+        var c = blockCenter(ix, iz);
+        var half = (CELL - ROAD) / 2;
+        curb(scene, c.x, c.z - half, CELL - ROAD, 0.35, true);
+        curb(scene, c.x, c.z + half, CELL - ROAD, 0.35, true);
+        curb(scene, c.x - half, c.z, 0.35, CELL - ROAD, false);
+        curb(scene, c.x + half, c.z, 0.35, CELL - ROAD, false);
+      }
+    }
+  }
+
+  function curb(scene, x, z, w, d) {
+    var mesh = box(w, 0.16, d, 0xd9d3c6);
+    mesh.position.set(x, 0.16, z);
+    mesh.userData.decorative = true;
     scene.add(mesh);
   }
 
-  function buildCage(scene, x, z) {
-    var group = new T.Group();
-    group.position.set(x, 0, z);
-    var post = 0x8d97a3;
-    var bar = 0xb7c0cb;
-    var corners = [[-4.2, -4.2], [4.2, -4.2], [4.2, 4.2], [-4.2, 4.2]];
+  function addStreetlights(scene) {
+    var lamps = [];
     var i;
-    for (i = 0; i < corners.length; i++) {
-      var p = box(0.28, 8.5, 0.28, post);
-      p.position.set(corners[i][0], 4.25, corners[i][1]);
-      group.add(p);
+    for (i = 0; i < COLS; i++) {
+      var x = ORIGIN_X + (i + 0.5) * CELL;
+      lamps.push(lamp(scene, x, ORIGIN_Z + 6));
+      lamps.push(lamp(scene, x, ORIGIN_Z + ROWS * CELL - 6));
     }
-    function rail(px, pz, sx, sz) {
-      var m = box(sx, 0.16, sz, bar);
-      m.position.set(px, 7.6, pz);
-      group.add(m);
+    for (i = 0; i < ROWS; i++) {
+      var z = ORIGIN_Z + (i + 0.5) * CELL;
+      lamps.push(lamp(scene, ORIGIN_X + 6, z));
+      lamps.push(lamp(scene, ORIGIN_X + COLS * CELL - 6, z));
     }
-    rail(0, -4.2, 8.4, 0.16);
-    rail(0, 4.2, 8.4, 0.16);
-    rail(-4.2, 0, 0.16, 8.4);
-    rail(4.2, 0, 0.16, 8.4);
-    var door = new T.Group();
-    for (i = -3; i <= 3; i++) {
-      var b = box(0.14, 7.4, 0.14, bar);
-      b.position.set(0, 3.7, i * 1.15);
-      door.add(b);
+    return lamps;
+  }
+
+  function lamp(scene, x, z) {
+    var pole = box(0.18, 4.4, 0.18, 0x2c3138);
+    pole.position.set(x, 2.2, z);
+    pole.userData.decorative = true;
+    scene.add(pole);
+    var arm = box(1.1, 0.1, 0.1, 0x2c3138);
+    arm.position.set(x + 0.45, 4.3, z);
+    arm.userData.decorative = true;
+    scene.add(arm);
+    var bulb = new T.Mesh(
+      new T.SphereGeometry(0.22, 10, 8),
+      new T.MeshLambertMaterial({ color: 0xfff4cc, emissive: 0xffe7a0, emissiveIntensity: 0.7 })
+    );
+    bulb.position.set(x + 0.9, 4.15, z);
+    bulb.userData.decorative = true;
+    scene.add(bulb);
+    return bulb;
+  }
+
+  function stepLamps(lamps, dt) {
+    var i;
+    for (i = 0; i < lamps.length; i++) {
+      var mat = lamps[i].material;
+      if (!mat) continue;
+      mat.emissiveIntensity = 0.45 + Math.sin(performance.now() * 0.002 + i) * 0.08;
     }
-    door.position.set(4.2, 0, 0);
-    group.add(door);
-    scene.add(group);
-    var homeX = door.position.x;
-    return {
-      open: function () { door.position.x = homeX + 6.5; },
-      reset: function () { door.position.x = homeX; }
-    };
+  }
+
+  function addSignals(scene) {
+    var spots = [[1, 1], [2, 1], [2, 2], [3, 2]];
+    var list = [];
+    var i;
+    for (i = 0; i < spots.length; i++) {
+      list.push(signal(scene, roadX(spots[i][0]) + 4.2, roadZ(spots[i][1]) + 4.2, i * 1.3));
+    }
+    return list;
+  }
+
+  function signal(scene, x, z, phase) {
+    var pole = box(0.16, 4.2, 0.16, 0x22262b);
+    pole.position.set(x, 2.1, z);
+    pole.userData.decorative = true;
+    scene.add(pole);
+    var boxH = box(0.34, 0.95, 0.28, 0x1a1d22);
+    boxH.position.set(x, 3.9, z);
+    boxH.userData.decorative = true;
+    scene.add(boxH);
+    var colors = [0xff3b3b, 0xf0c94a, 0x3ddc6a];
+    var lamps = [];
+    var i;
+    for (i = 0; i < 3; i++) {
+      var lampMesh = new T.Mesh(
+        new T.SphereGeometry(0.09, 8, 6),
+        new T.MeshLambertMaterial({ color: colors[i], emissive: 0x000000, emissiveIntensity: 0 })
+      );
+      lampMesh.position.set(x, 4.18 - i * 0.26, z + 0.16);
+      lampMesh.userData.color = colors[i];
+      scene.add(lampMesh);
+      lamps.push(lampMesh);
+    }
+    return { lamps: lamps, phase: phase };
+  }
+
+  function stepSignals(list, dt) {
+    var t = performance.now() * 0.001;
+    var i;
+    var k;
+    for (i = 0; i < list.length; i++) {
+      var sig = list[i];
+      var tick = Math.floor(t + sig.phase) % 8;
+      var on = tick < 4 ? 0 : (tick < 5 ? 1 : 2);
+      for (k = 0; k < sig.lamps.length; k++) {
+        var mat = sig.lamps[k].material;
+        if (k === on) {
+          mat.emissive.setHex(sig.lamps[k].userData.color);
+          mat.emissiveIntensity = 0.9;
+        } else {
+          mat.emissive.setHex(0x000000);
+          mat.emissiveIntensity = 0;
+        }
+      }
+    }
+  }
+
+  function addTrees(scene) {
+    var spots = [
+      [0, 0], [2, 0], [0, 3], [1, 3], [2, 3], [3, 0], [3, 3], [1, 0]
+    ];
+    var i;
+    for (i = 0; i < spots.length; i++) {
+      var c = blockCenter(spots[i][0], spots[i][1]);
+      tree(scene, c.x + 7, c.z + 7);
+    }
+  }
+
+  function tree(scene, x, z) {
+    var trunk = new T.Mesh(
+      new T.CylinderGeometry(0.18, 0.26, 1.8, 6),
+      new T.MeshLambertMaterial({ color: 0x6b4a32 })
+    );
+    trunk.position.set(x, 1.1, z);
+    trunk.userData.decorative = true;
+    scene.add(trunk);
+    var crown = new T.Mesh(
+      new T.SphereGeometry(1.15, 8, 6),
+      new T.MeshLambertMaterial({ color: 0x2f7a45 })
+    );
+    crown.position.set(x, 2.5, z);
+    crown.userData.decorative = true;
+    scene.add(crown);
+  }
+
+  function addCars(scene) {
+    var paints = [0xc0392b, 0x1d4e89, 0xf0f2f4, 0x1a1a1a, 0xd4a017, 0x2e8b57];
+    var spots = [
+      [roadX(1) + 2.2, roadZ(0) + 8],
+      [roadX(2) - 2.2, roadZ(1) + 14],
+      [roadX(0) + 10, roadZ(2) + 2.1],
+      [roadX(3) - 8, roadZ(3) - 2.2],
+      [roadX(2) + 2.2, roadZ(3) + 12],
+      [roadX(1) + 16, roadZ(1) - 2.2]
+    ];
+    var i;
+    for (i = 0; i < spots.length; i++) {
+      car(scene, spots[i][0], spots[i][1], paints[i], i % 2 === 0 ? 0 : Math.PI / 2);
+    }
+  }
+
+  function car(scene, x, z, color, yaw) {
+    var g = new T.Group();
+    var body = box(1.7, 0.55, 3.4, color);
+    body.position.y = 0.7;
+    g.add(body);
+    var cabin = box(1.5, 0.48, 1.6, 0x1c2830);
+    cabin.position.set(0, 1.15, -0.15);
+    g.add(cabin);
+    function wheel(wx, wz) {
+      var w = new T.Mesh(
+        new T.CylinderGeometry(0.32, 0.32, 0.22, 10),
+        new T.MeshLambertMaterial({ color: 0x151515 })
+      );
+      w.rotation.z = Math.PI / 2;
+      w.position.set(wx, 0.32, wz);
+      g.add(w);
+    }
+    wheel(0.85, 1.05);
+    wheel(-0.85, 1.05);
+    wheel(0.85, -1.05);
+    wheel(-0.85, -1.05);
+    g.position.set(x, 0.22, z);
+    g.rotation.y = yaw;
+    g.traverse(function (obj) { obj.userData.decorative = true; });
+    scene.add(g);
+  }
+
+  function labelPlane(text, w, h, bg, fg) {
+    var canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 64;
+    var g = canvas.getContext('2d');
+    g.fillStyle = bg || '#f3d36b';
+    g.fillRect(0, 0, 256, 64);
+    g.fillStyle = fg || '#1c2430';
+    g.font = '900 36px sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(text, 128, 34);
+    var tex = new T.CanvasTexture(canvas);
+    var mesh = new T.Mesh(
+      new T.PlaneGeometry(w, h),
+      new T.MeshBasicMaterial({ map: tex })
+    );
+    mesh.userData.decorative = true;
+    return mesh;
   }
 
   function buildSafehouse(scene, city) {
-    var cz = 18;
-    var minX = 196;
-    var maxX = 220;
-    var minZ = 6;
-    var maxZ = 30;
-    var cx = (minX + maxX) / 2;
-    var h = 7.4;
-    var wall = 0xc96b4a;
-    var gap0 = cz - 2;
-    var gap1 = cz + 2;
+    var c = blockCenter(3, 2);
+    var minX = c.x - 9;
+    var maxX = c.x + 1;
+    var minZ = c.z - 4.2;
+    var maxZ = c.z + 4.2;
+    var h = 6.4;
+    var wall = 0xc4a574;
+    var doorZ = c.z;
+    var gap0 = doorZ - 2.2;
+    var gap1 = doorZ + 2.2;
     var walls = [];
 
-    function solid(w, height, d, x, y, z, color) {
-      var mesh = box(w, height, d, color || wall);
+    function solid(w, height, d, x, y, z) {
+      var mesh = box(w, height, d, wall);
       mesh.position.set(x, y, z);
       mesh.userData.kind = 'building';
       mesh.userData.role = 'safehouse';
@@ -156,57 +518,115 @@
     var northLen = maxZ - gap1;
     solid(0.5, h, southLen, minX, h / 2, minZ + southLen / 2);
     solid(0.5, h, northLen, minX, h / 2, gap1 + northLen / 2);
-    var lintel = solid(0.5, 1.6, gap1 - gap0, minX, h - 0.8, cz);
-    solid(0.5, h, maxZ - minZ, maxX, h / 2, cz);
-    solid(maxX - minX, h, 0.5, cx, h / 2, minZ);
-    solid(maxX - minX, h, 0.5, cx, h / 2, maxZ);
-    var roof = solid(maxX - minX + 0.8, 0.35, maxZ - minZ + 0.8, cx, h + 0.18, cz, 0x6f513c);
+    solid(0.5, 1.5, gap1 - gap0, minX, h - 0.75, doorZ);
+    solid(0.5, h, maxZ - minZ, maxX, h / 2, c.z);
+    solid(maxX - minX, h, 0.5, c.x, h / 2, minZ);
+    solid(maxX - minX, h, 0.5, c.x, h / 2, maxZ);
+    var roof = solid(maxX - minX + 0.6, 0.3, maxZ - minZ + 0.6, c.x, h + 0.15, c.z);
     roof.userData.kind = 'roof';
-    roof.userData.surfaceY = h + 0.36;
+    roof.userData.surfaceY = h + 0.3;
     city.roofs.push(roof);
 
-    var floorMat = new T.Mesh(
+    var floor = new T.Mesh(
       new T.BoxGeometry(maxX - minX - 1.2, 0.08, maxZ - minZ - 1.2),
       new T.MeshLambertMaterial({ color: 0xd7c4a4 })
     );
-    floorMat.position.set(cx, 0.36, cz);
-    floorMat.userData.decorative = true;
-    scene.add(floorMat);
+    floor.position.set(c.x, 0.28, c.z);
+    floor.userData.decorative = true;
+    scene.add(floor);
 
-    var sign = box(3.4, 0.7, 0.12, 0xffe566);
-    sign.position.set(minX - 0.35, 3.2, cz);
+    var sign = labelPlane('SAFEHOUSE', 6.4, 1.2, '#f3d36b', '#1c2430');
+    sign.position.set(minX - 0.2, 4.6, doorZ);
+    sign.rotation.y = -Math.PI / 2;
     scene.add(sign);
 
     return {
-      spawn: { x: cx, y: 0.62, z: cz, yaw: -Math.PI / 2 },
-      floor: { minX: minX + 0.6, maxX: maxX - 0.6, minZ: minZ + 0.6, maxZ: maxZ - 0.6, y: 0.42 },
-      interior: { minX: minX + 0.4, maxX: maxX - 0.4, minZ: minZ + 0.4, maxZ: maxZ - 0.4, floorY: 0.42 },
+      spawn: { x: c.x - 3, y: 0.42, z: c.z, yaw: -Math.PI / 2 },
+      floor: { minX: minX + 0.7, maxX: maxX - 0.7, minZ: minZ + 0.7, maxZ: maxZ - 0.7, y: 0.36 },
+      interior: { minX: minX + 0.45, maxX: maxX - 0.45, minZ: minZ + 0.45, maxZ: maxZ - 0.45, floorY: 0.36 },
       keepOut: { minX: minX + 0.2, maxX: maxX - 0.2, minZ: minZ + 0.2, maxZ: maxZ - 0.2 },
       walls: walls,
-      park: new T.Vector3(minX - 3.4, 0.22, cz),
-      lintel: lintel
+      park: new T.Vector3(minX - 4.2, 0.22, doorZ)
     };
   }
 
-  function labelPlane(text, w, h) {
-    var canvas = document.createElement('canvas');
-    canvas.width = 256;
-    canvas.height = 64;
-    var g = canvas.getContext('2d');
-    g.fillStyle = '#ffe566';
-    g.fillRect(0, 0, 256, 64);
-    g.fillStyle = '#14315c';
-    g.font = '900 40px sans-serif';
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.fillText(text, 128, 34);
-    var tex = new T.CanvasTexture(canvas);
-    var mesh = new T.Mesh(
-      new T.PlaneGeometry(w, h),
-      new T.MeshBasicMaterial({ map: tex })
+  function buildGunShop(scene, city) {
+    var c = blockCenter(2, 2);
+    var minX = c.x - 1;
+    var maxX = c.x + 9;
+    var minZ = c.z - 4.4;
+    var maxZ = c.z + 4.4;
+    var h = 5.6;
+    var wall = 0x1d4e89;
+    var doorZ = c.z;
+    var gap0 = doorZ - 2.4;
+    var gap1 = doorZ + 2.4;
+    var walls = [];
+
+    function solid(w, height, d, x, y, z) {
+      var mesh = box(w, height, d, wall);
+      mesh.position.set(x, y, z);
+      mesh.userData.kind = 'building';
+      mesh.userData.role = 'gunshop';
+      scene.add(mesh);
+      city.buildings.push(mesh);
+      walls.push(mesh);
+      return mesh;
+    }
+
+    var southLen = gap0 - minZ;
+    var northLen = maxZ - gap1;
+    solid(0.45, h, maxZ - minZ, minX, h / 2, c.z);
+    solid(0.45, h, southLen, maxX, h / 2, minZ + southLen / 2);
+    solid(0.45, h, northLen, maxX, h / 2, gap1 + northLen / 2);
+    solid(0.45, 1.4, gap1 - gap0, maxX, h - 0.7, doorZ);
+    solid(maxX - minX, h, 0.45, c.x, h / 2, minZ);
+    solid(maxX - minX, h, 0.45, c.x, h / 2, maxZ);
+    var roof = solid(maxX - minX + 0.5, 0.28, maxZ - minZ + 0.5, c.x, h + 0.14, c.z);
+    roof.userData.kind = 'roof';
+    roof.userData.surfaceY = h + 0.28;
+    city.roofs.push(roof);
+
+    var floor = new T.Mesh(
+      new T.BoxGeometry(maxX - minX - 1.1, 0.08, maxZ - minZ - 1.1),
+      new T.MeshLambertMaterial({ color: 0x6b4428 })
     );
-    mesh.userData.decorative = true;
-    return mesh;
+    floor.position.set(c.x, 0.28, c.z);
+    floor.userData.decorative = true;
+    scene.add(floor);
+
+    var sign = labelPlane('GUNS', 5.6, 1.3, '#f3d36b', '#1c2430');
+    sign.position.set(maxX + 0.16, 4.4, doorZ);
+    sign.rotation.y = Math.PI / 2;
+    scene.add(sign);
+
+    var spots = [
+      { id: 'pistol', name: 'PISTOL', x: c.x + 6.2, z: c.z - 1.4 },
+      { id: 'shotgun', name: 'SHOTGUN', x: c.x + 6.2, z: c.z },
+      { id: 'rifle', name: 'RIFLE', x: c.x + 6.2, z: c.z + 1.4 }
+    ];
+    var guns = [];
+    var i;
+    for (i = 0; i < spots.length; i++) {
+      var spot = spots[i];
+      var stand = box(0.7, 0.85, 0.7, 0xf4f1ea);
+      stand.position.set(spot.x, 0.72, spot.z);
+      stand.userData.decorative = true;
+      scene.add(stand);
+      var prop = gunProp(spot.id);
+      prop.position.set(spot.x, 1.25, spot.z);
+      scene.add(prop);
+      var tag = labelPlane(spot.name, 1.6, 0.4, '#f3d36b', '#1c2430');
+      tag.position.set(spot.x, 1.85, spot.z);
+      scene.add(tag);
+      guns.push({ id: spot.id, x: spot.x, y: 1.25, z: spot.z, mesh: prop });
+    }
+
+    return {
+      floor: { minX: minX + 0.8, maxX: maxX - 0.8, minZ: minZ + 0.8, maxZ: maxZ - 0.8, y: 0.36 },
+      walls: walls,
+      guns: guns
+    };
   }
 
   function gunProp(kind) {
@@ -233,210 +653,92 @@
     return g;
   }
 
-  function buildGunShop(scene, city) {
-    var minX = 174;
-    var maxX = 192;
-    var minZ = 8;
-    var maxZ = 28;
-    var h = 6.2;
-    var wall = 0x1d4e89;
-    var cx = (minX + maxX) / 2;
-    var cz = 18;
-    var walls = [];
-    var doorZ = 18;
-    var gap0 = doorZ - 3.2;
-    var gap1 = doorZ + 3.2;
-
-    function solid(w, height, d, x, y, z, color) {
-      var mesh = box(w, height, d, color || wall);
-      mesh.position.set(x, y, z);
-      mesh.userData.kind = 'building';
-      mesh.userData.role = 'gunshop';
-      scene.add(mesh);
-      city.buildings.push(mesh);
-      walls.push(mesh);
-      return mesh;
-    }
-
-    var westSouth = gap0 - minZ;
-    var westNorth = maxZ - gap1;
-    solid(0.5, h, westSouth, minX, h / 2, minZ + westSouth / 2);
-    solid(0.5, h, westNorth, minX, h / 2, gap1 + westNorth / 2);
-    solid(0.5, 1.5, gap1 - gap0, minX, h - 0.75, doorZ);
-    solid(maxX - minX, h, 0.5, cx, h / 2, minZ);
-    solid(maxX - minX, h, 0.5, cx, h / 2, maxZ);
-    var southLen = gap0 - minZ;
-    var northLen = maxZ - gap1;
-    solid(0.5, h, southLen, maxX, h / 2, minZ + southLen / 2);
-    solid(0.5, h, northLen, maxX, h / 2, gap1 + northLen / 2);
-    solid(0.5, 1.5, gap1 - gap0, maxX, h - 0.75, doorZ);
-    var roof = solid(maxX - minX + 0.8, 0.35, maxZ - minZ + 0.8, cx, h + 0.18, (minZ + maxZ) / 2, 0x14315c);
-    roof.userData.kind = 'roof';
-    roof.userData.surfaceY = h + 0.36;
-    city.roofs.push(roof);
-
-    var floorMat = new T.Mesh(
-      new T.BoxGeometry(maxX - minX - 1.2, 0.08, maxZ - minZ - 1.2),
-      new T.MeshLambertMaterial({ color: 0x6b4428 })
-    );
-    floorMat.position.set(cx, 0.36, (minZ + maxZ) / 2);
-    floorMat.userData.decorative = true;
-    scene.add(floorMat);
-
-    var awning = box(1.4, 0.16, gap1 - gap0 + 0.4, 0xffe566);
-    awning.position.set(maxX + 0.7, 4.15, doorZ);
-    awning.userData.decorative = true;
-    scene.add(awning);
-
-    var sign = labelPlane('GUNS', 6.2, 1.45);
-    sign.position.set(maxX + 0.35, 5.05, doorZ);
-    sign.rotation.y = Math.PI / 2;
-    scene.add(sign);
-
-    var spots = [
-      { id: 'pistol', name: 'PISTOL', x: 188.4, z: 15.8 },
-      { id: 'shotgun', name: 'SHOTGUN', x: 187.2, z: 18 },
-      { id: 'rifle', name: 'RIFLE', x: 188.4, z: 20.2 }
-    ];
-    var guns = [];
-    var i;
-    for (i = 0; i < spots.length; i++) {
-      var spot = spots[i];
-      var stand = box(0.7, 0.85, 0.7, 0xfffdf6);
-      stand.position.set(spot.x, 0.78, spot.z);
-      stand.userData.decorative = true;
-      scene.add(stand);
-      var prop = gunProp(spot.id);
-      prop.position.set(spot.x, 1.28, spot.z);
-      prop.rotation.y = Math.PI / 2;
-      scene.add(prop);
-      var tag = labelPlane(spot.name, 1.5, 0.38);
-      tag.position.set(spot.x, 1.85, spot.z);
-      tag.rotation.y = Math.PI / 2;
-      scene.add(tag);
-      guns.push({ id: spot.id, x: spot.x, y: 1.28, z: spot.z, mesh: prop });
-    }
-
-    return {
-      floor: { minX: minX + 0.8, maxX: maxX - 0.8, minZ: minZ + 0.8, maxZ: maxZ - 0.8, y: 0.42 },
-      walls: walls,
-      guns: guns
-    };
-  }
-
   function buildBike(scene, park) {
     var bike = new T.Group();
     bike.name = 'motorcycle';
-    var body = box(0.38, 0.28, 1.35, 0xff5d8f);
-    body.position.set(0, 0.62, 0);
-    bike.add(body);
-    var seat = box(0.32, 0.1, 0.42, 0x1a1a1a);
-    seat.position.set(0, 0.8, -0.12);
-    bike.add(seat);
-    var tank = box(0.3, 0.16, 0.4, 0xffe566);
-    tank.position.set(0, 0.78, 0.28);
-    bike.add(tank);
-    function wheel(z) {
-      var w = new T.Mesh(
-        new T.CylinderGeometry(0.28, 0.28, 0.12, 10),
-        new T.MeshLambertMaterial({ color: 0x1c1c1c })
-      );
-      w.rotation.z = Math.PI / 2;
-      w.position.set(0, 0.28, z);
-      bike.add(w);
+
+    function part(w, h, d, color, x, y, z) {
+      var m = box(w, h, d, color);
+      m.position.set(x, y, z);
+      m.userData.decorative = true;
+      bike.add(m);
+      return m;
     }
-    wheel(0.48);
-    wheel(-0.48);
+
+    function cyl(r, len, color, x, y, z, rx, ry, rz) {
+      var m = new T.Mesh(
+        new T.CylinderGeometry(r, r, len, 12),
+        new T.MeshLambertMaterial({ color: color })
+      );
+      m.position.set(x, y, z);
+      m.rotation.set(rx || 0, ry || 0, rz || 0);
+      m.userData.decorative = true;
+      bike.add(m);
+      return m;
+    }
+
+    function wheel(z, name) {
+      var g = new T.Group();
+      g.name = name;
+      var tire = new T.Mesh(
+        new T.CylinderGeometry(0.5, 0.5, 0.2, 16),
+        new T.MeshLambertMaterial({ color: 0x161616 })
+      );
+      tire.rotation.z = Math.PI / 2;
+      g.add(tire);
+      var rim = new T.Mesh(
+        new T.CylinderGeometry(0.24, 0.24, 0.22, 10),
+        new T.MeshLambertMaterial({ color: 0xb7bcc2 })
+      );
+      rim.rotation.z = Math.PI / 2;
+      g.add(rim);
+      var hub = new T.Mesh(
+        new T.SphereGeometry(0.08, 8, 6),
+        new T.MeshLambertMaterial({ color: 0xeeeeee })
+      );
+      g.add(hub);
+      g.position.set(0, 0.5, z);
+      g.userData.spin = 0;
+      bike.add(g);
+      return g;
+    }
+
+    wheel(1.05, 'wheelF');
+    wheel(-0.95, 'wheelR');
+    part(0.46, 0.38, 0.62, 0x2a2d32, 0, 0.62, 0.05);
+    part(0.14, 0.1, 1.9, 0x1a1c20, 0, 0.72, 0.05);
+    part(0.4, 0.32, 0.7, 0xb4232a, 0, 0.98, 0.48);
+    part(0.36, 0.14, 0.62, 0x141414, 0, 0.96, -0.28);
+    part(0.26, 0.1, 0.78, 0x22262b, 0, 1.02, 1.02);
+    part(0.28, 0.1, 0.7, 0x22262b, 0, 0.98, -0.95);
+    cyl(0.045, 0.78, 0x9aa0a6, 0.12, 0.88, 0.82, 0.42, 0, 0);
+    cyl(0.045, 0.78, 0x9aa0a6, -0.12, 0.88, 0.82, 0.42, 0, 0);
+    part(0.78, 0.07, 0.07, 0x111111, 0, 1.22, 0.58);
+    cyl(0.04, 0.32, 0x111111, 0.32, 1.14, 0.68, 0.5, 0, 0);
+    cyl(0.04, 0.32, 0x111111, -0.32, 1.14, 0.68, 0.5, 0, 0);
+    cyl(0.055, 0.95, 0x8d9298, 0.32, 0.42, -0.35, Math.PI / 2, 0, 0);
+    part(0.08, 0.08, 0.16, 0x555, 0.32, 0.42, -0.82);
+
+    var head = new T.Mesh(
+      new T.SphereGeometry(0.13, 10, 8),
+      new T.MeshLambertMaterial({ color: 0xfff6d8, emissive: 0xfff1c2, emissiveIntensity: 0.85 })
+    );
+    head.position.set(0, 0.98, 1.28);
+    head.userData.decorative = true;
+    bike.add(head);
+
+    var tail = new T.Mesh(
+      new T.BoxGeometry(0.22, 0.1, 0.08),
+      new T.MeshLambertMaterial({ color: 0xff3344, emissive: 0xff2233, emissiveIntensity: 0.7 })
+    );
+    tail.position.set(0, 1.02, -1.22);
+    tail.userData.decorative = true;
+    bike.add(tail);
+
     bike.position.copy(park);
     scene.add(bike);
     return bike;
   }
 
-  function buildAirport(scene, city) {
-    var runway = box(110, 0.06, 10, 0x5c636c);
-    runway.position.set(95, 0.2, -112);
-    scene.add(runway);
-    var paint = box(70, 0.02, 0.35, 0xf4f1ea);
-    paint.position.set(95, 0.25, -112);
-    scene.add(paint);
-
-    var terminal = box(18, 5, 8, 0x7ec8ff);
-    terminal.position.set(36, 2.7, -112);
-    terminal.userData.kind = 'building';
-    scene.add(terminal);
-    city.buildings.push(terminal);
-
-    function plane(x, z, tint) {
-      var body = box(2.1, 1.6, 7.2, tint);
-      body.position.set(x, 0.8, z);
-      body.userData.kind = 'building';
-      scene.add(body);
-      city.buildings.push(body);
-      var wing = box(7.5, 0.12, 1.3, tint);
-      wing.position.set(x, 1.55, z);
-      scene.add(wing);
-      var tail = box(0.16, 1.4, 1.1, tint);
-      tail.position.set(x, 2.3, z - 2.8);
-      scene.add(tail);
-    }
-    plane(78, -108, 0xfffdf6);
-    plane(128, -116, 0xffd84a);
-    return { x: 95, z: -112 };
-  }
-
-  function buildPeds(scene) {
-    var spots = [
-      [40, -48], [66, -36], [100, 20], [124, 46],
-      [52, 62], [146, -20], [78, 74], [160, 8]
-    ];
-    var shirts = [0xff5d8f, 0x2f6fed, 0x19a15a, 0xff8a00, 0x7d5cff, 0xffd84a, 0x14b8c7, 0xfffdf6];
-    var list = [];
-    var i;
-    for (i = 0; i < spots.length; i++) {
-      var g = new T.Group();
-      var torso = box(0.38, 0.55, 0.22, shirts[i]);
-      torso.position.y = 0.85;
-      g.add(torso);
-      var head = new T.Mesh(
-        new T.SphereGeometry(0.16, 8, 6),
-        new T.MeshLambertMaterial({ color: 0xc68642 })
-      );
-      head.position.y = 1.28;
-      g.add(head);
-      var legs = box(0.28, 0.4, 0.16, 0x243e86);
-      legs.position.y = 0.38;
-      g.add(legs);
-      g.position.set(spots[i][0], 0.22, spots[i][1]);
-      scene.add(g);
-      list.push({ mesh: g, seed: i * 1.7 });
-    }
-    return list;
-  }
-
-  function stepPeds(list, dt, danger) {
-    var i;
-    for (i = 0; i < list.length; i++) {
-      var ped = list[i];
-      var x = ped.mesh.position.x;
-      var z = ped.mesh.position.z;
-      var dx = x - danger.x;
-      var dz = z - danger.z;
-      var dist = Math.sqrt(dx * dx + dz * dz) || 1;
-      if (dist < 18) {
-        x += (dx / dist) * 7 * dt;
-        z += (dz / dist) * 7 * dt;
-      } else {
-        x += Math.sin(performance.now() * 0.001 + ped.seed) * 0.6 * dt;
-      }
-      if (x < 12) x = 12;
-      if (x > 180) x = 180;
-      if (z < -100) z = -100;
-      if (z > 90) z = 90;
-      ped.mesh.position.x = x;
-      ped.mesh.position.y = 0.22;
-      ped.mesh.position.z = z;
-    }
-  }
-
-  window.GameMap = { dress: dress };
+  window.GameMap = { build: build };
 })();
