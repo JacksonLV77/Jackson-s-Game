@@ -33,15 +33,61 @@
     return x - Math.floor(x);
   }
 
+  var GEO = {};
+  var MAT = {};
+  function sharedGeo(w, h, d) {
+    var k = Math.round(w * 100) + 'x' + Math.round(h * 100) + 'x' + Math.round(d * 100);
+    var g = GEO[k];
+    if (!g) {
+      g = new T.BoxGeometry(w, h, d);
+      GEO[k] = g;
+    }
+    return g;
+  }
+  function sharedMat(color) {
+    var k = String(color);
+    var m = MAT[k];
+    if (!m) {
+      m = new T.MeshLambertMaterial({ color: color });
+      MAT[k] = m;
+    }
+    return m;
+  }
   function box(w, h, d, color) {
-    var mesh = new T.Mesh(
-      new T.BoxGeometry(w, h, d),
-      new T.MeshLambertMaterial({ color: color })
-    );
+    var mesh = new T.Mesh(sharedGeo(w, h, d), sharedMat(color));
     mesh.castShadow = false;
     mesh.receiveShadow = true;
     return mesh;
   }
+
+  var GLASS = null;
+  function glassMat() {
+    if (!GLASS) {
+      GLASS = new T.MeshLambertMaterial({
+        color: 0xffe2b0,
+        emissive: 0xffb85a,
+        emissiveIntensity: 0.5
+      });
+    }
+    return GLASS;
+  }
+
+  var KINDS = [
+    { id: 'bike', sign: 'BIKE MODS', bg: '#1c2430', fg: '#f3d36b' },
+    { id: 'grocery', sign: 'GROCERY', bg: '#1f6b45', fg: '#f4f1ea' },
+    { id: 'laundry', sign: 'LAUNDRY', bg: '#d8ecf5', fg: '#1c4d6e' },
+    { id: 'diner', sign: 'DINER', bg: '#c0392b', fg: '#fff6e8' },
+    { id: 'cafe', sign: 'CAFE', bg: '#6b3a2a', fg: '#f6e7c1' },
+    { id: 'clothes', sign: 'CLOTHES', bg: '#f3d36b', fg: '#1c2430' },
+    { id: 'arcade', sign: 'ARCADE', bg: '#24143a', fg: '#7dffe1' },
+    { id: 'gym', sign: 'GYM', bg: '#2c3138', fg: '#f4f1ea' },
+    { id: 'pawn', sign: 'PAWN', bg: '#f0c94a', fg: '#1c2430' },
+    { id: 'bank', sign: 'BANK', bg: '#1d4e89', fg: '#f4f1ea' },
+    { id: 'barber', sign: 'BARBER', bg: '#f4efe6', fg: '#2c241c' },
+    { id: 'liquor', sign: 'LIQUOR', bg: '#3a1d4e', fg: '#f3d36b' },
+    { id: 'pizza', sign: 'PIZZA', bg: '#a33b24', fg: '#fff4e0' },
+    { id: 'motel', sign: 'MOTEL', bg: '#6d3a5c', fg: '#f4f1ea' }
+  ];
 
   function build(scene) {
     var buildings = [];
@@ -68,12 +114,13 @@
     ground.userData.kind = 'ground';
     scene.add(ground);
 
+    var bag = { buildings: buildings, roofs: roofs, floors: [], rooms: [], stations: [], n: 0 };
     var blocks = [];
     var ix;
     var iz;
     for (ix = 0; ix < COLS; ix++) {
       for (iz = 0; iz < ROWS; iz++) {
-        blocks.push(addBlock(scene, buildings, roofs, ix, iz));
+        blocks.push(addBlock(scene, bag, ix, iz));
       }
     }
 
@@ -88,6 +135,7 @@
     var shop = buildGunShop(scene, cityBag);
     var bike = buildBike(scene, house.park);
     if (house.parkYaw) bike.rotation.y = house.parkYaw;
+    var peds = addCrowd(scene);
 
     var vertical = [];
     var horizontal = [];
@@ -104,15 +152,21 @@
       spawn: house.spawn,
       floor: { minX: minX, maxX: maxX, minZ: minZ, maxZ: maxZ, y: 0.22 },
       safeFloor: house.floor,
-      floors: house.floors,
+      floors: house.floors.concat(bag.floors),
       interior: house.interior,
+      rooms: [house.interior, shop.room].concat(bag.rooms),
+      stations: (house.stations || []).concat(bag.stations),
       safeWalls: house.walls,
       keepOut: house.keepOut,
       shop: shop,
       bike: bike,
       bikePark: house.park.clone(),
       showcase: { x: roadX(2), z: roadZ(2) },
-      step: function (dt) { stepSignals(signals, dt); stepLamps(lights, dt); }
+      step: function (dt) {
+        stepSignals(signals, dt);
+        stepLamps(lights, dt);
+        stepPeds(peds, dt);
+      }
     };
   }
 
@@ -199,63 +253,186 @@
     }
   }
 
-  function addBlock(scene, buildings, roofs, ix, iz) {
+  function addBlock(scene, bag, ix, iz) {
     var c = blockCenter(ix, iz);
-    var lot = CELL - ROAD - 1.2;
-    var walk = box(lot, 0.12, lot, 0xb7b1a4);
-    walk.position.set(c.x, 0.12, c.z);
+    var span = CELL - ROAD - 0.3;
+    var walk = box(span, 0.1, span, 0xb7b1a4);
+    walk.position.set(c.x, 0.1, c.z);
     walk.userData.decorative = true;
     scene.add(walk);
 
     if ((ix === 3 && iz === 2) || (ix === 2 && iz === 2)) {
-      return { x: c.x, z: c.z, w: lot, d: lot, special: true };
+      return { x: c.x, z: c.z, w: span, d: span, special: true };
     }
     if (ix === 1 && iz === 2) {
-      addLot(scene, buildings, c.x, c.z, lot);
-      return { x: c.x, z: c.z, w: lot, d: lot, lot: true };
+      addLot(scene, bag.buildings, c.x, c.z, span);
+      return { x: c.x, z: c.z, w: span, d: span, lot: true };
     }
 
-    var gap = 3.2;
-    var depth = (lot - gap) / 2;
-    var hA = 5 + Math.floor(hash(ix * 19 + iz * 7) * 9);
-    var hB = 4 + Math.floor(hash(ix * 3 + iz * 13 + 2) * 7);
+    var curb = (CELL - ROAD) / 2;
+    var frontWalk = 4.15;
+    var depth = 6.35;
+    var width = (CELL - ROAD) - 6.1;
+    var zSouth = c.z - curb + frontWalk + depth / 2;
+    var zNorth = c.z + curb - frontWalk - depth / 2;
+    var hA = 5.1 + Math.floor(hash(ix * 19 + iz * 7) * 5);
+    var hB = 4.7 + Math.floor(hash(ix * 3 + iz * 13 + 2) * 4);
     var colorA = WALL_COLORS[Math.floor(hash(ix + iz * 5) * WALL_COLORS.length)];
     var colorB = WALL_COLORS[Math.floor(hash(ix * 9 + iz + 4) * WALL_COLORS.length)];
-    addShop(scene, buildings, roofs, c.x, c.z - (gap / 2 + depth / 2), lot - 1.4, depth - 0.4, hA, colorA, SIGNS[(ix + iz * 3) % SIGNS.length], 1);
-    addShop(scene, buildings, roofs, c.x, c.z + (gap / 2 + depth / 2), lot - 1.4, depth - 0.4, hB, colorB, SIGNS[(ix * 2 + iz + 1) % SIGNS.length], -1);
-    return { x: c.x, z: c.z, w: lot, d: lot };
+    addEnterable(scene, bag, c.x, zSouth, width, depth, hA, colorA, -1);
+    addEnterable(scene, bag, c.x, zNorth, width, depth, hB, colorB, 1);
+    return { x: c.x, z: c.z, w: span, d: span };
   }
 
-  function addShop(scene, buildings, roofs, x, z, w, d, h, color, label, face) {
-    var mesh = box(w, h, d, color);
-    mesh.position.set(x, h / 2, z);
-    mesh.userData.kind = 'building';
-    scene.add(mesh);
-    buildings.push(mesh);
-    var roof = box(w + 0.4, 0.28, d + 0.4, 0x4a4038);
-    roof.position.set(x, h + 0.14, z);
+  function addEnterable(scene, bag, x, z, w, d, h, color, face) {
+    var kind = KINDS[bag.n % KINDS.length];
+    bag.n += 1;
+    var tw = 0.38;
+    var doorW = 2.45;
+    var doorH = 3.15;
+    var buildings = bag.buildings;
+    var sideLen = (w - doorW) / 2;
+    var frontZ = z + face * (d / 2 - tw / 2);
+    var backZ = z - face * (d / 2 - tw / 2);
+
+    function wall(ww, hh, dd, px, py, pz) {
+      var mesh = box(ww, hh, dd, color);
+      mesh.position.set(px, py, pz);
+      mesh.userData.kind = 'building';
+      scene.add(mesh);
+      buildings.push(mesh);
+      return mesh;
+    }
+
+    wall(tw, h, d, x - w / 2 + tw / 2, h / 2, z);
+    wall(tw, h, d, x + w / 2 - tw / 2, h / 2, z);
+    wall(w - tw * 2, h, tw, x, h / 2, backZ);
+    wall(sideLen, h, tw, x - doorW / 2 - sideLen / 2, h / 2, frontZ);
+    wall(sideLen, h, tw, x + doorW / 2 + sideLen / 2, h / 2, frontZ);
+    if (h - doorH > 0.25) wall(doorW, h - doorH, tw, x, doorH + (h - doorH) / 2, frontZ);
+
+    var roof = wall(w + 0.35, 0.28, d + 0.35, x, h + 0.14, z);
     roof.userData.kind = 'roof';
     roof.userData.surfaceY = h + 0.28;
-    scene.add(roof);
-    roofs.push(roof);
-    buildings.push(roof);
+    bag.roofs.push(roof);
 
-    var sign = labelPlane(label, Math.min(w * 0.72, 8), 1.15, '#1c2430', '#f3d36b');
-    sign.position.set(x, h * 0.72, z + face * (d / 2 + 0.08));
+    function decor(ww, hh, dd, col, px, py, pz) {
+      var mesh = box(ww, hh, dd, col);
+      mesh.position.set(px, py, pz);
+      mesh.userData.decorative = true;
+      scene.add(mesh);
+      return mesh;
+    }
+
+    var floorY = 0.3;
+    var ceilY = 3.32;
+    decor(w - 1.05, 0.08, d - 1.05, 0x8d6848, x, floorY - 0.02, z);
+    var ceil = decor(w - 1.15, 0.08, d - 1.15, 0xf6f1e8, x, ceilY, z);
+    ceil.material = ceil.material.clone();
+    ceil.material.emissive = new T.Color(0xffe6c2);
+    ceil.material.emissiveIntensity = 0.28;
+    decor(w - 1.3, 2.5, 0.08, 0xe7d8c4, x, 1.45, backZ - face * 0.12);
+
+    var sign = labelPlane(kind.sign, Math.min(w * 0.62, 7.2), 1.05, kind.bg, kind.fg);
+    sign.position.set(x, doorH + 0.7, frontZ + face * 0.28);
     if (face < 0) sign.rotation.y = Math.PI;
     scene.add(sign);
+    var awning = decor(Math.min(w * 0.55, 6.4), 0.12, 1.15, 0xc0392b, x, doorH + 0.15, frontZ + face * 0.7);
+    awning.position.z = frontZ + face * 0.62;
+    var pane = new T.Mesh(sharedGeo(0.85, 1.15, 0.06), glassMat());
+    pane.position.set(x - doorW / 2 - 1.15, 1.85, frontZ + face * 0.08);
+    pane.userData.decorative = true;
+    scene.add(pane);
+    var paneB = pane.clone();
+    paneB.position.x = x + doorW / 2 + 1.15;
+    scene.add(paneB);
 
-    var awning = box(Math.min(w * 0.8, 8.5), 0.12, 1.3, 0xc0392b);
-    awning.position.set(x, h * 0.55, z + face * (d / 2 + 0.55));
-    awning.userData.decorative = true;
-    scene.add(awning);
+    var back = z - face * (d * 0.22);
+    var stand = back + face * 1.2;
+    furnishShop(decor, kind.id, x, z, w, d, face, floorY, back);
 
-    var winY;
-    for (winY = 1.6; winY < h - 1.2; winY += 2.1) {
-      var glass = box(w * 0.55, 0.9, 0.08, 0x9fd0de);
-      glass.position.set(x, winY, z + face * (d / 2 + 0.02));
-      glass.userData.decorative = true;
-      scene.add(glass);
+    bag.floors.push({
+      minX: x - w / 2 + 0.55,
+      maxX: x + w / 2 - 0.55,
+      minZ: z - d / 2 + 0.55,
+      maxZ: z + d / 2 - 0.55,
+      y: floorY
+    });
+    bag.rooms.push({
+      minX: x - w / 2 + 0.55,
+      maxX: x + w / 2 - 0.55,
+      minZ: z - d / 2 + 0.55,
+      maxZ: z + d / 2 - 0.55,
+      floorY: floorY,
+      ceilingY: ceilY
+    });
+
+    if (kind.id === 'grocery') {
+      bag.stations.push({ x: x - 1.35, z: stand, kind: 'snack', label: 'Snack — sprint' });
+      bag.stations.push({ x: x, z: stand, kind: 'drink', label: 'Drink — high jump' });
+      bag.stations.push({ x: x + 1.35, z: stand, kind: 'meds', label: 'Meds — heal' });
+    } else if (kind.id === 'bike') {
+      bag.stations.push({ x: x - 1.7, z: stand, kind: 'paint', label: 'Paint the bike' });
+      bag.stations.push({ x: x - 0.55, z: stand, kind: 'rims', label: 'Change the rims' });
+      bag.stations.push({ x: x + 0.55, z: stand, kind: 'turbo', label: 'Fit a turbo' });
+      bag.stations.push({ x: x + 1.7, z: stand, kind: 'neon', label: 'Neon underglow' });
+    } else {
+      bag.stations.push({ x: x, z: stand, kind: kind.id, label: kind.sign });
+    }
+  }
+
+  function furnishShop(decor, id, x, z, w, d, face, floorY, back) {
+    var y = floorY;
+    if (id === 'grocery' || id === 'liquor') {
+      decor(w * 0.62, 1.15, 0.5, 0xd7c4a1, x, y + 0.62, back);
+      decor(0.62, 1.55, 0.5, 0xd5e7ef, x - w * 0.28, y + 0.82, z);
+      decor(0.62, 1.55, 0.5, 0xc5d5ef, x + w * 0.28, y + 0.82, z);
+    } else if (id === 'bike') {
+      decor(w * 0.5, 0.9, 0.7, 0x3a414a, x, y + 0.5, back);
+      decor(1.1, 0.55, 0.45, 0xf3d36b, x - 1.5, y + 0.9, back);
+      decor(0.35, 0.7, 1.3, 0x22262b, x + w * 0.3, y + 0.4, z + face * 0.4);
+    } else if (id === 'laundry') {
+      decor(0.7, 1.15, 0.7, 0xe8f4fb, x - 1.3, y + 0.62, back);
+      decor(0.7, 1.15, 0.7, 0xd5e4ee, x, y + 0.62, back);
+      decor(0.7, 1.15, 0.7, 0xc5d8e6, x + 1.3, y + 0.62, back);
+      decor(1.4, 0.85, 0.55, 0xf7f4ee, x, y + 0.48, z + face * 0.8);
+    } else if (id === 'diner' || id === 'pizza' || id === 'cafe') {
+      decor(1.3, 0.75, 0.7, 0xc0392b, x - 1.2, y + 0.42, z);
+      decor(1.3, 0.75, 0.7, 0xc0392b, x + 1.2, y + 0.42, z);
+      decor(0.35, 0.45, 0.35, 0xf4efe6, x - 1.2, y + 0.95, z - 0.55);
+      decor(0.35, 0.45, 0.35, 0xf4efe6, x + 1.2, y + 0.95, z + 0.55);
+      decor(w * 0.45, 1.05, 0.45, 0x6b3a2a, x, y + 0.58, back);
+    } else if (id === 'clothes') {
+      decor(0.45, 1.7, 0.35, 0xf3d36b, x - 1.4, y + 0.9, back);
+      decor(0.45, 1.7, 0.35, 0x2f6fad, x, y + 0.9, back);
+      decor(0.45, 1.7, 0.35, 0xc23b3b, x + 1.4, y + 0.9, back);
+      decor(1.6, 0.9, 0.5, 0xe7e0d4, x, y + 0.5, z);
+    } else if (id === 'arcade') {
+      decor(0.7, 1.45, 0.45, 0x24143a, x - 1.3, y + 0.78, back);
+      decor(0.7, 1.45, 0.45, 0x1a3a4a, x, y + 0.78, back);
+      decor(0.7, 1.45, 0.45, 0x3a1a38, x + 1.3, y + 0.78, back);
+    } else if (id === 'gym') {
+      decor(1.6, 0.35, 0.5, 0x2c3138, x, y + 0.7, z);
+      decor(0.2, 1.3, 0.2, 0x888888, x - 0.55, y + 0.7, z);
+      decor(0.2, 1.3, 0.2, 0x888888, x + 0.55, y + 0.7, z);
+      decor(1.2, 0.2, 0.35, 0x111111, x, y + 1.35, z);
+    } else if (id === 'pawn') {
+      decor(w * 0.5, 0.9, 0.5, 0x8a6a32, x, y + 0.5, back);
+      decor(0.35, 0.35, 0.35, 0xf0c94a, x - 0.4, y + 1.1, back);
+      decor(0.45, 0.25, 0.3, 0xc23b3b, x + 0.45, y + 1.05, back);
+    } else if (id === 'bank') {
+      decor(w * 0.55, 1.15, 0.4, 0x1d4e89, x, y + 0.62, back);
+      decor(0.9, 0.55, 0.7, 0xd8d2c6, x, y + 0.32, z + face * 0.3);
+    } else if (id === 'barber') {
+      decor(0.7, 0.5, 0.7, 0x6b3a2a, x, y + 0.3, z);
+      decor(0.55, 1.15, 0.15, 0xd8dde2, x, y + 1.15, back);
+      decor(1.3, 0.8, 0.4, 0xf4efe6, x - 1.3, y + 0.45, back);
+    } else if (id === 'motel') {
+      decor(1.8, 0.45, 1.05, 0x6a4030, x, y + 0.28, back);
+      decor(1.85, 0.16, 1.1, 0xe7e0d4, x, y + 0.55, back);
+      decor(0.4, 0.45, 0.4, 0x5c4334, x + 1.2, y + 0.28, z);
+    } else {
+      decor(1.2, 0.8, 0.5, 0x6b5344, x, y + 0.45, back);
     }
   }
 
@@ -552,6 +729,7 @@
 
     function solid(w, height, d, x, y, z, color) {
       var mesh = box(w, height, d, color == null ? siding : color);
+      mesh.material = mesh.material.clone();
       mesh.position.set(x, y, z);
       mesh.userData.kind = 'building';
       mesh.userData.role = 'house';
@@ -571,6 +749,7 @@
 
     function glowBox(w, height, d, color, emissive, x, y, z) {
       var mesh = decor(w, height, d, color, x, y, z);
+      mesh.material = mesh.material.clone();
       mesh.material.emissive = new T.Color(emissive);
       mesh.material.emissiveIntensity = 0.65;
       return mesh;
@@ -638,9 +817,39 @@
     decor(0.42, 0.2, roofLen, 0x4a2c22, midX, ridgeY + 0.02, midZ);
     decor(0.16, 0.22, roofLen, trimC, westX - eave, H - 0.02, midZ);
     decor(0.16, 0.22, roofLen, trimC, eastX + eave, H - 0.02, midZ);
-    decor(0.22, 0.16, (eastX - westX) + 1.5, trimC, midX, H - 0.02, southZ - 0.55);
-    decor(0.22, 0.16, (eastX - westX) + 1.5, trimC, midX, H - 0.02, northZ + 0.55);
-    decor(0.62, 2.15, 0.62, 0x6d5348, midX + 1.4, ridgeY + 0.55, southZ + 2.4);
+    decor((eastX - westX) + 1.4, 0.18, 0.22, trimC, midX, H + 0.04, southZ - 0.48);
+    decor((eastX - westX) + 1.4, 0.18, 0.22, trimC, midX, H + 0.04, northZ + 0.48);
+    decor(0.62, 1.55, 0.62, 0x6d5348, midX + 1.5, ridgeY + 0.4, midZ);
+    (function sealGables() {
+      var gableMat = sharedMat(siding).clone();
+      gableMat.side = T.DoubleSide;
+      function seal(gz) {
+        var shape = new T.Shape();
+        var left = westX - 0.02;
+        var right = eastX + 0.02;
+        var base = H - 0.02;
+        var peak = ridgeY + 0.04;
+        shape.moveTo(left, base);
+        shape.lineTo(midX, peak);
+        shape.lineTo(right, base);
+        shape.closePath();
+        var cap = new T.Mesh(new T.ShapeGeometry(shape), gableMat);
+        cap.position.set(0, 0, gz);
+        cap.userData.decorative = true;
+        scene.add(cap);
+        function slopeTrim(sign) {
+          var trim = new T.Mesh(sharedGeo(slope + 0.05, 0.16, 0.22), sharedMat(trimC));
+          trim.position.set(midX + sign * run / 2, H + rise / 2 + 0.06, gz);
+          trim.rotation.z = -sign * pitch;
+          trim.userData.decorative = true;
+          scene.add(trim);
+        }
+        slopeTrim(-1);
+        slopeTrim(1);
+      }
+      seal(southZ - 0.2);
+      seal(northZ + 0.2);
+    })();
 
     var winY = 1.85;
     function windowX(x, z, face) {
@@ -781,6 +990,10 @@
       },
       keepOut: { minX: westX, maxX: eastX, minZ: southZ, maxZ: northZ },
       walls: walls,
+      stations: [
+        { x: bedX, z: bedZc, kind: 'rest', label: 'Rest on the bed' },
+        { x: eastX - 0.85, z: southZ + 3.15, kind: 'wardrobe', label: 'Open the wardrobe' }
+      ],
       park: new T.Vector3(midX - 0.3, 0.22, northZ + 2.45),
       parkYaw: -Math.PI / 2
     };
@@ -801,6 +1014,7 @@
 
     function solid(w, height, d, x, y, z) {
       var mesh = box(w, height, d, wall);
+      mesh.material = mesh.material.clone();
       mesh.position.set(x, y, z);
       mesh.userData.kind = 'building';
       mesh.userData.role = 'gunshop';
@@ -858,8 +1072,21 @@
       guns.push({ id: spot.id, x: spot.x, y: 1.25, z: spot.z, mesh: prop });
     }
 
+    var counter = box(2.4, 0.9, 0.55, 0x1a3048);
+    counter.position.set(c.x - 1.2, 0.75, c.z + 2.4);
+    counter.userData.decorative = true;
+    scene.add(counter);
+    var ceil = box(maxX - minX - 1.3, 0.08, maxZ - minZ - 1.3, 0xf4efe6);
+    ceil.position.set(c.x, 3.3, c.z);
+    ceil.material = ceil.material.clone();
+    ceil.material.emissive = new T.Color(0xffe6c2);
+    ceil.material.emissiveIntensity = 0.25;
+    ceil.userData.decorative = true;
+    scene.add(ceil);
+
     return {
       floor: { minX: minX + 0.8, maxX: maxX - 0.8, minZ: minZ + 0.8, maxZ: maxZ - 0.8, y: 0.36 },
+      room: { minX: minX + 0.7, maxX: maxX - 0.7, minZ: minZ + 0.7, maxZ: maxZ - 0.7, floorY: 0.36, ceilingY: 3.28 },
       walls: walls,
       guns: guns
     };
@@ -927,6 +1154,8 @@
         new T.MeshLambertMaterial({ color: 0xb7bcc2 })
       );
       rim.rotation.z = Math.PI / 2;
+      rim.material = rim.material.clone();
+      rim.userData.rim = 1;
       g.add(rim);
       var hub = new T.Mesh(
         new T.SphereGeometry(0.08, 8, 6),
@@ -943,7 +1172,18 @@
     wheel(-0.95, 'wheelR');
     part(0.46, 0.38, 0.62, 0x2a2d32, 0, 0.62, 0.05);
     part(0.14, 0.1, 1.9, 0x1a1c20, 0, 0.72, 0.05);
-    part(0.4, 0.32, 0.7, 0xb4232a, 0, 0.98, 0.48);
+    var tank = part(0.4, 0.32, 0.7, 0xb4232a, 0, 0.98, 0.48);
+    tank.material = tank.material.clone();
+    tank.userData.paint = 1;
+    var neon = new T.Mesh(
+      sharedGeo(0.72, 0.05, 1.55),
+      new T.MeshLambertMaterial({ color: 0x111111, emissive: 0x000000, emissiveIntensity: 1 })
+    );
+    neon.position.set(0, 0.16, 0.05);
+    neon.userData.neon = 1;
+    neon.visible = false;
+    bike.add(neon);
+    bike.userData.turbo = 1;
     part(0.36, 0.14, 0.62, 0x141414, 0, 0.96, -0.28);
     part(0.26, 0.1, 0.78, 0x22262b, 0, 1.02, 1.02);
     part(0.28, 0.1, 0.7, 0x22262b, 0, 0.98, -0.95);
@@ -974,6 +1214,127 @@
     bike.position.copy(park);
     scene.add(bike);
     return bike;
+  }
+
+  var SHIRTS = [0xc23b3b, 0x2f6fad, 0xf2f2f2, 0x2e8b57, 0xf0c94a, 0x6b3a8a, 0xe07a3d, 0x1c2430];
+  var PANTS = [0x243044, 0x3d4a6b, 0x5a4636, 0x222222];
+  var SKINS = [0xf1c7a2, 0xd9a679, 0x8d5a3c, 0x5a3828];
+
+  function addCrowd(scene) {
+    var peds = [];
+    var ix;
+    var iz;
+    var n = 0;
+    var pathHalf = (CELL - ROAD) / 2 - 1.65;
+    for (ix = 0; ix < COLS; ix++) {
+      for (iz = 0; iz < ROWS; iz++) {
+        var c = blockCenter(ix, iz);
+        var pts = [
+          { x: c.x - pathHalf, z: c.z - pathHalf },
+          { x: c.x + pathHalf, z: c.z - pathHalf },
+          { x: c.x + pathHalf, z: c.z + pathHalf },
+          { x: c.x - pathHalf, z: c.z + pathHalf }
+        ];
+        var k;
+        for (k = 0; k < 3; k++) {
+          var flip = (n + k) % 2 === 1;
+          var loop = flip ? [pts[0], pts[3], pts[2], pts[1]] : pts;
+          peds.push(makePed(scene, loop, n));
+          n += 1;
+        }
+      }
+    }
+    return peds;
+  }
+
+  function makePed(scene, pts, n) {
+    var shirt = SHIRTS[n % SHIRTS.length];
+    var pants = PANTS[Math.floor(n / 3) % PANTS.length];
+    var skin = SKINS[n % SKINS.length];
+    var g = new T.Group();
+    function limb(name, w, h, d, color, x, y) {
+      var pivot = new T.Group();
+      pivot.name = name;
+      pivot.position.set(x, y, 0);
+      var mesh = new T.Mesh(sharedGeo(w, h, d), sharedMat(color));
+      mesh.position.y = -h / 2;
+      mesh.userData.decorative = true;
+      pivot.add(mesh);
+      g.add(pivot);
+      return pivot;
+    }
+    var torso = new T.Mesh(sharedGeo(0.46, 0.52, 0.24), sharedMat(shirt));
+    torso.position.y = 1.28;
+    torso.userData.decorative = true;
+    g.add(torso);
+    var head = new T.Mesh(sharedGeo(0.26, 0.26, 0.26), sharedMat(skin));
+    head.position.y = 1.68;
+    head.userData.decorative = true;
+    g.add(head);
+    if (n % 4 === 0) {
+      var cap = new T.Mesh(sharedGeo(0.3, 0.1, 0.3), sharedMat(shirt));
+      cap.position.y = 1.84;
+      cap.userData.decorative = true;
+      g.add(cap);
+    }
+    var hip = new T.Mesh(sharedGeo(0.4, 0.2, 0.22), sharedMat(pants));
+    hip.position.y = 0.96;
+    hip.userData.decorative = true;
+    g.add(hip);
+    var legL = limb('legL', 0.15, 0.52, 0.15, pants, -0.1, 0.86);
+    var legR = limb('legR', 0.15, 0.52, 0.15, pants, 0.1, 0.86);
+    var armL = limb('armL', 0.12, 0.46, 0.12, shirt, -0.3, 1.42);
+    var armR = limb('armR', 0.12, 0.46, 0.12, shirt, 0.3, 1.42);
+    var side = Math.sqrt(Math.pow(pts[1].x - pts[0].x, 2) + Math.pow(pts[1].z - pts[0].z, 2));
+    var start = hash(n * 17 + 3) * 4;
+    var legI = Math.floor(start) % 4;
+    g.position.y = 0.22;
+    g.userData.ped = 1;
+    g.traverse(function (obj) { obj.userData.decorative = true; obj.castShadow = false; });
+    scene.add(g);
+    return {
+      group: g,
+      pts: pts,
+      legI: legI,
+      along: (start - legI) * side,
+      speed: 1.55 + hash(n * 9 + 1) * 0.9,
+      phase: hash(n * 5) * Math.PI * 2,
+      legL: legL,
+      legR: legR,
+      armL: armL,
+      armR: armR
+    };
+  }
+
+  function stepPeds(peds, dt) {
+    var i;
+    for (i = 0; i < peds.length; i++) {
+      var p = peds[i];
+      p.phase += dt * p.speed * 3.4;
+      var swing = Math.sin(p.phase);
+      p.legL.rotation.x = swing * 0.75;
+      p.legR.rotation.x = -swing * 0.75;
+      p.armL.rotation.x = -swing * 0.5;
+      p.armR.rotation.x = swing * 0.5;
+      var a = p.pts[p.legI];
+      var b = p.pts[(p.legI + 1) % p.pts.length];
+      var dx = b.x - a.x;
+      var dz = b.z - a.z;
+      var len = Math.sqrt(dx * dx + dz * dz) || 1;
+      p.along += p.speed * dt;
+      if (p.along >= len) {
+        p.along -= len;
+        p.legI = (p.legI + 1) % p.pts.length;
+        a = p.pts[p.legI];
+        b = p.pts[(p.legI + 1) % p.pts.length];
+        dx = b.x - a.x;
+        dz = b.z - a.z;
+        len = Math.sqrt(dx * dx + dz * dz) || 1;
+      }
+      var t = p.along / len;
+      p.group.position.set(a.x + dx * t, 0.22 + Math.abs(swing) * 0.04, a.z + dz * t);
+      p.group.rotation.y = Math.atan2(dx, dz);
+    }
   }
 
   window.GameMap = { build: build };
