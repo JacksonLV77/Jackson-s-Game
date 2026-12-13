@@ -1510,6 +1510,19 @@
       var on = !(world.bike.userData.turbo > 1);
       world.bike.userData.turbo = on ? 1.35 : 1;
       popup(on ? 'Turbo fitted' : 'Turbo off', '#f3d36b');
+    } else if (kind === 'crew') {
+      var mate = st.mate;
+      if (!mate) return;
+      if (!mate.following) {
+        mate.following = true;
+        popup(mate.lines[mate.lineI], '#8fd18a');
+        st.label = 'Dismiss ' + mate.name;
+      } else {
+        mate.following = false;
+        popup(mate.name + ' heads home', '#f4efe6');
+        st.label = 'Talk to ' + mate.name;
+      }
+      mate.lineI = (mate.lineI + 1) % mate.lines.length;
     } else if (kind === 'neon') {
       neonI = (neonI + 1) % NEONS.length;
       var hex = NEONS[neonI];
@@ -1848,6 +1861,93 @@
   }
   document.getElementById('respawnBtn').addEventListener('click', function () { respawnJJ(); });
 
+  function nearestCop(from, range) {
+    var best = null;
+    var bestD = range * range;
+    function scan(list) {
+      var i;
+      for (i = 0; i < list.length; i++) {
+        var unit = list[i];
+        if (!unit.shown) continue;
+        var dx = unit.mesh.position.x - from.x;
+        var dz = unit.mesh.position.z - from.z;
+        var d = dx * dx + dz * dz;
+        if (d < bestD) { bestD = d; best = unit; }
+      }
+    }
+    scan(copPool);
+    scan(cruiserPool);
+    return best;
+  }
+
+  function stepCrew(dt) {
+    var crew = world.crew || [];
+    var i;
+    for (i = 0; i < crew.length; i++) {
+      var mate = crew[i];
+      var g = mate.group;
+      mate.phase += dt * 2.2;
+      var sway = Math.sin(mate.phase);
+      if (mate.armL) mate.armL.rotation.x = sway * 0.2;
+      if (mate.armR) mate.armR.rotation.x = -sway * 0.2;
+      var tx = mate.homeX;
+      var tz = mate.homeZ;
+      var face = Math.PI / 2;
+      if (mate.following && !currentRoom()) {
+        var back = 2.3 + i * 0.15;
+        var side = (i - 1.5) * 0.85;
+        var fx = Math.sin(player.yaw);
+        var fz = Math.cos(player.yaw);
+        tx = player.position.x - fx * back + Math.cos(player.yaw) * side;
+        tz = player.position.z - fz * back - Math.sin(player.yaw) * side;
+        face = player.yaw;
+      }
+      var dx = tx - g.position.x;
+      var dz = tz - g.position.z;
+      var len = Math.sqrt(dx * dx + dz * dz) || 0;
+      if (len > 0.35) {
+        var step = Math.min(len, (mate.following ? 8 : 6) * dt);
+        g.position.x += dx / len * step;
+        g.position.z += dz / len * step;
+        g.position.y = 0.35;
+        window.CityCollide.collide(g.position, 0.4, city.buildings);
+        g.position.y = 0.22;
+        g.rotation.y = Math.atan2(dx, dz);
+        var walk = Math.sin(mate.phase * 2.4);
+        if (mate.legL) mate.legL.rotation.x = walk * 0.7;
+        if (mate.legR) mate.legR.rotation.x = -walk * 0.7;
+      } else {
+        g.rotation.y = face;
+        if (mate.legL) mate.legL.rotation.x = 0;
+        if (mate.legR) mate.legR.rotation.x = 0;
+      }
+      var stations = world.stations || [];
+      var s;
+      for (s = 0; s < stations.length; s++) {
+        if (stations[s].mate === mate) {
+          stations[s].x = g.position.x;
+          stations[s].z = g.position.z;
+        }
+      }
+      var pdx = player.position.x - g.position.x;
+      var pdz = player.position.z - g.position.z;
+      if (mate.tag) mate.tag.visible = playing && (pdx * pdx + pdz * pdz) < 64;
+      mate.cd -= dt;
+      if (mate.following && wanted > 0 && !wasted && mate.cd <= 0) {
+        var cop = nearestCop(g.position, 16);
+        if (cop) {
+          mate.cd = 0.9;
+          addShot(g.position.x, 1.35, g.position.z, cop.mesh.position.x, 1.2, cop.mesh.position.z, 0x9dff6a);
+          cop.hp -= 16;
+          if (cop.hp <= 0) {
+            cop.shown = false;
+            cop.mesh.visible = false;
+          }
+        }
+      }
+    }
+  }
+
   function update(dt) {
     if (world.focus) {
       world.focus.x = player.position.x;
@@ -2053,6 +2153,7 @@
       }
     }
     stepCops(dt);
+    stepCrew(dt);
     syncWanted();
     if (hpTextEl) hpTextEl.textContent = String(playerHp);
     if (hpFillEl) hpFillEl.style.width = ((playerHp / maxHp) * 100) + '%';

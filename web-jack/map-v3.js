@@ -141,7 +141,7 @@
     ground.userData.kind = 'ground';
     scene.add(ground);
 
-    var bag = { buildings: buildings, roofs: roofs, floors: [], rooms: [], stations: [], markers: [], fillers: [], n: 0 };
+    var bag = { buildings: buildings, roofs: roofs, floors: [], rooms: [], stations: [], markers: [], fillers: [], roofBits: [], n: 0, crew: [] };
     var blocks = [];
     var ix;
     var iz;
@@ -152,6 +152,7 @@
     }
 
     flushFillers(scene, bag.fillers);
+    flushRoofBits(scene, bag.roofBits);
     addCurbs(scene);
     var lights = addStreetlights(scene);
     var signals = addSignals(scene);
@@ -199,6 +200,7 @@
       ]),
       peds: peds,
       traffic: traffic,
+      crew: bag.crew,
       focus: { x: 0, z: 0, active: false },
       step: function (dt) {
         stepSignals(signals, dt);
@@ -330,11 +332,24 @@
     walk.userData.decorative = true;
     scene.add(walk);
     var rec = { x: c.x, z: c.z, w: span, d: span, district: kind };
-    if ((ix === 3 && iz === 1) || (ix === 4 && iz === 1)) return rec;
+    if (ix === 3 && iz === 1) return rec;
+    if (ix === 4 && iz === 1) {
+      addHouseBox(scene, bag, c.x, c.z - 8.2, 8.2, 4.5, 3.35, 0xd8c7a2, true);
+      addHouseBox(scene, bag, c.x - 1.6, c.z + 8.2, 7.2, 4.3, 3.5, 0x6f8b6c, true);
+      return rec;
+    }
     if (kind === 'hills') {
       var hillH = 5 + Math.floor(hash(ix * 3 + iz * 11) * 4) * 2;
       addFiller(scene, bag, c.x, c.z, 18, 18, hillH, 0x3f8f45);
       if (ix === 4 && iz === 8) addCrimeLetters(scene, c.x + 7.5, hillH + 0.2, c.z);
+      return rec;
+    }
+    if (ix === 2 && iz === 1) {
+      addCrewBlock(scene, bag, c);
+      return rec;
+    }
+    if (kind === 'beach') {
+      addBeachBlock(scene, bag, c, ix, iz);
       return rec;
     }
 
@@ -356,13 +371,129 @@
       if (face < 0) usedSouth = true;
       else usedNorth = true;
     }
-    if (kind === 'beach') {
-      if (ix === 0 && iz === 4) addPier(scene, bag, c);
-      return rec;
-    }
-    if (!usedSouth) addFiller(scene, bag, c.x, zSouth, width, depth, fillerHeight(kind, ix, iz), fillerColor(kind, ix, iz));
-    if (!usedNorth) addFiller(scene, bag, c.x, zNorth, width, depth, fillerHeight(kind, ix, iz + 3), fillerColor(kind, ix + 2, iz));
+    if (!usedSouth) fillFace(scene, bag, kind, c.x, zSouth, width, depth, ix, iz, -1);
+    if (!usedNorth) fillFace(scene, bag, kind, c.x, zNorth, width, depth, ix, iz + 3, 1);
     return rec;
+  }
+
+  function lotLook(kind, ix, iz, i) {
+    var n = hash(ix * 17 + iz * 13 + i * 5 + 2);
+    if (kind === 'downtown') {
+      return { h: 9 + Math.floor(n * 5) * 3, color: WALL_COLORS[Math.floor(n * WALL_COLORS.length)], dScale: 0.82 + n * 0.16, pieces: 3, crown: true };
+    }
+    if (kind === 'industrial') {
+      var garage = n > 0.62;
+      return { h: garage ? 3.15 : (n > 0.3 ? 5.4 : 7.6), color: garage ? 0x8d6a3e : (n > 0.3 ? 0x6a7076 : 0x5a4638), dScale: garage ? 0.72 : 0.96, pieces: 3, awning: garage ? 0xc0392b : 0 };
+    }
+    if (kind === 'harbor') {
+      return { h: n > 0.5 ? 6.4 : 4.1, color: n > 0.5 ? 0x5c6a72 : 0x8a5a3a, dScale: 0.9, pieces: 2 };
+    }
+    if (kind === 'strip') {
+      var shopColors = [0xc45a4a, 0xe0b03a, 0x3e6b8a, 0x6b3a5c, 0x2f8a6a];
+      return { h: 3.5 + (i % 3) * 0.35, color: shopColors[(ix + iz + i) % shopColors.length], dScale: 0.92, pieces: 3, awning: 0xf4f1ea };
+    }
+    if (kind === 'grove' || kind === 'neighborhood') {
+      var groveColors = [0x6f8b6c, 0xd8c7a2, 0xc4a574, 0x8d4b3c, 0xe7e0d2];
+      return { h: 3.05 + (n > 0.55 ? 0.7 : 0), color: groveColors[Math.floor(n * groveColors.length)], dScale: 0.86, pieces: 2, pitch: true };
+    }
+    return { h: 5, color: 0x8d877c, dScale: 1, pieces: 2 };
+  }
+
+  function fillFace(scene, bag, kind, x, z, width, depth, ix, iz, face) {
+    var sample = lotLook(kind, ix, iz, 0);
+    var pieces = sample.pieces || 2;
+    var gap = 0.42;
+    var usable = width - gap * (pieces - 1);
+    var seg = usable / pieces;
+    var i;
+    for (i = 0; i < pieces; i++) {
+      var look = lotLook(kind, ix, iz, i);
+      var ww = seg * 0.96;
+      var dd = depth * look.dScale;
+      var px = x - width / 2 + seg / 2 + i * (seg + gap);
+      var zz = z + (face < 0 ? 1 : -1) * (depth - dd) / 2;
+      addFiller(scene, bag, px, zz, ww, dd, look.h, look.color);
+      if (look.pitch) queuePitch(bag, px, zz, ww, dd, look.h, 0x6e4032);
+      else queueCap(bag, px, zz, ww, dd, look.h, look.color);
+      if (look.crown) queueMast(bag, px, zz, look.h);
+      if (look.awning) queueAwning(bag, px, zz, ww, dd, face, look.awning);
+    }
+  }
+
+  function addHouseBox(scene, bag, x, z, w, d, h, color, pitch) {
+    addFiller(scene, bag, x, z, w, d, h, color);
+    if (pitch) queuePitch(bag, x, z, w, d, h, 0x6e4032);
+  }
+
+  function queuePitch(bag, x, z, w, d, h, color) {
+    var rise = Math.min(1.55, h * 0.42);
+    var run = d / 2 + 0.28;
+    var slope = Math.sqrt(run * run + rise * rise);
+    var pitch = Math.atan2(rise, run);
+    var y = h + rise / 2;
+    bag.roofBits.push({ w: w + 0.35, h: 0.14, d: slope, color: color, x: x, y: y, z: z - run / 2, rx: pitch, ry: 0, rz: 0 });
+    bag.roofBits.push({ w: w + 0.35, h: 0.14, d: slope, color: color, x: x, y: y, z: z + run / 2, rx: -pitch, ry: 0, rz: 0 });
+    bag.roofBits.push({ w: w + 0.15, h: 0.12, d: 0.22, color: 0x4a2c22, x: x, y: h + rise + 0.02, z: z, rx: 0, ry: 0, rz: 0 });
+  }
+
+  function queueCap(bag, x, z, w, d, h, color) {
+    bag.roofBits.push({ w: w + 0.25, h: 0.16, d: d + 0.25, color: color, x: x, y: h + 0.08, z: z, rx: 0, ry: 0, rz: 0 });
+  }
+
+  function queueMast(bag, x, z, h) {
+    bag.roofBits.push({ w: 0.18, h: 1.6, d: 0.18, color: 0xd5d0c6, x: x, y: h + 0.9, z: z, rx: 0, ry: 0, rz: 0 });
+  }
+
+  function queueAwning(bag, x, z, w, d, face, color) {
+    var lip = z + (face < 0 ? -1 : 1) * (d / 2 + 0.35);
+    bag.roofBits.push({ w: Math.min(w * 0.82, 5.5), h: 0.1, d: 0.7, color: color, x: x, y: 2.7, z: lip, rx: 0, ry: 0, rz: 0 });
+  }
+
+  function addBeachBlock(scene, bag, c, ix, iz) {
+    if (ix === 0 && iz === 4) addPier(scene, bag, c);
+    var stalls = [0xe23b3b, 0xf0c94a, 0x2f8a6a, 0x3d7ec4];
+    var i;
+    if (ix === 0) {
+      for (i = 0; i < 3; i++) {
+        addFiller(scene, bag, c.x + 6.2, c.z - 6 + i * 4.6, 3.1, 2.5, 2.3, stalls[(iz + i) % 4]);
+        queueAwning(bag, c.x + 6.2, c.z - 6 + i * 4.6, 3.1, 2.5, 1, 0xf4f1ea);
+      }
+      if (iz !== 4 && hash(iz * 5 + 2) > 0.22) {
+        var ch = 6.2 + Math.floor(hash(iz * 3) * 3) * 1.6;
+        addFiller(scene, bag, c.x - 1.2, c.z + (hash(iz + 1) > 0.5 ? 3.2 : -3.2), 6.4, 5, ch, hash(iz) > 0.5 ? 0xf4efe6 : 0xe7d3b0);
+        queueCap(bag, c.x - 1.2, c.z + (hash(iz + 1) > 0.5 ? 3.2 : -3.2), 6.4, 5, ch, 0xc8b89a);
+      }
+    } else {
+      var condoH = 7 + Math.floor(hash(ix + iz * 4) * 3) * 2;
+      addFiller(scene, bag, c.x - 1, c.z - 5.4, 8.5, 4.8, condoH, 0xf7f1e6);
+      queueCap(bag, c.x - 1, c.z - 5.4, 8.5, 4.8, condoH, 0xd9cbb4);
+      addFiller(scene, bag, c.x + 2.2, c.z + 5.3, 6.2, 4.2, 5.4, 0xd7c4a4);
+      queueCap(bag, c.x + 2.2, c.z + 5.3, 6.2, 4.2, 5.4, 0xc4b08a);
+      addFiller(scene, bag, c.x - 6.4, c.z + 0.4, 3.2, 2.6, 2.25, stalls[iz % 4]);
+    }
+  }
+
+  var CREW_DEF = [
+    { id: 'damien', name: 'Damien', siding: 0x2f6b45, shirt: 0x1f8a4c, pants: 0x1a1a1a, hat: 'none', shades: false, chain: true, stocky: false, lines: ['Grove Street still holds.', 'Say the word. I am with you.', 'Cops do not run this block.'] },
+    { id: 'lucky', name: 'Lucky', siding: 0xe4d3b0, shirt: 0xf4f1ea, pants: 0x1a3c86, hat: 'bandana', shades: false, chain: false, stocky: false, lines: ['You good, JJ?', 'I got the corner.', 'Let us ride.'] },
+    { id: 'driver', name: 'Driver', siding: 0x4a6270, shirt: 0x243044, pants: 0x2c2c2c, hat: 'cap', shades: true, chain: false, stocky: false, lines: ['The car is hot if you need it.', 'I see them.', 'Stay low.'] },
+    { id: 'smoke', name: 'Small Smoke', siding: 0x6d7348, shirt: 0x3d6b3a, pants: 0x3a2a22, hat: 'round', shades: true, chain: true, stocky: true, lines: ['Smoke is out.', 'They want smoke, they got it.', 'I am right behind you.'] }
+  ];
+
+  function addCrewBlock(scene, bag, c) {
+    var curb = (CELL - ROAD) / 2;
+    var frontWalk = 4.15;
+    var depth = 6.35;
+    var zNorth = c.z + curb - frontWalk - depth / 2;
+    bag.forceKind = 1;
+    addEnterable(scene, bag, c.x - 5, zNorth, 9, depth, 5.2, 0x1f6b45, 1);
+    addFiller(scene, bag, c.x - 5, c.z - 6.2, 7.2, 4, 3.1, 0x8d6a3e);
+    queueCap(bag, c.x - 5, c.z - 6.2, 7.2, 4, 3.1, 0x5c4030);
+    var zs = [-7.35, -2.45, 2.45, 7.35];
+    var i;
+    for (i = 0; i < CREW_DEF.length; i++) {
+      addBungalow(scene, bag, c.x + 5.4, c.z + zs[i], CREW_DEF[i]);
+    }
   }
 
   function addEnterable(scene, bag, x, z, w, d, h, color, face) {
@@ -1440,6 +1571,226 @@
     }
     mesh.userData.decorative = true;
     scene.add(mesh);
+  }
+
+  function flushRoofBits(scene, list) {
+    var groups = {};
+    var i;
+    for (i = 0; i < list.length; i++) {
+      var bit = list[i];
+      var key = bit.color + ':' + bit.w + ':' + bit.h + ':' + bit.d;
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(bit);
+    }
+    var key;
+    for (key in groups) {
+      if (!groups.hasOwnProperty(key)) continue;
+      var arr = groups[key];
+      var sample = arr[0];
+      var mesh = new T.InstancedMesh(sharedGeo(sample.w, sample.h, sample.d), sharedMat(sample.color), arr.length);
+      var dummy = new T.Object3D();
+      for (i = 0; i < arr.length; i++) {
+        dummy.position.set(arr[i].x, arr[i].y, arr[i].z);
+        dummy.rotation.set(arr[i].rx || 0, arr[i].ry || 0, arr[i].rz || 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(i, dummy.matrix);
+      }
+      mesh.userData.decorative = true;
+      scene.add(mesh);
+    }
+  }
+
+  var BUNGALOW_SHINGLES = null;
+  function bungalowShingles() {
+    if (!BUNGALOW_SHINGLES) BUNGALOW_SHINGLES = shingleMaterial();
+    return BUNGALOW_SHINGLES;
+  }
+
+  function addBungalow(scene, bag, cx, cz, def) {
+    var wX = 5;
+    var wZ = 4.2;
+    var H = 3.05;
+    var tw = 0.22;
+    var siding = def.siding;
+    var trimC = 0xf4efe6;
+    var westX = cx - wX / 2;
+    var eastX = cx + wX / 2;
+    var southZ = cz - wZ / 2;
+    var northZ = cz + wZ / 2;
+    var doorZ = cz - 0.15;
+    var door0 = doorZ - 0.48;
+    var door1 = doorZ + 0.48;
+
+    function solid(w, height, d, x, y, z) {
+      var mesh = box(w, height, d, siding);
+      mesh.position.set(x, y, z);
+      mesh.userData.kind = 'building';
+      scene.add(mesh);
+      bag.buildings.push(mesh);
+      return mesh;
+    }
+    function decor(w, height, d, color, x, y, z) {
+      var mesh = box(w, height, d, color);
+      mesh.position.set(x, y, z);
+      mesh.userData.decorative = true;
+      scene.add(mesh);
+      return mesh;
+    }
+
+    solid(tw, H, wZ, westX, H / 2, cz);
+    solid(tw, H, northZ - door1, eastX, H / 2, (door1 + northZ) / 2);
+    solid(tw, H, door0 - southZ, eastX, H / 2, (southZ + door0) / 2);
+    solid(tw, H - 2.15, door1 - door0, eastX, 2.15 + (H - 2.15) / 2, doorZ);
+    solid(wX, H, tw, cx, H / 2, southZ);
+    solid(wX, H, tw, cx, H / 2, northZ);
+
+    var rise = 1.45;
+    var eave = 0.35;
+    var run = wX / 2 + eave;
+    var slope = Math.sqrt(run * run + rise * rise);
+    var pitch = Math.atan2(rise, run);
+    var roofLen = wZ + 0.7;
+    var ridgeY = H + rise;
+    function roofSide(sign) {
+      var mesh = new T.Mesh(new T.BoxGeometry(slope, 0.14, roofLen), bungalowShingles());
+      mesh.position.set(cx + sign * run / 2, H + rise / 2, cz);
+      mesh.rotation.z = -sign * pitch;
+      mesh.userData.decorative = true;
+      scene.add(mesh);
+    }
+    roofSide(-1);
+    roofSide(1);
+    decor(0.28, 0.14, roofLen, 0x4a2c22, cx, ridgeY + 0.02, cz);
+    (function sealGables() {
+      var gableMat = sharedMat(siding).clone();
+      gableMat.side = T.DoubleSide;
+      function seal(gz) {
+        var shape = new T.Shape();
+        shape.moveTo(westX - 0.02, H - 0.02);
+        shape.lineTo(cx, ridgeY + 0.04);
+        shape.lineTo(eastX + 0.02, H - 0.02);
+        shape.closePath();
+        var cap = new T.Mesh(new T.ShapeGeometry(shape), gableMat);
+        cap.position.set(0, 0, gz);
+        cap.userData.decorative = true;
+        scene.add(cap);
+      }
+      seal(southZ - 0.16);
+      seal(northZ + 0.16);
+    })();
+
+    decor(0.9, 0.08, 1.7, 0x8d6844, eastX + 0.55, 0.28, doorZ);
+    decor(1.5, 0.1, 2.5, 0x6e5340, eastX + 0.15, 2.45, doorZ);
+    decor(0.12, 2.15, 0.12, trimC, eastX + 0.9, 1.2, doorZ - 1.15);
+    decor(0.12, 2.15, 0.12, trimC, eastX + 0.9, 1.2, doorZ + 1.15);
+    decor(0.1, 2.05, 0.7, 0x6b3a24, eastX + 0.16, 1.1, door0 - 0.2);
+    decor(0.55, 0.7, 0.08, 0xffe2b0, eastX + 0.08, 1.7, cz + 1.35);
+    decor(0.55, 0.7, 0.08, 0xffe2b0, eastX - wX + 0.08, 1.7, cz);
+
+    var plate = labelPlane(def.name.toUpperCase(), 0.95, 0.28, '#f4efe6', '#2c241c');
+    plate.position.set(eastX + 1.05, 1.15, doorZ - 1.35);
+    plate.rotation.y = -Math.PI / 2;
+    scene.add(plate);
+    decor(0.1, 0.85, 0.1, 0x5a4636, eastX + 1.05, 0.55, doorZ - 1.35);
+
+    var homeX = eastX + 0.85;
+    var homeZ = cz + 1.72;
+    var mate = makeCrewMate(scene, def, homeX, homeZ);
+    bag.crew.push(mate);
+    bag.stations.push({ x: homeX, z: homeZ, kind: 'crew', label: 'Talk to ' + def.name, mate: mate });
+    bag.markers.push({ x: cx, z: cz, color: '#8fd18a', name: def.name });
+  }
+
+  function makeCrewMate(scene, def, x, z) {
+    var g = new T.Group();
+    var skin = 0x5a3828;
+    var wide = def.stocky ? 1.28 : 1;
+    function part(w, h, d, color, px, py, pz) {
+      var mesh = new T.Mesh(sharedGeo(w, h, d), sharedMat(color));
+      mesh.position.set(px, py, pz);
+      mesh.userData.decorative = true;
+      g.add(mesh);
+      return mesh;
+    }
+    function limb(name, w, h, d, color, px, py) {
+      var pivot = new T.Group();
+      pivot.name = name;
+      pivot.position.set(px, py, 0);
+      var mesh = new T.Mesh(sharedGeo(w, h, d), sharedMat(color));
+      mesh.position.y = -h / 2;
+      mesh.userData.decorative = true;
+      pivot.add(mesh);
+      g.add(pivot);
+      return pivot;
+    }
+    part(0.5 * wide, 0.55, 0.28 * wide, def.shirt, 0, 1.28, 0);
+    if (def.stocky) part(0.46 * wide, 0.22, 0.3, def.shirt, 0, 1.05, 0.02);
+    part(0.28, 0.26, 0.26, skin, 0, 1.72, 0);
+    part(0.42 * wide, 0.2, 0.24, def.pants, 0, 0.96, 0);
+    var legL = limb('legL', 0.16, 0.5, 0.16, def.pants, -0.12 * wide, 0.86);
+    var legR = limb('legR', 0.16, 0.5, 0.16, def.pants, 0.12 * wide, 0.86);
+    var armL = limb('armL', 0.13, 0.46, 0.13, def.shirt, -0.34 * wide, 1.42);
+    var armR = limb('armR', 0.13, 0.46, 0.13, def.shirt, 0.34 * wide, 1.42);
+    if (def.hat === 'round') {
+      part(0.4, 0.12, 0.4, 0x1c2410, 0, 1.9, 0);
+      part(0.46, 0.06, 0.46, 0x1c2410, 0, 1.84, 0);
+    } else if (def.hat === 'cap') {
+      part(0.32, 0.1, 0.32, 0x1a1a1a, 0, 1.88, 0);
+      part(0.16, 0.05, 0.22, 0x1a1a1a, 0, 1.84, 0.2);
+    } else if (def.hat === 'bandana') {
+      part(0.3, 0.08, 0.3, 0xc0392b, 0, 1.84, 0);
+    }
+    if (def.shades) {
+      part(0.1, 0.06, 0.04, 0x111111, -0.08, 1.74, 0.14);
+      part(0.1, 0.06, 0.04, 0x111111, 0.08, 1.74, 0.14);
+      part(0.08, 0.03, 0.03, 0x111111, 0, 1.74, 0.14);
+    }
+    if (def.chain) part(0.16, 0.06, 0.06, 0xf0c94a, 0, 1.12, 0.14);
+    var tag = nameSprite(def.name);
+    g.add(tag);
+    g.position.set(x, 0.22, z);
+    g.rotation.y = Math.PI / 2;
+    g.traverse(function (obj) { obj.userData.decorative = true; obj.castShadow = false; });
+    tag.userData.decorative = true;
+    scene.add(g);
+    return {
+      id: def.id,
+      name: def.name,
+      lines: def.lines,
+      lineI: 0,
+      following: false,
+      group: g,
+      tag: tag,
+      homeX: x,
+      homeZ: z,
+      armL: armL,
+      armR: armR,
+      legL: legL,
+      legR: legR,
+      phase: hash(x + z) * 6,
+      cd: 0.4
+    };
+  }
+
+  function nameSprite(text) {
+    var canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 64;
+    var g = canvas.getContext('2d');
+    g.fillStyle = 'rgba(20, 28, 24, 0.82)';
+    g.fillRect(8, 10, 240, 44);
+    g.fillStyle = '#f4f1ea';
+    g.font = '700 26px sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(text, 128, 32);
+    var tex = new T.CanvasTexture(canvas);
+    var sprite = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+    sprite.position.y = 2.62;
+    sprite.scale.set(1.7, 0.42, 1);
+    sprite.visible = false;
+    return sprite;
   }
 
   function flushFillers(scene, list) {
