@@ -15,6 +15,8 @@
   var base = null;
   var waypoint = null;
   var cursor = { x: 0, z: 0 };
+  var savedView = null;
+  var graph = null;
   var LABEL = {
     beach: 'Beach',
     hills: 'Hills',
@@ -86,11 +88,18 @@
       var block = blocks[i];
       var a = worldToBase(block.x - block.w / 2, block.z + block.d / 2, w, h);
       var c = worldToBase(block.x + block.w / 2, block.z - block.d / 2, w, h);
-      g.fillStyle = tint[block.district] || '#8d877c';
+      g.fillStyle = block.color || tint[block.district] || '#8d877c';
       g.fillRect(a.x, a.y, c.x - a.x, c.y - a.y);
     }
     g.fillStyle = '#1c2228';
-    for (i = 0; i <= N; i++) {
+    if (graph && graph.nodes.length) {
+      for (i = 0; i < graph.nodes.length; i++) {
+        var node = graph.nodes[i];
+        var ra = worldToBase(node.x - 8, node.z + 8, w, h);
+        var rb = worldToBase(node.x + 8, node.z - 8, w, h);
+        g.fillRect(ra.x, ra.y, rb.x - ra.x, rb.y - ra.y);
+      }
+    } else for (i = 0; i <= N; i++) {
       var hz = worldToBase(roadX(0), roadZ(i), w, h);
       var he = worldToBase(roadX(N), roadZ(i), w, h);
       var thick = Math.max(3, Math.abs(worldToBase(0, 0, w, h).y - worldToBase(0, 6, w, h).y));
@@ -239,7 +248,102 @@
     return { x: roadX(node.i), z: roadZ(node.j) };
   }
 
+  function buildGraph(roads) {
+    var nodes = [];
+    var links = [];
+    var i;
+    var j;
+    for (i = 0; i < roads.length; i++) {
+      nodes.push({ x: roads[i].x, z: roads[i].z, mask: roads[i].mask || 15 });
+      links.push([]);
+    }
+    for (i = 0; i < nodes.length; i++) {
+      for (j = i + 1; j < nodes.length; j++) {
+        var dx = nodes[j].x - nodes[i].x;
+        var dz = nodes[j].z - nodes[i].z;
+        var open = false;
+        if (Math.abs(dx) < 2 && dz > 12 && dz < 20) open = (nodes[i].mask & 1) && (nodes[j].mask & 4);
+        else if (Math.abs(dx) < 2 && dz < -12 && dz > -20) open = (nodes[i].mask & 4) && (nodes[j].mask & 1);
+        else if (Math.abs(dz) < 2 && dx > 12 && dx < 20) open = (nodes[i].mask & 2) && (nodes[j].mask & 8);
+        else if (Math.abs(dz) < 2 && dx < -12 && dx > -20) open = (nodes[i].mask & 8) && (nodes[j].mask & 2);
+        if (open) {
+          links[i].push(j);
+          links[j].push(i);
+        }
+      }
+    }
+    return { nodes: nodes, links: links };
+  }
+
+  function routeGraph(px, pz, wx, wz) {
+    if (!graph.nodes.length) return [{ x: px, z: pz }, { x: wx, z: wz }];
+    function nearest(x, z) {
+      var best = 0;
+      var bestD = 1e12;
+      var n;
+      for (n = 0; n < graph.nodes.length; n++) {
+        var ddx = graph.nodes[n].x - x;
+        var ddz = graph.nodes[n].z - z;
+        var d = ddx * ddx + ddz * ddz;
+        if (d < bestD) { bestD = d; best = n; }
+      }
+      return best;
+    }
+    var start = nearest(px, pz);
+    var goal = nearest(wx, wz);
+    if (start === goal) {
+      return dedupe([
+        { x: px, z: pz },
+        { x: graph.nodes[start].x, z: graph.nodes[start].z },
+        { x: wx, z: wz }
+      ]);
+    }
+    var prev = {};
+    var gscore = {};
+    var open = [start];
+    gscore[start] = 0;
+    prev[start] = -1;
+    var guard = 0;
+    while (open.length && guard < 4000) {
+      guard += 1;
+      var bi = 0;
+      var bk = open[0];
+      var bcost = gscore[bk];
+      var n;
+      for (n = 1; n < open.length; n++) {
+        if (gscore[open[n]] < bcost) { bcost = gscore[open[n]]; bi = n; bk = open[n]; }
+      }
+      open.splice(bi, 1);
+      if (bk === goal) break;
+      var nbrs = graph.links[bk];
+      for (n = 0; n < nbrs.length; n++) {
+        var nk = nbrs[n];
+        var ng = gscore[bk] + 1;
+        if (gscore[nk] == null || ng < gscore[nk]) {
+          gscore[nk] = ng;
+          prev[nk] = bk;
+          if (open.indexOf(nk) < 0) open.push(nk);
+        }
+      }
+    }
+    if (prev[goal] == null) return [{ x: px, z: pz }, { x: wx, z: wz }];
+    var chain = [];
+    var cur = goal;
+    var safety = 0;
+    while (cur != null && cur >= 0 && safety < 500) {
+      chain.push(graph.nodes[cur]);
+      cur = prev[cur];
+      safety += 1;
+    }
+    chain.reverse();
+    var pts = [{ x: px, z: pz }];
+    for (n = 0; n < chain.length; n++) pts.push({ x: chain[n].x, z: chain[n].z });
+    pts.push({ x: wx, z: wz });
+    return dedupe(pts);
+  }
+
   function route(px, pz, wx, wz) {
+    if (graph) return routeGraph(px, pz, wx, wz);
     var a = nearestRoad(px, pz);
     var b = nearestRoad(wx, wz);
     var pts = [{ x: a.x, z: a.z }];
@@ -606,6 +710,33 @@
     },
     state: function () {
       return { waypoint: waypoint, cursor: { x: cursor.x, z: cursor.z } };
+    },
+    setView: function (spec) {
+      if (!savedView) {
+        savedView = { bounds: bounds, blocks: blocks, labels: labels, base: base };
+      }
+      bounds = spec.bounds;
+      blocks = spec.blocks || [];
+      labels = spec.labels && spec.labels.length ? spec.labels : [{
+        name: 'Your city',
+        x: (bounds.minX + bounds.maxX) / 2,
+        z: (bounds.minZ + bounds.maxZ) / 2
+      }];
+      graph = buildGraph(spec.roads || []);
+      base = document.createElement('canvas');
+      base.width = 512;
+      base.height = 512;
+      paintBase(base.getContext('2d'));
+      cursor.x = (bounds.minX + bounds.maxX) / 2;
+      cursor.z = (bounds.minZ + bounds.maxZ) / 2;
+    },
+    useOriginal: function () {
+      if (!savedView) return;
+      bounds = savedView.bounds;
+      blocks = savedView.blocks;
+      labels = savedView.labels;
+      base = savedView.base;
+      graph = null;
     }
   };
 })();

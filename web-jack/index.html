@@ -420,6 +420,79 @@
     #wantedChip { top: 8px; right: 128px; }
     #heading { font-size: 1.05rem; }
   }
+  #makerHud {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+  }
+  #makerHud[hidden] { display: none !important; }
+  #makerTop, #makerCats, #makerSlots, #makerEdit, #makerTouch, #makerNote {
+    pointer-events: auto;
+  }
+  #makerNote { pointer-events: none; }
+  #makerTop, #makerCats, #makerSlots, #makerEdit {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  #makerTop { top: 8px; }
+  #makerCats { top: 62px; }
+  #makerSlots { bottom: 70px; }
+  #makerEdit { bottom: 8px; }
+  #makerTouch {
+    position: absolute;
+    right: 8px;
+    top: 38%;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+  }
+  body.touch-device #makerTouch { display: flex; }
+  body.touch-device #makerSlots { bottom: 118px; }
+  body.touch-device #makerCross { top: 32%; }
+  body.touch-device #makerEdit { bottom: 88px; left: 140px; right: 8px; }
+  #makerHud button {
+    min-height: 48px;
+    min-width: 72px;
+    padding: 8px 12px;
+    font: 800 16px sans-serif;
+    border-radius: 12px;
+    border: 3px solid #1c1915;
+    background: #f4f1ea;
+    color: #1c1915;
+  }
+  #makerHud button.on { background: #f3d36b; }
+  #makerCross {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    width: 22px;
+    height: 22px;
+    margin: -11px 0 0 -11px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px #1c1915;
+    pointer-events: none;
+  }
+  #makerNote {
+    position: absolute;
+    left: 50%;
+    top: 118px;
+    transform: translateX(-50%);
+    max-width: 90vw;
+    background: rgba(18, 22, 28, 0.82);
+    color: #f4f1ea;
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-weight: 800;
+    text-align: center;
+  }
+  #makerCount { font-weight: 800; color: #1c1915; background: #f4f1ea; border-radius: 10px; padding: 8px 10px; }
   #mapOverlay {
     position: fixed;
     inset: 0;
@@ -615,8 +688,38 @@
     <p>JJ</p>
     <div class="pause-actions">
       <button type="button" id="mapBtn">Map</button>
+      <button type="button" id="makerBtn">Map Maker</button>
       <button type="button" id="resumeBtn">Resume</button>
     </div>
+  </div>
+</div>
+<div id="makerHud" hidden>
+  <div id="makerCross"></div>
+  <div id="makerTop">
+    <button type="button" id="makerExit">Exit</button>
+    <button type="button" id="makerSave">Save</button>
+    <button type="button" id="makerPlay">Play</button>
+    <button type="button" id="makerMain">Set as main city</button>
+    <button type="button" id="makerOriginal">Original city</button>
+    <span id="makerCount">0 / 240</span>
+  </div>
+  <div id="makerCats"></div>
+  <div id="makerSlots"></div>
+  <p id="makerNote" hidden></p>
+  <div id="makerEdit">
+    <button type="button" id="makerColor">Color</button>
+    <button type="button" id="makerSize">Size</button>
+    <button type="button" id="makerHeight">Height</button>
+    <button type="button" id="makerTurn">Turn</button>
+    <button type="button" id="makerDeleteSel">Delete</button>
+    <button type="button" id="makerUndo">Undo</button>
+    <button type="button" id="makerRedo">Redo</button>
+  </div>
+  <div id="makerTouch">
+    <button type="button" id="makerUp">Up</button>
+    <button type="button" id="makerDown">Down</button>
+    <button type="button" id="makerPlace">Place</button>
+    <button type="button" id="makerDelete">Delete</button>
   </div>
 </div>
 <script src="three.min.js"></script>
@@ -626,11 +729,15 @@
 <script src="map-v3.js"></script>
 <script src="life.js"></script>
 <script src="city-map.js"></script>
+<script src="map-maker-palette.js"></script>
+<script src="map-maker-camera.js"></script>
+<script src="map-maker-edit.js"></script>
+<script src="maker.js"></script>
 <script>
 (function () {
   'use strict';
 
-  if (!window.THREE || !window.GameCharacters || !window.CityCollide || !window.GameHeroes || !window.GameMap || !window.CityLife || !window.CityMap) {
+  if (!window.THREE || !window.GameCharacters || !window.CityCollide || !window.GameHeroes || !window.GameMap || !window.CityLife || !window.CityMap || !window.MapMakerPalette || !window.MapMakerCamera || !window.MapMakerEdit || !window.CityMaker) {
     throw new Error('Crime City is missing a script in this folder.');
   }
 
@@ -657,10 +764,14 @@
   var scene = new T.Scene();
   var camera = new T.PerspectiveCamera(62, window.innerWidth / Math.max(1, window.innerHeight), 0.12, 1100);
   var world = window.GameMap.build(scene);
+  var cityHide = scene.children.filter(function (obj) {
+    return obj !== world.bike && !obj.isLight;
+  });
   window.CityLife.load();
   window.CityLife.boot(scene, world);
   var city = world;
   window.CityMap.init(world.bounds, world.blocks);
+  window.CityMaker.boot(scene, camera);
 
   var jack = Heroes.build('jj');
   jack.scale.setScalar(1.48);
@@ -682,10 +793,13 @@
 
   var down = {};
   var pressed = {};
-  var mouse = { left: false, leftAt: 0, leftEdge: false, dx: 0, tap: false, aim: false };
+  var mouse = { left: false, leftAt: 0, leftEdge: false, rightEdge: false, dx: 0, dy: 0, tap: false, aim: false };
   var gpPrev = {};
   var joy = { id: null, x: 0, y: 0 };
-  var lookTouch = { id: null, lastX: 0, dx: 0 };
+  var lookTouch = { id: null, lastX: 0, lastY: 0, dx: 0, dy: 0 };
+  var makerOpen = false;
+  var makerWasCustom = false;
+  var makerMapRev = -1;
   var touchHold = { fire: false };
   var touchEdge = { jump: false, punch: false, heal: false, bike: false, fire: false, hero: false, use: false, radio: false };
   var buff = { sprint: 0, jump: 0 };
@@ -749,6 +863,21 @@
   });
   document.getElementById('resumeBtn').addEventListener('click', function () { setPaused(false); });
   document.getElementById('mapBtn').addEventListener('click', function () { openCityMap(); });
+  document.getElementById('makerBtn').addEventListener('click', function () { openMaker(); });
+  document.getElementById('makerExit').addEventListener('click', function () { finishMaker('exit'); });
+  document.getElementById('makerSave').addEventListener('click', function () { window.CityMaker.save(); });
+  document.getElementById('makerPlay').addEventListener('click', function () {
+    window.CityMaker.save();
+    finishMaker('play');
+  });
+  document.getElementById('makerMain').addEventListener('click', function () {
+    window.CityMaker.save();
+    finishMaker('main');
+  });
+  document.getElementById('makerOriginal').addEventListener('click', function () {
+    window.CityMaker.save();
+    finishMaker('original');
+  });
   document.getElementById('mapBack').addEventListener('click', function () { closeCityMap(); });
   document.getElementById('cityMap').addEventListener('pointerdown', function (e) {
     if (!mapOpen) return;
@@ -760,21 +889,24 @@
   window.addEventListener('resize', onResize);
   window.addEventListener('keydown', function (e) {
     if (e.code === 'Escape') {
+      if (makerOpen) return;
       if (mapOpen) closeCityMap();
       return;
     }
     if (e.code === 'Tab') {
       e.preventDefault();
-      if (!playing) return;
+      if (!playing || makerOpen) return;
       if (mapOpen) { closeCityMap(); return; }
       setPaused(!paused);
       return;
     }
     if (e.code === 'KeyC') {
       e.preventDefault();
+      if (makerOpen) return;
       if (playing && !wasted) tryFit();
       return;
     }
+    if (makerOpen && (e.code === 'KeyZ' || e.code === 'KeyY') && (e.ctrlKey || e.metaKey)) e.preventDefault();
     if (paused) return;
     if (!down[e.code]) pressed[e.code] = true;
     down[e.code] = true;
@@ -786,18 +918,20 @@
     down[e.code] = false;
   });
   window.addEventListener('mousemove', function (e) {
-    if (!playing || paused) return;
+    if (!playing || (paused && !makerOpen)) return;
     mouse.dx += e.movementX || 0;
+    mouse.dy += e.movementY || 0;
   });
   window.addEventListener('mousedown', function (e) {
-    if (e.target && e.target.closest && e.target.closest('button, #startScreen, #pauseOverlay')) return;
-    if (paused) return;
+    if (e.target && e.target.closest && e.target.closest('button, #startScreen, #pauseOverlay, #makerHud')) return;
+    if (paused && !makerOpen) return;
     if (e.button === 0) {
       mouse.left = true;
       mouse.leftAt = performance.now();
       mouse.leftEdge = true;
     } else if (e.button === 2) {
       mouse.aim = true;
+      mouse.rightEdge = true;
     }
   });
   window.addEventListener('mouseup', function (e) {
@@ -885,13 +1019,16 @@
     touchMap[touch.identifier] = 'look';
     lookTouch.id = touch.identifier;
     lookTouch.lastX = touch.clientX;
+    lookTouch.lastY = touch.clientY;
   }
   function moveTouch(touch) {
     var role = touchMap[touch.identifier];
     if (role === 'stick') moveStick(touch.clientX, touch.clientY);
     else if (role === 'look') {
       lookTouch.dx += touch.clientX - lookTouch.lastX;
+      lookTouch.dy += touch.clientY - lookTouch.lastY;
       lookTouch.lastX = touch.clientX;
+      lookTouch.lastY = touch.clientY;
     }
   }
   function endTouch(touch) {
@@ -910,7 +1047,7 @@
   }
   document.addEventListener('touchstart', function (e) {
     if (!touchDevice) return;
-    if (e.target && e.target.closest && e.target.closest('#startScreen, #pauseBtn, #pauseOverlay')) return;
+    if (e.target && e.target.closest && e.target.closest('#startScreen, #pauseBtn, #pauseOverlay, #makerHud')) return;
     if (e.cancelable) e.preventDefault();
     var i;
     for (i = 0; i < e.changedTouches.length; i++) beginTouch(e.changedTouches[i]);
@@ -1004,6 +1141,106 @@
     blob.visible = true;
   }
 
+  function setOriginalVisible(on) {
+    var i;
+    for (i = 0; i < cityHide.length; i++) cityHide[i].visible = !!on;
+    window.CityLife.setDecorVisible(!!on);
+  }
+
+  function dropAt(x, z, yaw) {
+    if (activeCar) exitCar();
+    else if (mounted) dismount();
+    player.position.set(x, world.floor.y, z);
+    player.velocity.set(0, 0, 0);
+    player.yaw = yaw || 0;
+    player.grounded = true;
+    if (jack.parent !== scene) {
+      if (jack.parent) jack.parent.remove(jack);
+      scene.add(jack);
+    }
+    jack.position.set(x, world.floor.y, z);
+    jack.rotation.set(0, player.yaw, 0);
+    world.bike.position.set(x + 4, 0.22, z + 2);
+    var faceX = Math.sin(player.yaw);
+    var faceZ = Math.cos(player.yaw);
+    camPos.set(x - faceX * 5.6, player.position.y + 3.1, z - faceZ * 5.6);
+    camLook.set(x + faceX * 1.4, player.position.y + 1.35, z + faceZ * 1.4);
+    camera.position.copy(camPos);
+    camera.lookAt(camLook);
+  }
+
+  function enterCustom(asMain) {
+    setOriginalVisible(false);
+    window.CityMaker.show(true);
+    window.CityMaker.setMain(!!asMain);
+    window.CityLife.bindLayout(window.CityMaker.layout(!!asMain));
+    window.CityLife.setSolids(window.CityMaker.colliders());
+    window.CityMap.clearWaypoint();
+    window.CityMap.setView(window.CityMaker.view());
+    makerMapRev = window.CityMaker.revision();
+    var spot = window.CityMaker.spawnPoint();
+    dropAt(spot.x, spot.z, spot.yaw);
+    window.CityMaker.syncActors();
+    if (promptEl) promptEl.textContent = asMain ? 'This map is the main city. Story markers start jobs.' : 'Free roam. Set as main city when you want story jobs here.';
+  }
+
+  function enterOriginal() {
+    window.CityMaker.show(false);
+    window.CityMaker.setMain(false);
+    window.CityLife.bindLayout(null);
+    window.CityLife.setSolids(null);
+    setOriginalVisible(true);
+    window.CityMap.clearWaypoint();
+    window.CityMap.useOriginal();
+    dropAt(world.spawn.x, world.spawn.z, world.spawn.yaw);
+    world.bike.position.copy(world.bikePark);
+    if (promptEl) promptEl.textContent = 'Back on the original city.';
+  }
+
+  function closeMakerUi() {
+    makerOpen = false;
+    releasePointerLock();
+    document.getElementById('makerHud').hidden = true;
+    document.getElementById('hud').hidden = false;
+    var buttons = document.getElementById('touchButtons');
+    var dock = document.getElementById('gunDock');
+    if (buttons) buttons.hidden = false;
+    if (dock) dock.hidden = false;
+    syncPauseBtn();
+    window.CityMaker.endEdit();
+  }
+
+  function openMaker() {
+    if (!playing || wasted) return;
+    makerWasCustom = window.CityMaker.isCustom() && !window.CityMaker.isEditing();
+    if (mapOpen) closeCityMap();
+    setPaused(false);
+    makerOpen = true;
+    document.getElementById('pauseOverlay').hidden = true;
+    document.getElementById('hud').hidden = true;
+    var buttons = document.getElementById('touchButtons');
+    var dock = document.getElementById('gunDock');
+    if (buttons) buttons.hidden = true;
+    if (dock) dock.hidden = true;
+    document.getElementById('makerHud').hidden = false;
+    var pauseBtn = document.getElementById('pauseBtn');
+    if (pauseBtn) pauseBtn.hidden = true;
+    setOriginalVisible(false);
+    window.CityMaker.beginEdit();
+    window.CityLife.setSolids(window.CityMaker.colliders());
+    makerMapRev = -1;
+  }
+
+  function finishMaker(mode) {
+    closeMakerUi();
+    if (mode === 'original') enterOriginal();
+    else if (mode === 'main') enterCustom(true);
+    else if (mode === 'play') enterCustom(false);
+    else if (window.CityMaker.isMain()) enterCustom(true);
+    else if (makerWasCustom) enterCustom(false);
+    else enterOriginal();
+  }
+
   function beginPlay() {
     if (playing) return;
     jack.scale.setScalar(1.48);
@@ -1041,6 +1278,7 @@
       if (AC && !beginPlay.audio) beginPlay.audio = new AC();
       if (beginPlay.audio && beginPlay.audio.state === 'suspended') beginPlay.audio.resume();
     } catch (err) { beginPlay.audio = null; }
+    if (window.CityMaker.savedIsMain()) enterCustom(true);
   }
 
   function blip(freq, dur, type) {
@@ -1525,6 +1763,11 @@
     stepTraces(dt);
   }
 
+  function placeLabel() {
+    if (window.CityMaker && window.CityMaker.isCustom()) return 'Your city';
+    return currentStreet(player.position.x, player.position.z);
+  }
+
   function currentStreet(x, z) {
     var best = 'Lumen St';
     var bestD = 1e9;
@@ -1547,13 +1790,36 @@
     deg = ((deg % 360) + 360) % 360;
     var dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
     if (headingEl) headingEl.textContent = dirs[Math.round(deg / 45) % 8];
-    if (streetEl) streetEl.textContent = currentStreet(player.position.x, player.position.z);
+    if (streetEl) streetEl.textContent = placeLabel();
     if (speedoEl) speedoEl.hidden = !mounted;
     if (speedNumEl) speedNumEl.textContent = String(Math.round(Math.abs(rideSpeed) * 2.15));
   }
 
+  function mapFocus() {
+    var focus = window.CityMaker.focus();
+    if (focus) return focus;
+    return { x: player.position.x, z: player.position.z, yaw: player.yaw };
+  }
+
   function collectMapIcons() {
     var icons = [];
+    if (window.CityMaker.isCustom()) {
+      icons = window.CityMaker.icons();
+      var customPins = window.CityLife.pins();
+      if (customPins.mission) icons.push({ kind: 'mission', x: customPins.mission.x, z: customPins.mission.z, pulse: true });
+      function addCops(list) {
+        var n;
+        for (n = 0; n < list.length; n++) {
+          if (!list[n].shown) continue;
+          icons.push({ kind: 'cop', x: list[n].mesh.position.x, z: list[n].mesh.position.z });
+        }
+      }
+      addCops(copPool);
+      addCops(cruiserPool);
+      var customWp = window.CityMap.state().waypoint;
+      if (customWp) icons.push({ kind: 'waypoint', x: customWp.x, z: customWp.z });
+      return icons;
+    }
     var pins = window.CityLife.pins();
     if (pins.mission) icons.push({ kind: 'mission', x: pins.mission.x, z: pins.mission.z, pulse: true });
     var seen = {};
@@ -1579,7 +1845,7 @@
     for (i = 0; i < pins.houses.length; i++) {
       icons.push({ kind: 'house', x: pins.houses[i].x, z: pins.houses[i].z, name: pins.houses[i].name });
     }
-    icons.push({ kind: 'garage', x: pins.garage.x, z: pins.garage.z });
+    if (pins.garage) icons.push({ kind: 'garage', x: pins.garage.x, z: pins.garage.z });
     var crew = world.crew || [];
     for (i = 0; i < crew.length; i++) {
       icons.push({ kind: 'crew', x: crew[i].group.position.x, z: crew[i].group.position.z, name: crew[i].name });
@@ -1599,14 +1865,15 @@
   }
 
   function drawMinimap() {
-    window.CityMap.arrive(player.position.x, player.position.z);
+    var focus = mapFocus();
+    window.CityMap.arrive(focus.x, focus.z);
     window.CityMap.drawRadar(
       mapCanvas,
-      player.position.x,
-      player.position.z,
-      player.yaw,
+      focus.x,
+      focus.z,
+      focus.yaw,
       collectMapIcons(),
-      window.CityMap.activeRoute(player.position.x, player.position.z),
+      window.CityMap.activeRoute(focus.x, focus.z),
       performance.now()
     );
   }
@@ -1638,12 +1905,13 @@
   }
 
   function nearestStation() {
-    if (mounted || !world.stations) return null;
+    if (mounted) return null;
+    var list = (window.CityMaker.isCustom() ? window.CityMaker.stations() : world.stations) || [];
     var best = null;
     var bestD = 2.9;
     var i;
-    for (i = 0; i < world.stations.length; i++) {
-      var s = world.stations[i];
+    for (i = 0; i < list.length; i++) {
+      var s = list[i];
       var dx = player.position.x - s.x;
       var dz = player.position.z - s.z;
       var d = dx * dx + dz * dz;
@@ -1768,7 +2036,7 @@
     else if (station) promptEl.textContent = (touchDevice ? 'Tap USE — ' : 'Press E — ') + station.label;
     else if (tip) promptEl.textContent = tip;
     else if (dx * dx + dz * dz < 22) promptEl.textContent = 'Press V to ride.';
-    else promptEl.textContent = currentStreet(player.position.x, player.position.z);
+    else promptEl.textContent = placeLabel();
   }
 
   function updateCamera(dt) {
@@ -1890,10 +2158,21 @@
     lostSight = 0;
     syncWanted();
   }
+  function solidBuildings() {
+    if (window.CityMaker.isCustom()) return window.CityMaker.colliders();
+    return city.buildings;
+  }
   function placeUnit(mesh, slot, radius) {
+    var spots = window.CityMaker.isCustom() ? window.CityMaker.copPoints() : [];
+    if (spots.length) {
+      var spot = spots[slot % spots.length];
+      mesh.position.set(spot.x, 0.22, spot.z);
+      mesh.visible = true;
+      return;
+    }
     var ang = slot * 1.4 + 0.6;
     mesh.position.set(player.position.x + Math.cos(ang) * radius, 0.35, player.position.z + Math.sin(ang) * radius);
-    window.CityCollide.collide(mesh.position, 0.7, city.buildings);
+    window.CityCollide.collide(mesh.position, 0.7, solidBuildings());
     mesh.position.y = 0.22;
     mesh.visible = true;
   }
@@ -1973,7 +2252,7 @@
     mesh.position.x += dx / len * speed * dt;
     mesh.position.z += dz / len * speed * dt;
     mesh.position.y = 0.35;
-    window.CityCollide.collide(mesh.position, radius, city.buildings);
+    window.CityCollide.collide(mesh.position, radius, solidBuildings());
     mesh.position.y = 0.22;
     return len;
   }
@@ -2107,6 +2386,7 @@
   }
 
   function stepCrew(dt) {
+    if (window.CityMaker.isCustom()) return;
     var crew = world.crew || [];
     var i;
     for (i = 0; i < crew.length; i++) {
@@ -2136,7 +2416,7 @@
         g.position.x += dx / len * step;
         g.position.z += dz / len * step;
         g.position.y = 0.35;
-        window.CityCollide.collide(g.position, 0.4, city.buildings);
+        window.CityCollide.collide(g.position, 0.4, solidBuildings());
         g.position.y = 0.22;
         g.rotation.y = Math.atan2(dx, dz);
         var walk = Math.sin(mate.phase * 2.4);
@@ -2180,7 +2460,8 @@
       world.focus.z = player.position.z;
       world.focus.active = !!playing && !wasted;
     }
-    world.step(dt);
+    if (!window.CityMaker.isCustom()) world.step(dt);
+    else window.CityMaker.tick(dt);
     var gp = readGamepad();
     if (!playing) {
       if (hit('Enter') || hit('Space') || gp.jump) beginPlay();
@@ -2263,7 +2544,7 @@
       player.position.x = expectX;
       player.position.z = expectZ;
       player.position.y = world.floor.y;
-      window.CityCollide.collide(player.position, activeCar ? 1.25 : 1.05, city.buildings);
+      window.CityCollide.collide(player.position, activeCar ? 1.25 : 1.05, solidBuildings());
       var slammed = Math.abs(player.position.x - expectX) + Math.abs(player.position.z - expectZ) > 0.12;
       if (slammed) rideSpeed *= 0.4;
       if (slammed && activeCar) carHit = true;
@@ -2317,7 +2598,7 @@
       player.position.z += player.velocity.z * dt;
       var bx = player.position.x;
       var bz = player.position.z;
-      window.CityCollide.collide(player.position, 0.55, city.buildings);
+      window.CityCollide.collide(player.position, 0.55, solidBuildings());
       if ((player.position.x - bx) * player.velocity.x < 0) player.velocity.x = 0;
       if ((player.position.z - bz) * player.velocity.z < 0) player.velocity.z = 0;
       if (player.velocity.y <= 0.4) {
@@ -2339,7 +2620,7 @@
       bikeLean = approach(bikeLean, 0, dt * 2.5);
     }
 
-    var b = world.bounds;
+    var b = window.CityMaker.isCustom() ? window.CityMaker.playBounds() : world.bounds;
     if (player.position.x < b.minX + 2) { player.position.x = b.minX + 2; rideSpeed *= 0.2; }
     if (player.position.x > b.maxX - 2) { player.position.x = b.maxX - 2; rideSpeed *= 0.2; }
     if (player.position.z < b.minZ + 2) { player.position.z = b.minZ + 2; rideSpeed *= 0.2; }
@@ -2436,9 +2717,12 @@
 
   function rendererClearInputs() {
     mouse.dx = 0;
+    mouse.dy = 0;
     mouse.tap = false;
     mouse.leftEdge = false;
+    mouse.rightEdge = false;
     lookTouch.dx = 0;
+    lookTouch.dy = 0;
     touchEdge.jump = false;
     touchEdge.punch = false;
     touchEdge.heal = false;
@@ -2473,9 +2757,12 @@
   }
   function dropPausedGestures() {
     mouse.dx = 0;
+    mouse.dy = 0;
     mouse.tap = false;
     mouse.leftEdge = false;
+    mouse.rightEdge = false;
     lookTouch.dx = 0;
+    lookTouch.dy = 0;
     touchEdge.jump = false;
     touchEdge.punch = false;
     touchEdge.heal = false;
@@ -2497,6 +2784,37 @@
     requestAnimationFrame(frame);
     var dt = (now - last) / 1000;
     last = now;
+    if (makerOpen) {
+      if (dt > 0.05) dt = 0.05;
+      var rev = window.CityMaker.revision();
+      if (rev !== makerMapRev) {
+        makerMapRev = rev;
+        window.CityMap.setView(window.CityMaker.view());
+        window.CityLife.setSolids(window.CityMaker.colliders());
+      }
+      var digit = 0;
+      var keyN;
+      for (keyN = 1; keyN <= 9; keyN++) {
+        if (hit('Digit' + keyN) || hit('Numpad' + keyN)) digit = keyN;
+      }
+      var ctrl = held('ControlLeft') || held('ControlRight') || held('MetaLeft') || held('MetaRight');
+      window.CityMaker.step(dt, {
+        strafe: (held('KeyA') || held('ArrowLeft') ? 1 : 0) - (held('KeyD') || held('ArrowRight') ? 1 : 0) + joy.x,
+        forward: (held('KeyW') || held('ArrowUp') ? 1 : 0) - (held('KeyS') || held('ArrowDown') ? 1 : 0) + joy.y,
+        up: (held('Space') ? 1 : 0) - (held('ShiftLeft') || held('ShiftRight') ? 1 : 0),
+        lookX: mouse.dx + lookTouch.dx,
+        lookY: mouse.dy + lookTouch.dy,
+        place: mouse.leftEdge,
+        remove: mouse.rightEdge,
+        undo: ctrl && hit('KeyZ') && !held('ShiftLeft') && !held('ShiftRight'),
+        redo: (ctrl && hit('KeyY')) || (ctrl && (held('ShiftLeft') || held('ShiftRight')) && hit('KeyZ')),
+        digit: digit
+      });
+      drawMinimap();
+      renderer.render(scene, camera);
+      rendererClearInputs();
+      return;
+    }
     if (paused) {
       if (dt > 0.05) dt = 0.05;
       var pausePad = readGamepad();

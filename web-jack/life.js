@@ -8,6 +8,9 @@
 
   var T = window.THREE;
   var SAVE_KEY = 'crimeCitySave';
+  var layout = null;
+  var useExtra = false;
+  var extraSolids = [];
   var TYPES = {
     sports: { top: 56, hp: 70, pay: 2200, price: 9000, name: 'Sports' },
     lowrider: { top: 36, hp: 90, pay: 2800, price: 4500, name: 'Lowrider' },
@@ -226,6 +229,21 @@
     if (!scene) return;
     var def = missionDef();
     if (!marker) marker = glowAt(0, 0, 0xf3d36b);
+    if (layout && !layout.main) {
+      marker.visible = false;
+      return;
+    }
+    if (layout && layout.main) {
+      var custom = layout.missions && layout.missions[save.mission];
+      if (!def || save.boss || !custom) {
+        marker.visible = false;
+        if (def && !save.boss && !custom && !mission) setChip('Place more story markers to unlock the next job.');
+        return;
+      }
+      marker.position.set(custom.x, 0.85, custom.z);
+      marker.visible = !mission;
+      return;
+    }
     if (!def || save.boss) {
       marker.visible = false;
       return;
@@ -365,19 +383,43 @@
     unit.cd = 0.6;
   }
 
+  function claimCar(car, home) {
+    mission.carId = car.id;
+    car.cracked = true;
+    car.held = true;
+    if (!objective) objective = glowAt(0, 0, 0x3ddc6a);
+    objective.position.set(home.x, 0.8, home.z);
+    objective.visible = true;
+  }
+
   function startMission(api) {
     var def = missionDef();
     if (!def || mission) return;
+    var customSpot = null;
+    if (layout && layout.main) {
+      customSpot = layout.missions && layout.missions[save.mission];
+      if (!customSpot) {
+        setChip('Place more story markers to unlock the next job.');
+        return;
+      }
+    }
     mission = { def: def, time: def.time, kills: 0, gate: 0, carId: null };
     marker.visible = false;
     if (api.popup) api.popup(def.giver + ': ' + def.line, '#f3d36b');
     if (def.kind === 'fight' || def.kind === 'boss') {
-      var spot = lane(def.at[0], def.at[1], 0);
+      var spot = customSpot || lane(def.at[0], def.at[1], 0);
       var n = def.kind === 'boss' ? 4 : def.count;
       var i;
       for (i = 0; i < n; i++) {
         var unit = enemies[i];
-        spawnEnemy(unit, spot.x + (i - n / 2) * 2.2, spot.z + 4, def.kind === 'boss' && i === 0 ? 240 : 70 + save.mission * 8);
+        var gx = spot.x + (i - n / 2) * 2.2;
+        var gz = spot.z + 4;
+        if (customSpot && layout.gangs && layout.gangs.length) {
+          var gpnt = layout.gangs[i % layout.gangs.length];
+          gx = gpnt.x + (i - n / 2) * 1.4;
+          gz = gpnt.z;
+        }
+        spawnEnemy(unit, gx, gz, def.kind === 'boss' && i === 0 ? 240 : 70 + save.mission * 8);
       }
       if (def.kind === 'boss') enemies[0].boss = true;
     }
@@ -385,30 +427,53 @@
       var list = allCars();
       var i2;
       var want = def.car;
+      var home = (customSpot && layout.safehouse) ? layout.safehouse : lane(3, 1, 0);
+      var found = false;
       for (i2 = 0; i2 < list.length; i2++) {
-        if (list[i2].type === want && !list[i2].dead) {
-          mission.carId = list[i2].id;
-          list[i2].cracked = true;
-          list[i2].held = true;
-          if (!objective) objective = glowAt(0, 0, 0x3ddc6a);
-          var home = lane(3, 1, 0);
-          objective.position.set(home.x, 0.8, home.z);
-          objective.visible = true;
-          break;
-        }
+        if (list[i2].type !== want || list[i2].dead) continue;
+        if (customSpot && !list[i2].spawned) continue;
+        claimCar(list[i2], home);
+        found = true;
+        break;
+      }
+      if (customSpot && !found) {
+        mission = null;
+        placeMarker();
+        setChip('Place a car spawn, then try this job again.');
+        return;
       }
     }
     if (def.kind === 'race') {
-      mission.gates = [cross(5, 4), cross(7, 4), cross(7, 6), cross(5, 6), cross(4, 2)];
-      mission.gate = 1;
+      if (customSpot) {
+        var gates = [];
+        var mi;
+        for (mi = save.mission + 1; mi < layout.missions.length; mi++) gates.push({ x: layout.missions[mi].x, z: layout.missions[mi].z });
+        if (layout.safehouse) gates.push({ x: layout.safehouse.x, z: layout.safehouse.z });
+        if (!gates.length) gates.push({ x: customSpot.x + 36, z: customSpot.z });
+        mission.gates = gates;
+        mission.gate = 0;
+      } else {
+        mission.gates = [cross(5, 4), cross(7, 4), cross(7, 6), cross(5, 6), cross(4, 2)];
+        mission.gate = 1;
+      }
       showGate();
     }
     if (def.kind === 'protect') {
-      var door = walk(3, 1, 0);
+      var door = customSpot ? (layout.safehouse || customSpot) : walk(3, 1, 0);
       var k;
       for (k = 0; k < def.count; k++) {
         var rush = lane(5, 1, k * 3.2);
-        spawnEnemy(enemies[k], rush.x, rush.z, 60 + save.mission * 6);
+        var px = rush.x;
+        var pz = rush.z;
+        if (customSpot && layout.gangs && layout.gangs.length) {
+          var gspot = layout.gangs[k % layout.gangs.length];
+          px = gspot.x;
+          pz = gspot.z;
+        } else if (customSpot) {
+          px = customSpot.x + 18 + k * 2;
+          pz = customSpot.z;
+        }
+        spawnEnemy(enemies[k], px, pz, 60 + save.mission * 6);
       }
       mission.door = door;
     }
@@ -502,7 +567,7 @@
       if (len > 2.2) {
         unit.group.position.x += dx / len * speed * dt;
         unit.group.position.z += dz / len * speed * dt;
-        if (window.CityCollide) window.CityCollide.collide(unit.group.position, 0.45, world.buildings);
+        if (window.CityCollide) window.CityCollide.collide(unit.group.position, 0.45, solidList());
         unit.group.position.y = 0.22;
       }
       unit.group.rotation.y = Math.atan2(dx, dz);
@@ -537,7 +602,7 @@
       if (enemies[0].shown && enemies[0].hp <= 0) win(api);
     }
     if (def.kind === 'steal' && api.car && api.car.id === mission.carId) {
-      var home = lane(3, 1, 0);
+      var home = (layout && layout.safehouse) ? layout.safehouse : lane(3, 1, 0);
       if (dist2(api.player.position.x, api.player.position.z, home.x, home.z) < 36) win(api);
     }
     if (def.kind === 'race' && api.car) {
@@ -619,6 +684,12 @@
   }
 
   function services() {
+    if (layout) {
+      var custom = [];
+      if (layout.garage) custom.push({ id: 'garage', x: layout.garage.x, z: layout.garage.z, label: 'Garage' });
+      if (layout.gunshop) custom.push({ id: 'guns', x: layout.gunshop.x, z: layout.gunshop.z, label: 'Gun counter' });
+      return custom;
+    }
     var grove = lane(3, 1, 7);
     var pizza = walk(4, 3, 0);
     var taxi = lane(5, 5, -6);
@@ -687,7 +758,7 @@
   }
 
   function spawnGarageCar(entry) {
-    var grove = lane(3, 1, 8);
+    var grove = (layout && layout.garage) ? layout.garage : lane(3, 1, 8);
     var car = makeCar(entry.type, entry.color || 0xf4f1ea, grove.x, grove.z, Math.PI / 2);
     cars.push(car);
     return car;
@@ -999,6 +1070,73 @@
     if (overlay) overlay.hidden = true;
   }
 
+  function solidList() {
+    if (useExtra) return extraSolids;
+    return world && world.buildings ? world.buildings : [];
+  }
+
+  function setSolids(list) {
+    if (!list) {
+      useExtra = false;
+      extraSolids = [];
+      return;
+    }
+    useExtra = true;
+    extraSolids = list;
+  }
+
+  function setDecorVisible(on) {
+    var i;
+    for (i = 0; i < cars.length; i++) {
+      if (cars[i].spawned || cars[i].occupied) continue;
+      cars[i].group.visible = !!on && !cars[i].dead;
+    }
+    for (i = 0; i < cashBits.length; i++) cashBits[i].mesh.visible = !!on && !cashBits[i].taken;
+    if (!on && marker) marker.visible = false;
+    if (on && !layout) placeMarker();
+  }
+
+  function clearSpawned() {
+    var i;
+    for (i = cars.length - 1; i >= 0; i--) {
+      if (!cars[i].spawned || cars[i].occupied) continue;
+      if (cars[i].group.parent) cars[i].group.parent.remove(cars[i].group);
+      cars.splice(i, 1);
+    }
+  }
+
+  function parkFarCars() {
+    var i;
+    for (i = cars.length - 1; i >= 0; i--) {
+      var car = cars[i];
+      if (car.spawned || car.occupied || car.dead) continue;
+      if (car.group.position.x < 800) continue;
+      save.garage.push({ type: car.type, color: car.color });
+      if (car.group.parent) car.group.parent.remove(car.group);
+      cars.splice(i, 1);
+    }
+  }
+
+  function spawnParked(type, color, x, z, yaw) {
+    var car = makeCar(type, color, x, z, yaw || 0);
+    car.spawned = true;
+    car.held = true;
+    cars.push(car);
+    return car;
+  }
+
+  function bindLayout(next) {
+    if (mission) {
+      hideEnemies();
+      if (objective) objective.visible = false;
+      mission = null;
+    }
+    if (!next) parkFarCars();
+    layout = next || null;
+    clearSpawned();
+    placeMarker();
+  }
+
   window.CityLife = {
     boot: boot,
     load: load,
@@ -1025,6 +1163,11 @@
     outfit: function () { return save.outfit || 0; },
     noteOutfit: function (n) { save.outfit = n; },
     closeFail: closeFail,
+    bindLayout: bindLayout,
+    setSolids: setSolids,
+    setDecorVisible: setDecorVisible,
+    spawnParked: spawnParked,
+    clearSpawned: clearSpawned,
     trySpend: function (n) {
       if (save.money < n) return false;
       save.money -= n;
@@ -1034,6 +1177,16 @@
     turf: function () { return !!save.turf; },
     pins: function () {
       var pin = null;
+      if (layout && layout.main) {
+        if (marker && marker.visible) pin = { x: marker.position.x, z: marker.position.z, pulse: true };
+        else if (mission && objective && objective.visible) pin = { x: objective.position.x, z: objective.position.z, pulse: true };
+        return {
+          mission: pin,
+          garage: layout.garage ? { x: layout.garage.x, z: layout.garage.z } : null,
+          houses: []
+        };
+      }
+      if (layout) return { mission: null, garage: layout.garage ? { x: layout.garage.x, z: layout.garage.z } : null, houses: [] };
       if (marker && marker.visible) pin = { x: marker.position.x, z: marker.position.z, pulse: true };
       else if (mission && objective && objective.visible) pin = { x: objective.position.x, z: objective.position.z, pulse: true };
       var houses = [];
