@@ -35,6 +35,8 @@
     fence: 'Fence', bench: 'Bench'
   };
   var geos = {};
+  var mats = {};
+  var space = null;
 
   function geo(w, h, d) {
     var key = w + 'x' + h + 'x' + d;
@@ -43,12 +45,18 @@
   }
 
   function lambert(color) {
-    return new T.MeshLambertMaterial({ color: color, emissive: 0x000000 });
+    var key = String(color >>> 0);
+    if (!mats[key]) mats[key] = new T.MeshLambertMaterial({ color: color });
+    return mats[key];
+  }
+
+  function glowMat(color) {
+    var mat = new T.MeshLambertMaterial({ color: color, emissive: color, emissiveIntensity: 0.45 });
+    return mat;
   }
 
   function addBox(parent, w, h, d, color, x, y, z) {
     var mesh = new T.Mesh(geo(w, h, d), lambert(color));
-    mesh.userData.ownMat = 1;
     mesh.position.set(x, y, z);
     parent.add(mesh);
     return mesh;
@@ -91,7 +99,6 @@
     var mh = h * obj.sy;
     var off = worldOff(obj, lx || 0, lz || 0);
     var mesh = new T.Mesh(geo(Math.max(0.2, mw), Math.max(0.2, mh), Math.max(0.2, md)), lambert(0x000000));
-    mesh.userData.ownMat = 1;
     mesh.position.set(obj.x + off.x, mh / 2, obj.z + off.z);
     mesh.visible = false;
     root.add(mesh);
@@ -111,10 +118,12 @@
     if (ROADS[type]) {
       addBox(g, 15.8 * sx, 0.24, 15.8 * sz, color, 0, 0.14, 0);
       var mask = maskOf(obj);
-      if (mask & 1) addBox(g, 0.4, 0.06, 8, 0xf0c94a, 0, 0.3, 4);
-      if (mask & 4) addBox(g, 0.4, 0.06, 8, 0xf0c94a, 0, 0.3, -4);
-      if (mask & 2) addBox(g, 8, 0.06, 0.4, 0xf0c94a, 4, 0.3, 0);
-      if (mask & 8) addBox(g, 8, 0.06, 0.4, 0xf0c94a, -4, 0.3, 0);
+      var halfZ = 7.9 * sz;
+      var halfX = 7.9 * sx;
+      if (mask & 1) addBox(g, 0.4, 0.06, halfZ, 0xf0c94a, 0, 0.3, halfZ / 2);
+      if (mask & 4) addBox(g, 0.4, 0.06, halfZ, 0xf0c94a, 0, 0.3, -halfZ / 2);
+      if (mask & 2) addBox(g, halfX, 0.06, 0.4, 0xf0c94a, halfX / 2, 0.3, 0);
+      if (mask & 8) addBox(g, halfX, 0.06, 0.4, 0xf0c94a, -halfX / 2, 0.3, 0);
     } else if (type === 'tree') {
       addBox(g, 0.7, 2.6 * sy, 0.7, 0x6e5344, 0, 1.3 * sy, 0);
       addBox(g, 2.6 * sx, 2.4 * sy, 2.6 * sz, color, 0, 2.8 * sy, 0);
@@ -126,12 +135,14 @@
       addBox(g, 1.8 * sx, 0.7 * sy, 0.15, color, 0, 0.8, -0.25 * sz);
     } else if (type === 'water') {
       var water = addBox(g, 16 * sx, 0.2, 16 * sz, color, 0, 0.08, 0);
+      water.material = lambert(color).clone();
+      water.userData.ownMat = 1;
       water.material.transparent = true;
       water.material.opacity = 0.85;
     } else if (type === 'mission') {
       var pole = addBox(g, 0.7, 2.6 * sy, 0.7, color, 0, 1.3 * sy, 0);
-      pole.material.emissive = new T.Color(color);
-      pole.material.emissiveIntensity = 0.45;
+      pole.material = glowMat(color);
+      pole.userData.ownMat = 1;
     } else if (type === 'car' || type === 'ped' || type === 'cop' || type === 'gang') {
       addBox(g, type === 'car' ? 2.2 * sx : 0.6, type === 'car' ? 0.25 : 1.7 * sy, type === 'car' ? 4 * sz : 0.6, color, 0, type === 'car' ? 0.2 : 0.85 * sy, 0);
     } else if (type === 'ramp') {
@@ -160,8 +171,96 @@
     return g;
   }
 
+  var BULK_SIZE = {
+    straight: [15.8, 0.24, 15.8], corner: [15.8, 0.24, 15.8], t: [15.8, 0.24, 15.8], cross: [15.8, 0.24, 15.8],
+    house: [8, 5, 8], tower: [7, 14, 7], warehouse: [14, 6, 10],
+    bike: [9, 5, 8], grocery: [9, 5, 8], gun: [9, 5, 8], laundry: [9, 5, 8],
+    clothes: [9, 5, 8], diner: [9, 5, 8], safehouse: [10, 5, 9], garage: [12, 4.2, 8],
+    hill: [14, 5, 14], fence: [8, 1.3, 0.45], bench: [1.8, 0.35, 0.6], water: [16, 0.2, 16],
+    tree: [2.6, 2.6, 2.6], lamp: [0.8, 4, 0.8], ramp: [8, 1.2, 8],
+    car: [2.2, 0.25, 4], ped: [0.6, 1.7, 0.6], cop: [0.6, 1.7, 0.6], gang: [0.6, 1.7, 0.6],
+    mission: [0.7, 2.6, 0.7]
+  };
+  var BULK_SOLID = {
+    house: 1, tower: 1, warehouse: 1, bike: 1, grocery: 1, gun: 1, laundry: 1,
+    clothes: 1, diner: 1, safehouse: 1, garage: 1, hill: 1, fence: 1
+  };
+
+  function addBulkCollider(obj, root, colliders, w, h, d) {
+    var mesh = new T.Mesh(geo(w, h, d), lambert(0x111111));
+    mesh.position.set(obj.x, h / 2 + (obj.y || 0), obj.z);
+    mesh.visible = false;
+    mesh.raycast = function () {};
+    root.add(mesh);
+    colliders.push(mesh);
+  }
+
+  function buildBulk(objects, root, colliders) {
+    var groups = {};
+    var i;
+    for (i = 0; i < objects.length; i++) {
+      var type = objects[i].type;
+      if (!groups[type]) groups[type] = [];
+      groups[type].push(objects[i]);
+    }
+    var dummy = new T.Object3D();
+    var color = new T.Color();
+    var key;
+    for (key in groups) {
+      if (!groups.hasOwnProperty(key)) continue;
+      var list = groups[key];
+      var mat;
+      if (key === 'water') {
+        mat = lambert(0xffffff).clone();
+        mat.transparent = true;
+        mat.opacity = 0.72;
+      } else if (key === 'mission') {
+        mat = glowMat(0xffffff);
+      } else {
+        mat = lambert(0xffffff);
+      }
+      var mesh = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), mat, list.length);
+      mesh.userData.ids = [];
+      mesh.userData.disposeGeo = 1;
+      if (key === 'water' || key === 'mission') mesh.userData.ownMat = 1;
+      if (key === 'car' || key === 'ped') mesh.userData.actor = key;
+      mesh.frustumCulled = false;
+      var n;
+      for (n = 0; n < list.length; n++) {
+        var obj = list[n];
+        var spec = BULK_SIZE[obj.type] || [8, 4, 8];
+        var w = Math.max(0.2, spec[0] * (obj.sx || 1));
+        var h = Math.max(0.15, spec[1] * (obj.sy || 1));
+        var d = Math.max(0.2, spec[2] * (obj.sz || 1));
+        var swap = obj.rot % 2 !== 0;
+        dummy.position.set(obj.x, (obj.y || 0) + h / 2, obj.z);
+        dummy.rotation.set(0, (obj.rot || 0) * Math.PI / 2, 0);
+        dummy.scale.set(w, h, d);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(n, dummy.matrix);
+        color.setHex((obj.color == null ? 0x888888 : obj.color) >>> 0);
+        mesh.setColorAt(n, color);
+        mesh.userData.ids.push(obj.id);
+        if (BULK_SOLID[obj.type] && h > 0.4) addBulkCollider(obj, root, colliders, swap ? d : w, h, swap ? w : d);
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      root.add(mesh);
+    }
+  }
+
+  function cityBox() {
+    if (space && space.bounds) return space.bounds;
+    return {
+      minX: OX - 16,
+      maxX: OX + GRID * CELL + 16,
+      minZ: OZ - 16,
+      maxZ: OZ + GRID * CELL + 16
+    };
+  }
+
   function snap(type, x, z) {
-    if (ROADS[type]) {
+    if (!space && ROADS[type]) {
       var i = Math.round((x - OX) / CELL - 0.5);
       var j = Math.round((z - OZ) / CELL - 0.5);
       if (i < 0) i = 0;
@@ -172,16 +271,17 @@
     }
     var g = 4;
     var sx = Math.round(x / g) * g;
-    var sz = Math.round(z / g) * g;
-    var minX = OX + 4;
-    var maxX = OX + GRID * CELL - 4;
-    var minZ = OZ + 4;
-    var maxZ = OZ + GRID * CELL - 4;
+    var szn = Math.round(z / g) * g;
+    var box = cityBox();
+    var minX = box.minX + 4;
+    var maxX = box.maxX - 4;
+    var minZ = box.minZ + 4;
+    var maxZ = box.maxZ - 4;
     if (sx < minX) sx = minX;
     if (sx > maxX) sx = maxX;
-    if (sz < minZ) sz = minZ;
-    if (sz > maxZ) sz = maxZ;
-    return { x: sx, z: sz };
+    if (szn < minZ) szn = minZ;
+    if (szn > maxZ) szn = maxZ;
+    return { x: sx, z: szn };
   }
 
   window.MapMakerPalette = {
@@ -194,7 +294,7 @@
       { id: 'nature', name: 'Nature', items: ['tree', 'ramp', 'water', 'hill', 'lamp', 'fence', 'bench'] }
     ],
     names: NAMES,
-    cap: 240,
+    cap: 2200,
     colors: COLORS,
     origin: { x: OX, z: OZ, cell: CELL, grid: GRID },
     isRoad: function (type) { return !!ROADS[type]; },
@@ -217,14 +317,10 @@
         y: 0
       };
     },
-    bounds: function () {
-      return {
-        minX: OX - 16,
-        maxX: OX + GRID * CELL + 16,
-        minZ: OZ - 16,
-        maxZ: OZ + GRID * CELL + 16
-      };
-    },
-    build: build
+    bounds: cityBox,
+    useBlank: function () { space = null; },
+    useCity: function (bounds) { space = { bounds: bounds }; },
+    build: build,
+    buildBulk: buildBulk
   };
 })();

@@ -237,7 +237,10 @@
       var custom = layout.missions && layout.missions[save.mission];
       if (!def || save.boss || !custom) {
         marker.visible = false;
-        if (def && !save.boss && !custom && !mission) setChip('Place more story markers to unlock the next job.');
+        if (def && !save.boss && !custom && !mission) {
+          if (layout.removed && layout.removed[save.mission]) setChip('That job was taken off this map.');
+          else setChip('Place more story markers to unlock the next job.');
+        }
         return;
       }
       marker.position.set(custom.x, 0.85, custom.z);
@@ -399,7 +402,8 @@
     if (layout && layout.main) {
       customSpot = layout.missions && layout.missions[save.mission];
       if (!customSpot) {
-        setChip('Place more story markers to unlock the next job.');
+        if (layout.removed && layout.removed[save.mission]) setChip('That job was taken off this map.');
+        else setChip('Place more story markers to unlock the next job.');
         return;
       }
     }
@@ -447,7 +451,10 @@
       if (customSpot) {
         var gates = [];
         var mi;
-        for (mi = save.mission + 1; mi < layout.missions.length; mi++) gates.push({ x: layout.missions[mi].x, z: layout.missions[mi].z });
+        for (mi = save.mission + 1; mi < layout.missions.length; mi++) {
+          if (!layout.missions[mi]) continue;
+          gates.push({ x: layout.missions[mi].x, z: layout.missions[mi].z });
+        }
         if (layout.safehouse) gates.push({ x: layout.safehouse.x, z: layout.safehouse.z });
         if (!gates.length) gates.push({ x: customSpot.x + 36, z: customSpot.z });
         mission.gates = gates;
@@ -684,6 +691,20 @@
   }
 
   function services() {
+    if (layout && layout.services && layout.services.length) {
+      var named = {
+        garage: 'Garage', guns: 'Gun counter', pizza: 'Pizza job', taxi: 'Taxi stand',
+        dealer: 'Car dealer', chop: 'Chop shop', beachhouse: 'Beach house', loft: 'Downtown loft',
+        crew: 'Crew upgrades'
+      };
+      var out = [];
+      var n;
+      for (n = 0; n < layout.services.length; n++) {
+        var spot = layout.services[n];
+        out.push({ id: spot.id, x: spot.x, z: spot.z, label: named[spot.id] || spot.label || spot.id });
+      }
+      return out;
+    }
     if (layout) {
       var custom = [];
       if (layout.garage) custom.push({ id: 'garage', x: layout.garage.x, z: layout.garage.z, label: 'Garage' });
@@ -1180,10 +1201,17 @@
       if (layout && layout.main) {
         if (marker && marker.visible) pin = { x: marker.position.x, z: marker.position.z, pulse: true };
         else if (mission && objective && objective.visible) pin = { x: objective.position.x, z: objective.position.z, pulse: true };
+        var houses = [];
+        var svc = layout.services || [];
+        var hi;
+        for (hi = 0; hi < svc.length; hi++) {
+          if (svc[hi].id === 'beachhouse' && save.houses.beach) houses.push({ x: svc[hi].x, z: svc[hi].z, name: 'Beach house' });
+          if (svc[hi].id === 'loft' && save.houses.loft) houses.push({ x: svc[hi].x, z: svc[hi].z, name: 'Loft' });
+        }
         return {
           mission: pin,
           garage: layout.garage ? { x: layout.garage.x, z: layout.garage.z } : null,
-          houses: []
+          houses: houses
         };
       }
       if (layout) return { mission: null, garage: layout.garage ? { x: layout.garage.x, z: layout.garage.z } : null, houses: [] };

@@ -261,11 +261,17 @@
       for (j = i + 1; j < nodes.length; j++) {
         var dx = nodes[j].x - nodes[i].x;
         var dz = nodes[j].z - nodes[i].z;
+        var near = dx * dx + dz * dz;
         var open = false;
-        if (Math.abs(dx) < 2 && dz > 12 && dz < 20) open = (nodes[i].mask & 1) && (nodes[j].mask & 4);
-        else if (Math.abs(dx) < 2 && dz < -12 && dz > -20) open = (nodes[i].mask & 4) && (nodes[j].mask & 1);
-        else if (Math.abs(dz) < 2 && dx > 12 && dx < 20) open = (nodes[i].mask & 2) && (nodes[j].mask & 8);
-        else if (Math.abs(dz) < 2 && dx < -12 && dx > -20) open = (nodes[i].mask & 8) && (nodes[j].mask & 2);
+        if (near > 0.25 && near < 196) open = true;
+        else if (Math.abs(dx) < 4 && dz > 12 && dz < 22) open = (nodes[i].mask & 1) && (nodes[j].mask & 4);
+        else if (Math.abs(dx) < 4 && dz < -12 && dz > -22) open = (nodes[i].mask & 4) && (nodes[j].mask & 1);
+        else if (Math.abs(dz) < 4 && dx > 12 && dx < 22) open = (nodes[i].mask & 2) && (nodes[j].mask & 8);
+        else if (Math.abs(dz) < 4 && dx < -12 && dx > -22) open = (nodes[i].mask & 8) && (nodes[j].mask & 2);
+        else if (Math.abs(dx) < 6 && dz > 28 && dz < 42) open = (nodes[i].mask & 1) && (nodes[j].mask & 4);
+        else if (Math.abs(dx) < 6 && dz < -28 && dz > -42) open = (nodes[i].mask & 4) && (nodes[j].mask & 1);
+        else if (Math.abs(dz) < 6 && dx > 28 && dx < 42) open = (nodes[i].mask & 2) && (nodes[j].mask & 8);
+        else if (Math.abs(dz) < 6 && dx < -28 && dx > -42) open = (nodes[i].mask & 8) && (nodes[j].mask & 2);
         if (open) {
           links[i].push(j);
           links[j].push(i);

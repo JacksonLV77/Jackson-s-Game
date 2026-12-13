@@ -253,6 +253,7 @@
       color: spec.color
     };
     if (spec.missionId !== undefined) obj.missionId = spec.missionId;
+    if (spec.car) obj.car = spec.car;
     if (!isFinite(obj.x) || !isFinite(obj.z) || !isFinite(obj.sx) || !isFinite(obj.sy) || !isFinite(obj.sz)) {
       throw new Error('Bad map piece ' + spec.kind + ' ' + spec.type);
     }
@@ -559,7 +560,7 @@
     var size = CAR_SIZE[carKind];
     piece(list, {
       type: 'car', kind: 'car', x: x, z: z, rot: rot,
-      w: size[0], h: size[1], d: size[2], color: color
+      w: size[0], h: size[1], d: size[2], color: color, car: carKind
     });
   }
 

@@ -427,6 +427,18 @@
     pointer-events: none;
   }
   #makerHud[hidden] { display: none !important; }
+  #makerPick, #makerConfirm {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(12, 16, 22, 0.55);
+  }
+  #makerPick[hidden], #makerConfirm[hidden] { display: none !important; }
+  #makerPick .pause-card, #makerConfirm .pause-card { max-width: 440px; }
+  #makerPick p, #makerConfirm p { margin: 8px 0 14px; font-weight: 700; }
   #makerTop, #makerCats, #makerSlots, #makerEdit, #makerTouch, #makerNote {
     pointer-events: auto;
   }
@@ -526,6 +538,14 @@
     font: 800 1.05rem "Trebuchet MS", "Segoe UI", sans-serif;
   }
   .pause-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  body.touch-device #makerPick button,
+  body.touch-device #makerConfirm button,
+  body.touch-device #pauseOverlay button {
+    min-height: 48px;
+    min-width: 148px;
+    padding: 10px 16px;
+    font: 800 16px sans-serif;
+  }
   #playBtn, #resumeBtn {
     appearance: none;
     cursor: pointer;
@@ -693,6 +713,28 @@
     </div>
   </div>
 </div>
+<div id="makerPick" hidden>
+  <div class="pause-card">
+    <h2>Map Maker</h2>
+    <p>One saved map. The original city stays as it was.</p>
+    <div class="pause-actions">
+      <button type="button" id="makerBlank">Start blank</button>
+      <button type="button" id="makerEditCity">Edit original city</button>
+      <button type="button" id="makerContinue" hidden>Continue my map</button>
+      <button type="button" id="makerPickBack">Back</button>
+    </div>
+  </div>
+</div>
+<div id="makerConfirm" hidden>
+  <div class="pause-card">
+    <h2>Replace saved map?</h2>
+    <p>This overwrites your one custom map.</p>
+    <div class="pause-actions">
+      <button type="button" id="makerReplace">Replace</button>
+      <button type="button" id="makerCancelSave">Cancel</button>
+    </div>
+  </div>
+</div>
 <div id="makerHud" hidden>
   <div id="makerCross"></div>
   <div id="makerTop">
@@ -701,7 +743,7 @@
     <button type="button" id="makerPlay">Play</button>
     <button type="button" id="makerMain">Set as main city</button>
     <button type="button" id="makerOriginal">Original city</button>
-    <span id="makerCount">0 / 240</span>
+    <span id="makerCount">0 / 2200</span>
   </div>
   <div id="makerCats"></div>
   <div id="makerSlots"></div>
@@ -711,6 +753,7 @@
     <button type="button" id="makerSize">Size</button>
     <button type="button" id="makerHeight">Height</button>
     <button type="button" id="makerTurn">Turn</button>
+    <button type="button" id="makerMove">Move</button>
     <button type="button" id="makerDeleteSel">Delete</button>
     <button type="button" id="makerUndo">Undo</button>
     <button type="button" id="makerRedo">Redo</button>
@@ -732,12 +775,13 @@
 <script src="map-maker-palette.js"></script>
 <script src="map-maker-camera.js"></script>
 <script src="map-maker-edit.js"></script>
+<script src="map-maker-original.js"></script>
 <script src="maker.js"></script>
 <script>
 (function () {
   'use strict';
 
-  if (!window.THREE || !window.GameCharacters || !window.CityCollide || !window.GameHeroes || !window.GameMap || !window.CityLife || !window.CityMap || !window.MapMakerPalette || !window.MapMakerCamera || !window.MapMakerEdit || !window.CityMaker) {
+  if (!window.THREE || !window.GameCharacters || !window.CityCollide || !window.GameHeroes || !window.GameMap || !window.CityLife || !window.CityMap || !window.MapMakerPalette || !window.MapMakerCamera || !window.MapMakerEdit || !window.MapMakerOriginal || !window.CityMaker) {
     throw new Error('Crime City is missing a script in this folder.');
   }
 
@@ -863,21 +907,44 @@
   });
   document.getElementById('resumeBtn').addEventListener('click', function () { setPaused(false); });
   document.getElementById('mapBtn').addEventListener('click', function () { openCityMap(); });
-  document.getElementById('makerBtn').addEventListener('click', function () { openMaker(); });
-  document.getElementById('makerExit').addEventListener('click', function () { finishMaker('exit'); });
-  document.getElementById('makerSave').addEventListener('click', function () { window.CityMaker.save(); });
-  document.getElementById('makerPlay').addEventListener('click', function () {
+  var saveThen = null;
+  function askSave(then) {
+    saveThen = then || null;
+    if (window.CityMaker.hasSave()) {
+      releasePointerLock();
+      document.getElementById('makerConfirm').hidden = false;
+      return;
+    }
     window.CityMaker.save();
-    finishMaker('play');
+    if (then) then();
+  }
+  document.getElementById('makerBtn').addEventListener('click', function () { openMaker(); });
+  document.getElementById('makerBlank').addEventListener('click', function () { startMaker('blank'); });
+  document.getElementById('makerEditCity').addEventListener('click', function () { startMaker('original'); });
+  document.getElementById('makerContinue').addEventListener('click', function () { startMaker('continue'); });
+  document.getElementById('makerPickBack').addEventListener('click', function () {
+    document.getElementById('makerPick').hidden = true;
+  });
+  document.getElementById('makerReplace').addEventListener('click', function () {
+    document.getElementById('makerConfirm').hidden = true;
+    window.CityMaker.save();
+    var then = saveThen;
+    saveThen = null;
+    if (then) then();
+  });
+  document.getElementById('makerCancelSave').addEventListener('click', function () {
+    document.getElementById('makerConfirm').hidden = true;
+    saveThen = null;
+  });
+  document.getElementById('makerExit').addEventListener('click', function () { finishMaker('exit'); });
+  document.getElementById('makerSave').addEventListener('click', function () { askSave(null); });
+  document.getElementById('makerPlay').addEventListener('click', function () {
+    askSave(function () { finishMaker('play'); });
   });
   document.getElementById('makerMain').addEventListener('click', function () {
-    window.CityMaker.save();
-    finishMaker('main');
+    askSave(function () { finishMaker('main'); });
   });
-  document.getElementById('makerOriginal').addEventListener('click', function () {
-    window.CityMaker.save();
-    finishMaker('original');
-  });
+  document.getElementById('makerOriginal').addEventListener('click', function () { finishMaker('original'); });
   document.getElementById('mapBack').addEventListener('click', function () { closeCityMap(); });
   document.getElementById('cityMap').addEventListener('pointerdown', function (e) {
     if (!mapOpen) return;
@@ -923,8 +990,9 @@
     mouse.dy += e.movementY || 0;
   });
   window.addEventListener('mousedown', function (e) {
-    if (e.target && e.target.closest && e.target.closest('button, #startScreen, #pauseOverlay, #makerHud')) return;
+    if (e.target && e.target.closest && e.target.closest('button, #startScreen, #pauseOverlay, #makerHud, #makerPick, #makerConfirm')) return;
     if (paused && !makerOpen) return;
+    if (makerOpen) lockMakerPointer();
     if (e.button === 0) {
       mouse.left = true;
       mouse.leftAt = performance.now();
@@ -1200,6 +1268,10 @@
   function closeMakerUi() {
     makerOpen = false;
     releasePointerLock();
+    var confirmBox = document.getElementById('makerConfirm');
+    var pickBox = document.getElementById('makerPick');
+    if (confirmBox) confirmBox.hidden = true;
+    if (pickBox) pickBox.hidden = true;
     document.getElementById('makerHud').hidden = true;
     document.getElementById('hud').hidden = false;
     var buttons = document.getElementById('touchButtons');
@@ -1212,7 +1284,15 @@
 
   function openMaker() {
     if (!playing || wasted) return;
+    var cont = document.getElementById('makerContinue');
+    if (cont) cont.hidden = !window.CityMaker.hasSave();
+    document.getElementById('makerPick').hidden = false;
+  }
+
+  function startMaker(mode) {
+    if (!playing || wasted) return;
     makerWasCustom = window.CityMaker.isCustom() && !window.CityMaker.isEditing();
+    document.getElementById('makerPick').hidden = true;
     if (mapOpen) closeCityMap();
     setPaused(false);
     makerOpen = true;
@@ -1226,12 +1306,14 @@
     var pauseBtn = document.getElementById('pauseBtn');
     if (pauseBtn) pauseBtn.hidden = true;
     setOriginalVisible(false);
-    window.CityMaker.beginEdit();
+    window.CityMaker.beginEdit(mode);
     window.CityLife.setSolids(window.CityMaker.colliders());
     makerMapRev = -1;
+    lockMakerPointer();
   }
 
   function finishMaker(mode) {
+    if (mode !== 'play' && mode !== 'main') window.CityMaker.abandon();
     closeMakerUi();
     if (mode === 'original') enterOriginal();
     else if (mode === 'main') enterCustom(true);
@@ -1764,7 +1846,11 @@
   }
 
   function placeLabel() {
-    if (window.CityMaker && window.CityMaker.isCustom()) return 'Your city';
+    if (window.CityMaker && window.CityMaker.isCustom()) {
+      var named = window.CityMaker.streetAt(player.position.x, player.position.z);
+      if (named) return named;
+      return 'Your city';
+    }
     return currentStreet(player.position.x, player.position.z);
   }
 
@@ -1807,6 +1893,12 @@
       icons = window.CityMaker.icons();
       var customPins = window.CityLife.pins();
       if (customPins.mission) icons.push({ kind: 'mission', x: customPins.mission.x, z: customPins.mission.z, pulse: true });
+      if (customPins.houses) {
+        var hi;
+        for (hi = 0; hi < customPins.houses.length; hi++) {
+          icons.push({ kind: 'house', x: customPins.houses[hi].x, z: customPins.houses[hi].z, name: customPins.houses[hi].name });
+        }
+      }
       function addCops(list) {
         var n;
         for (n = 0; n < list.length; n++) {
@@ -2734,6 +2826,21 @@
     pressed = {};
   }
 
+  function lockMakerPointer() {
+    if (!makerOpen || paused) return;
+    var locked = document.pointerLockElement || document.webkitPointerLockElement;
+    if (locked) return;
+    var req = canvas.requestPointerLock || canvas.webkitRequestPointerLock;
+    if (!req) return;
+    try {
+      var pending = req.call(canvas);
+      if (pending && pending.catch) pending.catch(function () {});
+    } catch (err) {}
+  }
+  document.addEventListener('pointerlockchange', function () {
+    mouse.dx = 0;
+    mouse.dy = 0;
+  });
   function releasePointerLock() {
     var locked = document.pointerLockElement || document.webkitPointerLockElement;
     if (!locked) return;
@@ -2808,6 +2915,7 @@
         remove: mouse.rightEdge,
         undo: ctrl && hit('KeyZ') && !held('ShiftLeft') && !held('ShiftRight'),
         redo: (ctrl && hit('KeyY')) || (ctrl && (held('ShiftLeft') || held('ShiftRight')) && hit('KeyZ')),
+        move: hit('KeyM'),
         digit: digit
       });
       drawMinimap();

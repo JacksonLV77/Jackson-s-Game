@@ -17,14 +17,22 @@
 
   function boot(next) { camera = next; }
 
-  function begin() {
-    var origin = window.MapMakerPalette ? window.MapMakerPalette.origin : { x: 4000, z: 4000, cell: 16, grid: 16 };
-    var span = origin.cell * origin.grid;
-    cam.x = origin.x + span / 2;
-    cam.y = 28;
-    cam.z = origin.z + span / 2 + 24;
-    cam.yaw = Math.PI;
-    cam.pitch = -0.7;
+  function begin(at) {
+    if (at && isFinite(at.x) && isFinite(at.z)) {
+      cam.x = at.x;
+      cam.y = at.y || 64;
+      cam.z = at.z;
+      cam.yaw = at.yaw != null ? at.yaw : 0.35;
+      cam.pitch = -0.95;
+    } else {
+      var origin = window.MapMakerPalette ? window.MapMakerPalette.origin : { x: 4000, z: 4000, cell: 16, grid: 16 };
+      var span = origin.cell * origin.grid;
+      cam.x = origin.x + span / 2;
+      cam.y = 28;
+      cam.z = origin.z + span / 2 + 24;
+      cam.yaw = Math.PI;
+      cam.pitch = -0.7;
+    }
     active = true;
     apply();
   }
@@ -78,7 +86,7 @@
   function step(dt, input) {
     input = input || {};
     var pad = readPad();
-    var strafe = (input.strafe || 0) + pad.x;
+    var strafe = (input.strafe || 0) - pad.x;
     var forward = (input.forward || 0) + (-pad.y);
     var vertical = (input.up || 0) + pad.up - pad.down;
     if (strafe > 1) strafe = 1;
@@ -123,6 +131,9 @@
     var i;
     for (i = 0; i < hits.length; i++) {
       var node = hits[i].object;
+      if (hits[i].instanceId != null && node.userData && node.userData.ids) {
+        return node.userData.ids[hits[i].instanceId] || 0;
+      }
       while (node) {
         if (node.userData && node.userData.oid) return node.userData.oid;
         node = node.parent;

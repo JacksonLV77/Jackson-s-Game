@@ -3,7 +3,8 @@
  * Contract: window.MapMakerEdit
  * The slot key is crimeCityCustomMap and is not the story save.
  * boot(listener), objects, selected, select, place, remove,
- * color, size, height, turn, undo, redo, save, setMain, isMain, savedIsMain
+ * color, size, height, turn, moveTo, undo, redo, save, setMain, isMain, savedIsMain
+ * clearMap, loadPack, reload, hasSave, isSaved, meta, cameraHome
  */
 (function () {
   'use strict';
@@ -15,6 +16,8 @@
   var undo = [];
   var redo = [];
   var main = false;
+  var meta = null;
+  var dirty = false;
   var listener = null;
   var COLORS = null;
 
@@ -28,6 +31,17 @@
     undo.push(JSON.stringify(objects));
     if (undo.length > 30) undo.shift();
     redo = [];
+    dirty = true;
+  }
+
+  function reindex() {
+    nextId = 1;
+    var i;
+    for (i = 0; i < objects.length; i++) if (objects[i].id >= nextId) nextId = objects[i].id + 1;
+  }
+
+  function copy(value) {
+    return JSON.parse(JSON.stringify(value));
   }
 
   function find(id) {
@@ -38,22 +52,37 @@
 
   function write() {
     try {
-      localStorage.setItem(KEY, JSON.stringify({ v: 1, active: !!main, objects: objects }));
+      var payload = { v: meta ? 2 : 1, active: !!main, objects: objects };
+      if (meta) payload.meta = meta;
+      localStorage.setItem(KEY, JSON.stringify(payload));
     } catch (err) {}
+    dirty = false;
+  }
+
+  function readSlot() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return null;
+      var data = JSON.parse(raw);
+      if (!data || !data.objects) return null;
+      return data;
+    } catch (err) { return null; }
+  }
+
+  function applySlot(data) {
+    objects = data && data.objects ? data.objects : [];
+    main = !!(data && data.active);
+    meta = data && data.meta ? data.meta : null;
+    selected = 0;
+    undo = [];
+    redo = [];
+    reindex();
+    dirty = false;
   }
 
   function load() {
-    try {
-      var raw = localStorage.getItem(KEY);
-      if (!raw) return;
-      var data = JSON.parse(raw);
-      if (!data || !data.objects) return;
-      objects = data.objects;
-      main = !!data.active;
-      var i;
-      nextId = 1;
-      for (i = 0; i < objects.length; i++) if (objects[i].id >= nextId) nextId = objects[i].id + 1;
-    } catch (err) {}
+    var data = readSlot();
+    if (data) applySlot(data);
   }
 
   function place(type, x, z) {
@@ -88,10 +117,11 @@
     var i;
     for (i = 0; i < objects.length; i++) {
       if (objects[i].id !== id) continue;
+      var note = (objects[i].job != null || typeof objects[i].missionId === 'string') ? 'That job was taken off this map.' : 'Deleted';
       snapshot();
       objects.splice(i, 1);
       if (selected === id) selected = 0;
-      emit('Deleted', true);
+      emit(note, true);
       return;
     }
   }
@@ -147,26 +177,91 @@
     turn: function () {
       mutate(function (obj) { obj.rot = (obj.rot + 1) % 4; }, 'Turned');
     },
+    moveTo: function (x, z) {
+      var obj = find(selected);
+      if (!obj) {
+        emit('Select something first', false);
+        return;
+      }
+      var book = palette();
+      var spot = book ? book.snap(obj.type, x, z) : { x: x, z: z };
+      snapshot();
+      obj.x = spot.x;
+      obj.z = spot.z;
+      emit('Moved', true);
+    },
     undo: function () {
       if (!undo.length) return;
       redo.push(JSON.stringify(objects));
       var raw = undo.pop();
       objects = JSON.parse(raw);
-      nextId = 1;
-      var i;
-      for (i = 0; i < objects.length; i++) if (objects[i].id >= nextId) nextId = objects[i].id + 1;
+      reindex();
       selected = 0;
+      dirty = true;
       emit('Undone', true);
     },
     redo: function () {
       if (!redo.length) return;
       undo.push(JSON.stringify(objects));
       objects = JSON.parse(redo.pop());
-      nextId = 1;
-      var i;
-      for (i = 0; i < objects.length; i++) if (objects[i].id >= nextId) nextId = objects[i].id + 1;
+      reindex();
       selected = 0;
+      dirty = true;
       emit('Redone', true);
+    },
+    clearMap: function () {
+      objects = [];
+      meta = null;
+      selected = 0;
+      undo = [];
+      redo = [];
+      nextId = 1;
+      dirty = true;
+      emit('Blank map', true);
+    },
+    loadPack: function (pack) {
+      objects = copy(pack && pack.objects ? pack.objects : []);
+      meta = {
+        origin: true,
+        bounds: pack.bounds,
+        blocks: pack.blocks || [],
+        labels: pack.labels || [],
+        streets: pack.streets || null
+      };
+      selected = 0;
+      undo = [];
+      redo = [];
+      reindex();
+      dirty = true;
+      emit('Original city loaded', true);
+    },
+    reload: function () {
+      objects = [];
+      meta = null;
+      main = false;
+      applySlot(readSlot());
+    },
+    hasSave: function () {
+      var data = readSlot();
+      return !!(data && data.objects && data.objects.length);
+    },
+    isSaved: function () { return !dirty; },
+    meta: function () { return meta; },
+    cameraHome: function () {
+      if (meta && meta.bounds) {
+        return {
+          x: (meta.bounds.minX + meta.bounds.maxX) / 2,
+          z: (meta.bounds.minZ + meta.bounds.maxZ) / 2,
+          y: 72,
+          yaw: 0.25
+        };
+      }
+      if (!objects.length) return null;
+      var ax = 0;
+      var az = 0;
+      var i;
+      for (i = 0; i < objects.length; i++) { ax += objects[i].x; az += objects[i].z; }
+      return { x: ax / objects.length, z: az / objects.length, y: 36, yaw: Math.PI };
     },
     save: function () {
       write();
