@@ -108,15 +108,19 @@
   #speedUnit { font-size: 0.75rem; letter-spacing: 0.14em; }
   #minimapWrap {
     position: absolute;
-    left: 16px;
-    bottom: 16px;
-    width: 168px;
-    height: 168px;
-    border: 3px solid #d7deea;
-    border-radius: 12px;
+    top: 14px;
+    right: 16px;
+    left: auto;
+    bottom: auto;
+    width: 188px;
+    height: 188px;
+    border: 4px solid #e7eef8;
+    border-radius: 50%;
     overflow: hidden;
     background: #121820;
-    box-shadow: 0 0 0 4px rgba(18, 24, 32, 0.45);
+    box-shadow: 0 0 0 4px rgba(18, 24, 32, 0.55);
+    z-index: 5;
+    pointer-events: none;
   }
   #minimap { width: 100%; height: 100%; display: block; }
   #cashChip, #missionChip {
@@ -146,8 +150,8 @@
   #btnRadio { grid-column: 1 / -1; }
   #wantedChip {
     position: absolute;
-    top: 16px;
-    right: 16px;
+    top: 14px;
+    right: 220px;
     z-index: 6;
     display: flex;
     gap: 4px;
@@ -258,7 +262,18 @@
   #touchUi { display: none; }
   body.touch-device #touchUi { display: block; }
   body.touch-device #helpbar { display: none; }
-  body.touch-device #minimapWrap { width: 78px; height: 78px; left: 8px; top: 156px; bottom: auto; }
+  body.touch-device #minimapWrap {
+    width: 112px;
+    height: 112px;
+    top: calc(50px + env(safe-area-inset-top));
+    right: 8px;
+    left: auto;
+    bottom: auto;
+  }
+  body.touch-device #wantedChip {
+    top: calc(8px + env(safe-area-inset-top));
+    right: 132px;
+  }
   body.touch-device #speedo { right: 8px; bottom: 8px; width: 84px; padding: 14px 4px; }
   body.touch-device #titleChip { font-size: 0.95rem; top: calc(8px + env(safe-area-inset-top)); left: 8px; }
   body.touch-device #hpChip { top: calc(56px + env(safe-area-inset-top)); left: 8px; min-width: 132px; }
@@ -266,9 +281,9 @@
   body.touch-device #charChip { display: none; }
   body.touch-device #compass {
     top: calc(8px + env(safe-area-inset-top));
-    right: 86px;
-    left: auto;
-    transform: none;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
     min-width: 108px;
   }
   body.touch-device #prompt {
@@ -394,16 +409,50 @@
     max-width: 520px;
   }
   @media (max-width: 720px) {
-    #compass { left: auto; right: 8px; transform: none; top: 8px; min-width: 108px; padding: 4px 8px; }
+    #compass { left: 50%; right: auto; transform: translateX(-50%); top: 8px; min-width: 108px; padding: 4px 8px; }
     #titleChip { max-width: 42vw; font-size: 0.95rem; padding: 4px 8px; }
     #hpChip { top: 64px; }
     #weaponChip { top: 112px; }
     #charChip { top: 158px; }
     #prompt { top: auto; bottom: 108px; max-width: 70vw; }
     #helpbar { display: none; }
-    #minimapWrap { width: 96px; height: 96px; }
+    #minimapWrap { width: 112px; height: 112px; top: 52px; right: 8px; left: auto; bottom: auto; }
+    #wantedChip { top: 8px; right: 128px; }
     #heading { font-size: 1.05rem; }
   }
+  #mapOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 96;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 12px 14px;
+    background: #12161c;
+  }
+  #mapOverlay[hidden] { display: none !important; }
+  #mapBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  #mapBar h2 { margin: 0; color: #f3d36b; letter-spacing: 0.08em; font-size: 1.4rem; }
+  #mapHint { margin: 0; font-weight: 700; color: #d7deea; font-size: 0.92rem; }
+  #cityMap { flex: 1; width: 100%; min-height: 0; background: #12161c; touch-action: none; }
+  #mapBack, #mapBtn {
+    appearance: none;
+    cursor: pointer;
+    min-height: 48px;
+    min-width: 120px;
+    padding: 8px 18px;
+    border: 3px solid #f3d36b;
+    border-radius: 999px;
+    background: #1c2430;
+    color: #f4f1ea;
+    font: 800 1.05rem "Trebuchet MS", "Segoe UI", sans-serif;
+  }
+  .pause-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
   #playBtn, #resumeBtn {
     appearance: none;
     cursor: pointer;
@@ -480,7 +529,7 @@
   <div id="compass"><div id="heading">N</div><div id="streetName">Lumen St</div></div>
   <div id="prompt">JJ is ready. Hit the street.</div>
   <div id="helpbar">WASD run · Space jump · E use · 1 2 3 guns · 4 fists · Right mouse aims, left fires · V motorcycle · C clothes · Tab pause</div>
-  <div id="minimapWrap" hidden><canvas id="minimap" width="168" height="168"></canvas></div>
+  <div id="minimapWrap" hidden><canvas id="minimap" width="256" height="256"></canvas></div>
   <div id="speedo" hidden><div id="speedNum">0</div><div id="speedUnit">MPH</div></div>
 </div>
 <div id="touchUi">
@@ -552,11 +601,22 @@
     <button type="button" id="respawnBtn">Respawn</button>
   </div>
 </div>
+<div id="mapOverlay" hidden>
+  <div id="mapBar">
+    <h2>MAP</h2>
+    <button type="button" id="mapBack">Back</button>
+  </div>
+  <p id="mapHint">Click a spot to set a waypoint. Click it again to clear. Stick moves the cursor. A sets, X clears, B back.</p>
+  <canvas id="cityMap" width="640" height="640"></canvas>
+</div>
 <div id="pauseOverlay" hidden>
   <div class="pause-card">
     <h2>Paused</h2>
     <p>JJ</p>
-    <button type="button" id="resumeBtn">Resume</button>
+    <div class="pause-actions">
+      <button type="button" id="mapBtn">Map</button>
+      <button type="button" id="resumeBtn">Resume</button>
+    </div>
   </div>
 </div>
 <script src="three.min.js"></script>
@@ -565,11 +625,12 @@
 <script src="heroes-v3.js"></script>
 <script src="map-v3.js"></script>
 <script src="life.js"></script>
+<script src="city-map.js"></script>
 <script>
 (function () {
   'use strict';
 
-  if (!window.THREE || !window.GameCharacters || !window.CityCollide || !window.GameHeroes || !window.GameMap || !window.CityLife) {
+  if (!window.THREE || !window.GameCharacters || !window.CityCollide || !window.GameHeroes || !window.GameMap || !window.CityLife || !window.CityMap) {
     throw new Error('Crime City is missing a script in this folder.');
   }
 
@@ -599,6 +660,7 @@
   window.CityLife.load();
   window.CityLife.boot(scene, world);
   var city = world;
+  window.CityMap.init(world.bounds, world.blocks);
 
   var jack = Heroes.build('jj');
   jack.scale.setScalar(1.48);
@@ -644,6 +706,7 @@
   var wheelSpin = 0;
   var playing = false;
   var paused = false;
+  var mapOpen = false;
   var justStarted = false;
   var mounted = false;
   var activeCar = null;
@@ -685,12 +748,26 @@
     if (playing) setPaused(!paused);
   });
   document.getElementById('resumeBtn').addEventListener('click', function () { setPaused(false); });
+  document.getElementById('mapBtn').addEventListener('click', function () { openCityMap(); });
+  document.getElementById('mapBack').addEventListener('click', function () { closeCityMap(); });
+  document.getElementById('cityMap').addEventListener('pointerdown', function (e) {
+    if (!mapOpen) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    var spot = window.CityMap.pointerWorld(e.currentTarget, e.clientX, e.clientY);
+    window.CityMap.toggle(spot.x, spot.z);
+  });
 
   window.addEventListener('resize', onResize);
   window.addEventListener('keydown', function (e) {
+    if (e.code === 'Escape') {
+      if (mapOpen) closeCityMap();
+      return;
+    }
     if (e.code === 'Tab') {
       e.preventDefault();
-      if (playing) setPaused(!paused);
+      if (!playing) return;
+      if (mapOpen) { closeCityMap(); return; }
+      setPaused(!paused);
       return;
     }
     if (e.code === 'KeyC') {
@@ -1475,75 +1552,77 @@
     if (speedNumEl) speedNumEl.textContent = String(Math.round(Math.abs(rideSpeed) * 2.15));
   }
 
-  function drawMinimap() {
-    var w = mapCanvas.width;
-    var h = mapCanvas.height;
-    var b = world.bounds;
-    mapG.fillStyle = '#1a222c';
-    mapG.fillRect(0, 0, w, h);
-    function px(x, z) {
-      return {
-        x: (x - b.minX) / (b.maxX - b.minX) * w,
-        y: (1 - (z - b.minZ) / (b.maxZ - b.minZ)) * h
-      };
-    }
-    mapG.fillStyle = '#3a3e44';
-    var span = px(b.maxX, b.minZ);
-    var origin = px(b.minX, b.maxZ);
-    mapG.fillRect(origin.x, origin.y, span.x - origin.x, span.y - origin.y);
-    var districtColor = { beach: '#d9c39a', hills: '#3d8f4a', grove: '#8faf86', downtown: '#6a625c', strip: '#c4a574', industrial: '#5c5c62', harbor: '#4a6a78', neighborhood: '#8d877c' };
+  function collectMapIcons() {
+    var icons = [];
+    var pins = window.CityLife.pins();
+    if (pins.mission) icons.push({ kind: 'mission', x: pins.mission.x, z: pins.mission.z, pulse: true });
+    var seen = {};
+    var shopKind = {
+      paint: 'bike', rims: 'bike', turbo: 'bike', neon: 'bike',
+      snack: 'grocery', drink: 'grocery', meds: 'grocery',
+      laundry: 'laundry', clothes: 'clothes', diner: 'diner'
+    };
+    var stations = world.stations || [];
     var i;
-    for (i = 0; i < world.blocks.length; i++) {
-      var block = world.blocks[i];
-      mapG.fillStyle = districtColor[block.district] || '#8d877c';
-      var a = px(block.x - block.w / 2, block.z + block.d / 2);
-      var c = px(block.x + block.w / 2, block.z - block.d / 2);
-      mapG.fillRect(a.x, a.y, c.x - a.x, c.y - a.y);
-    }
-    if (world.markers) {
-      for (i = 0; i < world.markers.length; i++) {
-        var mark = px(world.markers[i].x, world.markers[i].z);
-        mapG.fillStyle = world.markers[i].color || '#f3d36b';
-        mapG.fillRect(mark.x - 2, mark.y - 2, 4, 4);
-      }
+    for (i = 0; i < stations.length; i++) {
+      var id = shopKind[stations[i].kind];
+      if (!id) continue;
+      var key = id + ':' + Math.round(stations[i].x / 14) + ':' + Math.round(stations[i].z / 14);
+      if (seen[key]) continue;
+      seen[key] = 1;
+      icons.push({ kind: id, x: stations[i].x, z: stations[i].z });
     }
     if (world.shop && world.shop.guns && world.shop.guns[0]) {
-      var shop = px(world.shop.guns[0].x, world.shop.guns[0].z);
-      mapG.fillStyle = '#f3d36b';
-      mapG.fillRect(shop.x - 3, shop.y - 3, 6, 6);
+      icons.push({ kind: 'gun', x: world.shop.guns[0].x, z: world.shop.guns[0].z });
     }
-    if (!mounted) {
-      var bike = px(world.bike.position.x, world.bike.position.z);
-      mapG.fillStyle = '#ff4455';
-      mapG.beginPath();
-      mapG.arc(bike.x, bike.y, 3, 0, Math.PI * 2);
-      mapG.fill();
+    icons.push({ kind: 'safe', x: world.spawn.x, z: world.spawn.z });
+    for (i = 0; i < pins.houses.length; i++) {
+      icons.push({ kind: 'house', x: pins.houses[i].x, z: pins.houses[i].z, name: pins.houses[i].name });
     }
-    var job = window.CityLife.blip();
-    if (job) {
-      var jb = px(job.x, job.z);
-      mapG.fillStyle = job.color || '#f3d36b';
-      mapG.beginPath();
-      mapG.arc(jb.x, jb.y, 5, 0, Math.PI * 2);
-      mapG.fill();
+    icons.push({ kind: 'garage', x: pins.garage.x, z: pins.garage.z });
+    var crew = world.crew || [];
+    for (i = 0; i < crew.length; i++) {
+      icons.push({ kind: 'crew', x: crew[i].group.position.x, z: crew[i].group.position.z, name: crew[i].name });
     }
-    if (window.CityLife.turf()) {
-      mapG.fillStyle = '#3d8f4a';
-      var turfC = px(18 + 6.5 * 34, -68 + 6.5 * 34);
-      mapG.fillRect(turfC.x - 6, turfC.y - 6, 12, 12);
+    function cops(list) {
+      var n;
+      for (n = 0; n < list.length; n++) {
+        if (!list[n].shown) continue;
+        icons.push({ kind: 'cop', x: list[n].mesh.position.x, z: list[n].mesh.position.z });
+      }
     }
-    var p = px(player.position.x, player.position.z);
-    mapG.save();
-    mapG.translate(p.x, p.y);
-    mapG.rotate(player.yaw);
-    mapG.fillStyle = '#f4f1ea';
-    mapG.beginPath();
-    mapG.moveTo(0, -11);
-    mapG.lineTo(7, 8);
-    mapG.lineTo(-7, 8);
-    mapG.closePath();
-    mapG.fill();
-    mapG.restore();
+    cops(copPool);
+    cops(cruiserPool);
+    var wp = window.CityMap.state().waypoint;
+    if (wp) icons.push({ kind: 'waypoint', x: wp.x, z: wp.z });
+    return icons;
+  }
+
+  function drawMinimap() {
+    window.CityMap.arrive(player.position.x, player.position.z);
+    window.CityMap.drawRadar(
+      mapCanvas,
+      player.position.x,
+      player.position.z,
+      player.yaw,
+      collectMapIcons(),
+      window.CityMap.activeRoute(player.position.x, player.position.z),
+      performance.now()
+    );
+  }
+
+  function openCityMap() {
+    if (!paused) return;
+    mapOpen = true;
+    document.getElementById('pauseOverlay').hidden = true;
+    document.getElementById('mapOverlay').hidden = false;
+    window.CityMap.placeCursor(player.position.x, player.position.z);
+  }
+
+  function closeCityMap() {
+    mapOpen = false;
+    document.getElementById('mapOverlay').hidden = true;
+    if (paused) document.getElementById('pauseOverlay').hidden = false;
   }
 
   function currentRoom() {
@@ -2384,7 +2463,11 @@
   function setPaused(next) {
     if (!playing) return;
     paused = !!next;
-    document.getElementById('pauseOverlay').hidden = !paused;
+    if (!paused) {
+      mapOpen = false;
+      document.getElementById('mapOverlay').hidden = true;
+    }
+    document.getElementById('pauseOverlay').hidden = !paused || mapOpen;
     if (paused) releasePointerLock();
     markHeroUi();
   }
@@ -2415,8 +2498,25 @@
     var dt = (now - last) / 1000;
     last = now;
     if (paused) {
+      if (dt > 0.05) dt = 0.05;
       var pausePad = readGamepad();
-      if (pausePad.pause || pausePad.jump) setPaused(false);
+      if (mapOpen) {
+        window.CityMap.nudge(pausePad.x, pausePad.y, dt);
+        if (pausePad.jump) window.CityMap.confirmCursor();
+        if (pausePad.punch) window.CityMap.clearWaypoint();
+        if (pausePad.use || pausePad.pause) closeCityMap();
+        drawMinimap();
+        window.CityMap.drawFull(
+          document.getElementById('cityMap'),
+          collectMapIcons(),
+          window.CityMap.activeRoute(player.position.x, player.position.z),
+          performance.now()
+        );
+        dropPausedGestures();
+        return;
+      }
+      if (pausePad.radio) openCityMap();
+      else if (pausePad.pause || pausePad.jump) setPaused(false);
       dropPausedGestures();
       renderer.render(scene, camera);
       return;

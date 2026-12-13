@@ -1032,6 +1032,22 @@
       return true;
     },
     turf: function () { return !!save.turf; },
+    pins: function () {
+      var pin = null;
+      if (marker && marker.visible) pin = { x: marker.position.x, z: marker.position.z, pulse: true };
+      else if (mission && objective && objective.visible) pin = { x: objective.position.x, z: objective.position.z, pulse: true };
+      var houses = [];
+      if (save.houses.beach) {
+        var beach = walk(1, 5, 0);
+        houses.push({ x: beach.x, z: beach.z, name: 'Beach house' });
+      }
+      if (save.houses.loft) {
+        var loft = walk(5, 6, 0);
+        houses.push({ x: loft.x, z: loft.z, name: 'Loft' });
+      }
+      var garage = lane(3, 1, 7);
+      return { mission: pin, garage: { x: garage.x, z: garage.z }, houses: houses };
+    },
     state: function () {
       return {
         money: save.money,
