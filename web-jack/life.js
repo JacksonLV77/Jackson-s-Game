@@ -52,6 +52,7 @@
       mission: 0,
       boss: false,
       guns: {},
+      ammo: {},
       houses: {},
       crewRank: 0,
       garage: [],
@@ -959,6 +960,7 @@
   function applySave(data) {
     save = data || blank();
     if (!save.guns) save.guns = {};
+    if (!save.ammo) save.ammo = {};
     if (!save.houses) save.houses = {};
     if (!save.garage) save.garage = [];
     if (!save.cashTaken) save.cashTaken = {};
@@ -1218,6 +1220,23 @@
     rank: function () { return save.crewRank; },
     topSpeed: topSpeed,
     guns: function () { return save.guns; },
+    ammoPack: function () { return save.ammo || (save.ammo = {}); },
+    rememberGun: function (id, pack) {
+      save.guns[id] = 1;
+      if (!save.ammo) save.ammo = {};
+      if (pack) save.ammo[id] = { mag: pack.mag, reserve: pack.reserve };
+      writeSave();
+    },
+    noteAmmo: function (id, mag, reserve) {
+      if (!save.ammo) save.ammo = {};
+      save.ammo[id] = { mag: mag, reserve: reserve };
+    },
+    saveNow: function () { writeSave(); },
+    payIn: function (n) {
+      save.money += n;
+      syncCash();
+      writeSave();
+    },
     outfit: function () { return save.outfit || 0; },
     noteOutfit: function (n) { save.outfit = n; },
     closeFail: closeFail,

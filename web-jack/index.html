@@ -867,11 +867,15 @@
 <script src="gta-combat.js"></script>
 <script src="gta-characters.js"></script>
 <script src="gta-hud.js"></script>
+<script src="store-icons.js"></script>
+<script src="gun-store.js"></script>
+<script src="store-robbery.js"></script>
+<script src="store-world.js"></script>
 <script>
 (function () {
   'use strict';
 
-  if (!window.THREE || !window.GameCharacters || !window.CityCollide || !window.GameHeroes || !window.GameMap || !window.CityLife || !window.CityMap || !window.MapMakerPalette || !window.MapMakerCamera || !window.MapMakerEdit || !window.MapMakerOriginal || !window.CityMaker || !window.GtaInput || !window.GtaCombat || !window.GtaCharacters || !window.GtaHud) {
+  if (!window.THREE || !window.GameCharacters || !window.CityCollide || !window.GameHeroes || !window.GameMap || !window.CityLife || !window.CityMap || !window.MapMakerPalette || !window.MapMakerCamera || !window.MapMakerEdit || !window.MapMakerOriginal || !window.CityMaker || !window.GtaInput || !window.GtaCombat || !window.GtaCharacters || !window.GtaHud || !window.StoreIcons || !window.GunStore || !window.StoreRobbery || !window.StoreWorld) {
     throw new Error('Crime City is missing a script in this folder.');
   }
 
@@ -898,6 +902,7 @@
   var scene = new T.Scene();
   var camera = new T.PerspectiveCamera(62, window.innerWidth / Math.max(1, window.innerHeight), 0.12, 1100);
   var world = window.GameMap.build(scene);
+  if (window.StoreWorld) window.StoreWorld.boot(scene, world);
   var cityHide = scene.children.filter(function (obj) {
     return obj !== world.bike && !obj.isLight;
   });
@@ -1041,13 +1046,16 @@
     if (!mapOpen) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     var spot = window.CityMap.pointerWorld(e.currentTarget, e.clientX, e.clientY);
-    window.CityMap.toggle(spot.x, spot.z);
+    var pin = window.StoreWorld && window.StoreWorld.snap(spot.x, spot.z);
+    if (pin) window.CityMap.toggle(pin.x, pin.z);
+    else window.CityMap.toggle(spot.x, spot.z);
   });
 
   window.addEventListener('resize', onResize);
   window.addEventListener('keydown', function (e) {
     if (e.code === 'Escape') {
       if (makerOpen) return;
+      if (window.StoreWorld && window.StoreWorld.menuOpen()) { window.StoreWorld.close(); return; }
       if (mapOpen) { closeCityMap(); return; }
       if (playing) setPaused(!paused);
       return;
@@ -1446,6 +1454,8 @@
     if (owned.pistol) ownedGuns.pistol = true;
     if (owned.shotgun) ownedGuns.shotgun = true;
     if (owned.rifle) ownedGuns.rifle = true;
+    if (window.StoreWorld) window.StoreWorld.restore();
+    syncStoreGuns();
     syncGunUi();
     var fits = window.CityLife.outfit();
     if (fits > 0) {
@@ -1784,7 +1794,13 @@
     rifle: { name: 'ASSAULT', cooldown: 0.09, auto: true },
     smg: { name: 'SMG', cooldown: 0.08, auto: true },
     sniper: { name: 'SPECIAL', cooldown: 0.9, auto: false },
-    lmg: { name: 'HEAVY', cooldown: 0.07, auto: true }
+    lmg: { name: 'HEAVY', cooldown: 0.07, auto: true },
+    'combat-pistol': { name: 'COMBAT', cooldown: 0.28, auto: false },
+    'micro-smg': { name: 'MICRO', cooldown: 0.07, auto: true },
+    'pump-shotgun': { name: 'PUMP', cooldown: 0.78, auto: false },
+    carbine: { name: 'CARBINE', cooldown: 0.09, auto: true },
+    rpg: { name: 'RPG', cooldown: 1.15, auto: false },
+    minigun: { name: 'MINIGUN', cooldown: 0.05, auto: true }
   };
   var SLOT_GUN = [null, 'fists', 'shotgun', 'lmg', 'sniper', 'pistol', 'smg', 'rifle'];
   var SLOT_NAME = ['UNARMED', 'MELEE', 'SHOTGUN', 'HEAVY', 'SPECIAL', 'PISTOL', 'SMG', 'ASSAULT'];
@@ -1815,6 +1831,8 @@
   var sniperZoom = 1;
   var sprinting = false;
   var gunCd = 0;
+  var gunSpin = 0;
+  var robberyPrompt = '';
   var gunTraces = [];
   var heldGuns = null;
   var weaponNameEl = document.getElementById('weaponName');
@@ -1835,6 +1853,12 @@
       part(0.1, 0.1, 0.72, 0x6b3a1f, 0, 0, 0);
       part(0.07, 0.07, 0.55, 0xc0c4c8, 0.05, 0.06, 0.2);
       part(0.07, 0.07, 0.55, 0x222222, -0.05, 0.06, 0.2);
+    } else if (kind === 'rpg') {
+      part(0.16, 0.16, 0.9, 0x3d4a32, 0, 0, 0.1);
+      part(0.22, 0.22, 0.22, 0x1c2410, 0, 0, 0.5);
+    } else if (kind === 'minigun') {
+      part(0.22, 0.22, 0.7, 0x22262b, 0, 0, 0.1);
+      part(0.1, 0.1, 0.4, 0x888888, 0, 0.12, 0.35);
     } else {
       part(0.09, 0.1, 0.86, 0x1c2a22, 0, 0, 0.08);
       part(0.05, 0.05, 0.36, 0x111111, 0, 0.06, 0.4);
@@ -1851,7 +1875,13 @@
       rifle: makeHeldGun('rifle'),
       smg: makeHeldGun('smg'),
       sniper: makeHeldGun('sniper'),
-      lmg: makeHeldGun('lmg')
+      lmg: makeHeldGun('lmg'),
+      'combat-pistol': makeHeldGun('pistol'),
+      'micro-smg': makeHeldGun('smg'),
+      'pump-shotgun': makeHeldGun('shotgun'),
+      carbine: makeHeldGun('rifle'),
+      rpg: makeHeldGun('rpg'),
+      minigun: makeHeldGun('minigun')
     };
   }
   function grantGun(id) {
@@ -1862,23 +1892,93 @@
       ownedGuns.lmg = true;
     }
   }
+  function categoryForSlot(index) {
+    return { 2: 'shotgun', 3: 'heavy', 4: 'sniper', 5: 'pistol', 6: 'smg', 7: 'rifle' }[index] || null;
+  }
+  function storeWeapon(cat) {
+    if (!cat || !window.GunStore) return null;
+    var row = window.GunStore.slots()[cat];
+    return row && row.owned ? row.weapon : null;
+  }
+  function syncStoreGuns() {
+    if (!window.GunStore) return;
+    var list = window.GunStore.catalog();
+    var i;
+    for (i = 0; i < list.length; i++) {
+      var pack = window.GunStore.ammo(list[i].id);
+      if (!pack) continue;
+      ownedGuns[list[i].id] = true;
+      MAG_SIZE[list[i].id] = pack.magSize;
+      gunMag[list[i].id] = pack.mag;
+      gunAmmo[list[i].id] = pack.reserve;
+    }
+  }
+  function takeDeal(deal) {
+    if (!deal) return;
+    if (deal.opened) {
+      popup(window.GunStore.prompt() || 'Scroll the guns', '#f3d36b');
+      return;
+    }
+    if (deal.locked || deal.reason === 'locked') {
+      popup('The clerk has a shotgun on you', '#e23b3b');
+      return;
+    }
+    if (!deal.ok) {
+      if (deal.reason === 'broke') popup('Not enough cash', '#e23b3b');
+      else if (deal.reason === 'full') popup('Already full', '#f3d36b');
+      return;
+    }
+    var w = deal.weapon;
+    if (!w) return;
+    ownedGuns[w.id] = true;
+    MAG_SIZE[w.id] = w.magSize;
+    gunMag[w.id] = w.mag;
+    gunAmmo[w.id] = w.reserve;
+    var slot = { pistol: 5, smg: 6, shotgun: 2, rifle: 7, sniper: 4, heavy: 3 }[w.category];
+    if (slot != null) selectWeaponSlot(slot);
+    popup((deal.refilled ? 'Refilled ' : 'Bought ') + w.name, '#3ddc6a');
+  }
   function slotOwned(index) {
     var id = SLOT_GUN[index];
     if (!id || id === 'fists') return true;
+    if (storeWeapon(categoryForSlot(index))) return true;
+    if (index === 3) return !!(ownedGuns.lmg || ownedGuns.rpg || ownedGuns.minigun);
     return !!ownedGuns[id];
+  }
+  function gunForSlot(index) {
+    var picked = storeWeapon(categoryForSlot(index));
+    if (picked) return picked;
+    var id = SLOT_GUN[index];
+    return !id || id === 'fists' ? 'fists' : id;
   }
   function selectWeaponSlot(index) {
     if (index < 0 || index > 7 || !slotOwned(index)) return;
     weaponSlot = index;
     throwMode = false;
-    var id = SLOT_GUN[index];
-    equipGun(!id || id === 'fists' ? 'fists' : id);
+    equipGun(gunForSlot(index));
+  }
+  function heaviesOwned() {
+    var list = [];
+    if (ownedGuns.lmg) list.push('lmg');
+    if (window.GunStore && window.GunStore.owned('rpg')) list.push('rpg');
+    if (window.GunStore && window.GunStore.owned('minigun')) list.push('minigun');
+    return list;
   }
   function selectCategory(id) {
     var index = { pistol: 5, smg: 6, shotgun: 2, rifle: 7, sniper: 4, heavy: 3, melee: 1 };
     if (id === 'throwables') {
       throwMode = true;
       return;
+    }
+    if (id === 'heavy' && weaponSlot === 3) {
+      var list = heaviesOwned();
+      if (list.length > 1) {
+        var at = list.indexOf(equipped);
+        var next = list[(at + 1) % list.length];
+        if (window.GunStore && window.GunStore.weapon(next)) window.GunStore.equip(next);
+        equipGun(next);
+        return;
+      }
     }
     if (index[id] == null) return;
     selectWeaponSlot(index[id]);
@@ -1903,13 +2003,19 @@
       }
       return { id: id, name: name, ammo: ammo, reserve: reserve, owned: !!owned };
     }
+    function storeRow(cat, fallbackName, fallbackGun, fallbackOwned) {
+      var picked = storeWeapon(cat);
+      if (!picked) return row(cat, fallbackName, fallbackGun, fallbackOwned);
+      var spec = GUN_SPEC[picked];
+      return row(cat, spec ? spec.name : fallbackName, picked, true);
+    }
     return [
-      row('pistol', 'Pistol', 'pistol', ownedGuns.pistol),
-      row('smg', 'SMG', 'smg', ownedGuns.smg),
-      row('shotgun', 'Shotgun', 'shotgun', ownedGuns.shotgun),
-      row('rifle', 'Rifle', 'rifle', ownedGuns.rifle),
-      row('sniper', 'Sniper', 'sniper', ownedGuns.sniper),
-      row('heavy', 'Heavy', 'lmg', ownedGuns.lmg),
+      storeRow('pistol', 'Pistol', 'pistol', ownedGuns.pistol),
+      storeRow('smg', 'SMG', 'smg', ownedGuns.smg),
+      storeRow('shotgun', 'Shotgun', 'shotgun', ownedGuns.shotgun),
+      storeRow('rifle', 'Rifle', 'rifle', ownedGuns.rifle),
+      storeRow('sniper', 'Sniper', 'sniper', ownedGuns.sniper),
+      storeRow('heavy', 'Heavy', 'lmg', ownedGuns.lmg),
       row('melee', 'Melee', '', true),
       row('throwables', 'Grenade', '', grenadeCount > 0)
     ];
@@ -1929,6 +2035,10 @@
     if (!MAG_SIZE[gun]) return true;
     if (gunMag[gun] <= 0) return false;
     gunMag[gun] -= 1;
+    if (window.GunStore && window.GunStore.owned(gun)) {
+      window.GunStore.noteAmmo(gun, gunMag[gun], gunAmmo[gun]);
+      if (window.CityLife.noteAmmo) window.CityLife.noteAmmo(gun, gunMag[gun], gunAmmo[gun]);
+    }
     return true;
   }
   function reloadGun() {
@@ -1939,6 +2049,10 @@
     var take = Math.min(need, gunAmmo[gun]);
     gunAmmo[gun] -= take;
     gunMag[gun] += take;
+    if (window.GunStore && window.GunStore.owned(gun)) {
+      window.GunStore.noteAmmo(gun, gunMag[gun], gunAmmo[gun]);
+      if (window.CityLife.noteAmmo) window.CityLife.noteAmmo(gun, gunMag[gun], gunAmmo[gun]);
+    }
     popup('Reloaded', '#f3d36b');
   }
   function syncGunUi() {
@@ -2019,24 +2133,34 @@
     var oy = shot ? shot.y : player.position.y + 1.3;
     var oz = shot ? shot.z : player.position.z;
     var origin = { x: ox, y: oy, z: oz, yaw: yaw };
-    if (id === 'shotgun') {
+    if (id === 'rpg') {
+      var rfx = Math.sin(yaw);
+      var rfz = Math.cos(yaw);
+      lifeApi().boom(ox + rfx * 16, oz + rfz * 16);
+      blip(90, 0.18, 'sawtooth');
+      if (window.StoreWorld) window.StoreWorld.shotInside(player.position.x, player.position.z);
+      if (!currentRoom()) addWanted(1);
+      return;
+    }
+    if (id === 'shotgun' || id === 'pump-shotgun') {
       addTrace(-0.4, 7, 0xf3d36b, origin);
       addTrace(-0.2, 8, 0xfff6d8, origin);
       addTrace(0, 9, 0xf3d36b, origin);
       addTrace(0.2, 8, 0xfff6d8, origin);
       addTrace(0.4, 7, 0xf3d36b, origin);
       blip(130, 0.14, 'sawtooth');
-    } else if (id === 'rifle' || id === 'lmg' || id === 'smg') {
+    } else if (id === 'rifle' || id === 'lmg' || id === 'smg' || id === 'micro-smg' || id === 'carbine' || id === 'minigun') {
       addTrace((Math.random() - 0.5) * 0.08, 16, 0xfff3a0, origin);
       blip(520, 0.04, 'square');
     } else {
       addTrace(0, id === 'sniper' ? 28 : 14, 0xfff6ea, origin);
       blip(340, 0.06, 'square');
     }
-    var range = id === 'shotgun' ? 9 : (id === 'sniper' ? 28 : (id === 'rifle' || id === 'lmg' ? 16 : 14));
+    var range = (id === 'shotgun' || id === 'pump-shotgun') ? 9 : (id === 'sniper' ? 28 : (id === 'rifle' || id === 'lmg' || id === 'carbine' || id === 'minigun' ? 16 : 14));
     var heat = currentRoom() ? 0 : 1;
     if (hitsAlongShot(range, ox, oy, oz, yaw)) heat += 1;
     if (heat) addWanted(heat);
+    if (window.StoreWorld) window.StoreWorld.shotInside(player.position.x, player.position.z);
   }
   function updateGuns(dt, act) {
     ensureHeldGuns();
@@ -2059,12 +2183,17 @@
       }
     }
     var spec = GUN_SPEC[equipped];
-    if (!throwMode && spec && act && act.fire && !act.weaponWheel && !act.charWheel) {
+    if (equipped === 'minigun') {
+      if (act && act.fire) gunSpin = Math.min(0.45, gunSpin + dt);
+      else gunSpin = Math.max(0, gunSpin - dt * 1.4);
+    } else gunSpin = 0;
+    if (!throwMode && spec && act && act.fire && !act.weaponWheel && !act.charWheel && !(window.StoreWorld && window.StoreWorld.menuOpen())) {
       var shot = null;
       var blocked = false;
+      if (equipped === 'minigun' && gunSpin < 0.45) blocked = true;
       if (coverPose) {
         shot = act.aim ? window.GtaCombat.peekAim(coverPose, equipped) : window.GtaCombat.blindFire(coverPose, equipped);
-        blocked = !shot || shot.blocked;
+        blocked = blocked || !shot || shot.blocked;
       }
       if (!blocked && gunCd <= 0 && spendShot()) fireGun(equipped, shot);
     }
@@ -2179,6 +2308,11 @@
     }
     cops(copPool);
     cops(cruiserPool);
+    if (window.StoreWorld) {
+      var storePins = window.StoreWorld.icons();
+      var si;
+      for (si = 0; si < storePins.length; si++) icons.push(storePins[si]);
+    }
     var wp = window.CityMap.state().waypoint;
     if (wp) icons.push({ kind: 'waypoint', x: wp.x, z: wp.z });
     return icons;
@@ -2343,10 +2477,11 @@
     var station = nearestStation();
     var tip = window.CityLife.servicePrompt(player.position, activeCar);
     var openCar = !mounted && window.CityLife.nearestOpen(player.position);
+    var atGun = window.StoreWorld && (window.StoreWorld.menuOpen() || window.StoreWorld.atDoor(player.position.x, player.position.z));
     var useBtn = document.getElementById('btnUse');
     if (useBtn) {
-      useBtn.hidden = !(touchDevice && (station || tip || openCar || activeCar));
-      if (station || tip || openCar || activeCar) useBtn.textContent = 'USE';
+      useBtn.hidden = !(touchDevice && (station || tip || openCar || activeCar || atGun));
+      if (station || tip || openCar || activeCar || atGun) useBtn.textContent = 'USE';
     }
     var radioBtn = document.getElementById('btnRadio');
     if (radioBtn) radioBtn.hidden = !(touchDevice && activeCar);
@@ -2355,6 +2490,9 @@
     else if (openCar) promptEl.textContent = 'Press F to get in';
     else if (station) promptEl.textContent = (touchDevice ? 'Tap USE — ' : 'Press E — ') + station.label;
     else if (tip) promptEl.textContent = tip;
+    else if (atGun && window.GunStore && window.GunStore.menu()) promptEl.textContent = window.GunStore.prompt();
+    else if (atGun) promptEl.textContent = touchDevice ? 'Tap USE to buy a gun' : 'Press E to buy a gun';
+    else if (robberyPrompt) promptEl.textContent = robberyPrompt;
     else if (dx * dx + dz * dz < 22) promptEl.textContent = 'Press F to ride.';
     else promptEl.textContent = placeLabel();
   }
@@ -2388,12 +2526,17 @@
       if (desired.z > room.maxZ - inset) desired.z = room.maxZ - inset;
       if (camPos.y > top) camPos.y = top;
     }
+    var shopCam = window.StoreWorld && window.StoreWorld.camera();
+    if (shopCam) {
+      desired.set(shopCam.x, shopCam.y, shopCam.z);
+      look.set(shopCam.lookX, shopCam.lookY, shopCam.lookZ);
+    }
     var k = 1 - Math.pow(0.001, dt);
     camPos.lerp(desired, k);
     camLook.lerp(look, k);
     camera.position.copy(camPos);
     camera.lookAt(camLook);
-    if (firstPerson && playing && !(window.GtaCharacters && window.GtaCharacters.switching())) {
+    if (firstPerson && playing && !shopCam && !(window.GtaCharacters && window.GtaCharacters.switching())) {
       var where = activeCar ? 'car' : 'foot';
       var eye = window.GtaCombat.firstPersonPose(player, player.yaw, where, activeCar && activeCar.type);
       if (eye) {
@@ -3274,7 +3417,7 @@
     });
     lastAct = act;
     if (act.pause) setPaused(!paused);
-    if (act.weaponWheel && !mounted) {
+    if (act.weaponWheel && !mounted && !(window.StoreWorld && window.StoreWorld.menuOpen())) {
       if (!window.GtaHud.wheelOpen()) window.GtaHud.openWheel();
       window.GtaHud.point(act.pointer.x, act.pointer.y);
     } else if (window.GtaHud.wheelOpen()) window.GtaHud.confirm();
@@ -3304,7 +3447,10 @@
     }
     if (act.reload) reloadGun();
     if (act.slot) selectWeaponSlot(act.slot - 1);
-    if (!act.weaponWheel && act.aim && equipped === 'sniper' && act.wheel) sniperZoom = Math.max(1, Math.min(4, sniperZoom + (act.wheel > 0 ? 0.35 : -0.35)));
+    if (window.StoreWorld && window.StoreWorld.menuOpen()) {
+      if (act.weaponNext || act.wheel > 0) window.StoreWorld.cycle(1);
+      else if (act.weaponPrev || act.wheel < 0) window.StoreWorld.cycle(-1);
+    } else if (!act.weaponWheel && act.aim && equipped === 'sniper' && act.wheel) sniperZoom = Math.max(1, Math.min(4, sniperZoom + (act.wheel > 0 ? 0.35 : -0.35)));
     else if (!act.weaponWheel && (act.weaponNext || act.wheel > 0)) cycleWeapon(1);
     else if (!act.weaponWheel && (act.weaponPrev || act.wheel < 0)) cycleWeapon(-1);
     if (act.grenadeHold && !mounted) {
@@ -3345,7 +3491,9 @@
     var rz = -Math.sin(player.yaw);
 
     if (!justStarted && !switching && !mounted && act.jump) {
-      if (!tryVault()) jumpBuffer = 0.14;
+      var shopJump = window.StoreWorld && (window.StoreWorld.menuOpen() || window.StoreWorld.atDoor(player.position.x, player.position.z));
+      if (shopJump) takeDeal(window.StoreWorld.confirm(player.position.x, player.position.z));
+      else if (!tryVault()) jumpBuffer = 0.14;
     }
 
     if (mounted) {
@@ -3535,8 +3683,12 @@
     } else if (act.horn && !hornWas && activeCar) blip(160, 0.09, 'sawtooth');
     hornWas = !!act.horn;
     if (act.use && !mounted) {
-      var did = window.CityLife.serviceUse(player.position, null, lifeApi());
-      if (!did) useStation(nearestStation());
+      var shopUse = window.StoreWorld && (window.StoreWorld.menuOpen() || window.StoreWorld.atDoor(player.position.x, player.position.z));
+      if (shopUse) takeDeal(window.StoreWorld.confirm(player.position.x, player.position.z));
+      else {
+        var did = window.CityLife.serviceUse(player.position, null, lifeApi());
+        if (!did) useStation(nearestStation());
+      }
     }
     buff.sprint = Math.max(0, buff.sprint - dt);
     buff.jump = Math.max(0, buff.jump - dt);
@@ -3572,6 +3724,21 @@
     if (hpFillEl) hpFillEl.style.width = ((playerHp / maxHp) * 100) + '%';
     updateCompass();
     drawMinimap();
+    if (window.StoreWorld && playing && !paused) {
+      var storeStep = window.StoreWorld.step(dt, {
+        x: player.position.x,
+        z: player.position.z,
+        yaw: player.yaw,
+        aiming: !!act.aim,
+        peds: world.peds,
+        cops: copPool.concat(cruiserPool),
+        buildings: world.buildings
+      });
+      robberyPrompt = storeStep.prompt || '';
+      if (storeStep.hurt) hurtPlayer(storeStep.hurt);
+      if (storeStep.wanted) addWanted(storeStep.wanted);
+      if (storeStep.popup) popup(storeStep.popup[0], storeStep.popup[1]);
+    } else robberyPrompt = '';
     updatePrompt();
     stepGrenades(dt);
     stepLamp();
@@ -3654,6 +3821,7 @@
   function setPaused(next) {
     if (!playing) return;
     paused = !!next;
+    if (paused && window.CityLife.saveNow) window.CityLife.saveNow();
     if (!paused) {
       mapOpen = false;
       document.getElementById('mapOverlay').hidden = true;

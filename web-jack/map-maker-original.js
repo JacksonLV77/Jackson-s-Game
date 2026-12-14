@@ -51,11 +51,12 @@
   };
 
   var WALL_COLORS = [0x8d4b3c, 0x6d655c, 0xc4a574, 0x3e5c56, 0x5c3a48, 0xd5cfc2, 0x4a5568, 0xa36b45];
-  var KINDS = ['bike', 'grocery', 'laundry', 'diner', 'cafe', 'clothes', 'arcade', 'gym', 'pawn', 'bank', 'barber', 'liquor', 'pizza', 'motel'];
+  var KINDS = ['bike', 'grocery', 'laundry', 'diner', 'cafe', 'clothes', 'arcade', 'gym', 'pawn', 'bank', 'barber', 'liquor', 'pizza', 'motel', 'gas', 'jewelry'];
   var SHOP_TYPE = {
     bike: 'bike', grocery: 'grocery', laundry: 'laundry', diner: 'diner', cafe: 'diner',
     clothes: 'clothes', pizza: 'diner', liquor: 'grocery', barber: 'clothes', pawn: 'gun',
-    arcade: 'diner', gym: 'warehouse', bank: 'tower', motel: 'house'
+    arcade: 'diner', gym: 'warehouse', bank: 'tower', motel: 'house',
+    gas: 'grocery', jewelry: 'clothes'
   };
   var SHOP_AT = {
     '3,2': [{ face: -1, kind: 0 }],
@@ -71,7 +72,16 @@
     '4,2': [{ face: 1, kind: 10 }],
     '7,1': [{ face: -1, kind: 11 }],
     '4,3': [{ face: 1, kind: 12 }],
-    '8,1': [{ face: 1, kind: 13 }]
+    '8,1': [{ face: 1, kind: 13 }],
+    '3,0': [{ face: -1, kind: 1 }],
+    '2,4': [{ face: -1, kind: 1 }],
+    '5,2': [{ face: 1, kind: 1 }],
+    '7,5': [{ face: -1, kind: 1 }],
+    '4,4': [{ face: -1, kind: 11 }],
+    '5,0': [{ face: 1, kind: 11 }],
+    '7,3': [{ face: -1, kind: 14, xOff: 6.5 }],
+    '5,1': [{ face: -1, kind: 14, xOff: -6.5 }],
+    '5,6': [{ face: 1, kind: 15 }]
   };
   var STALLS = [0xe23b3b, 0xf0c94a, 0x2f8a6a, 0x3d7ec4];
   var CREW = [
@@ -410,10 +420,20 @@
       type: buildingType('beach', condoH, 8.5), kind: 'building',
       x: c.x - 1, z: c.z - 5.4, w: 8.5, h: condoH, d: 4.8, color: 0xf7f1e6
     });
-    piece(list, {
-      type: 'house', kind: 'building', x: c.x + 2.2, z: c.z + 5.3,
-      w: 6.2, h: 5.4, d: 4.2, color: 0xd7c4a4
-    });
+    var shopFace = ix === 1 && (iz === 6 || iz === 2);
+    if (!shopFace) {
+      piece(list, {
+        type: 'house', kind: 'building', x: c.x + 2.2, z: c.z + 5.3,
+        w: 6.2, h: 5.4, d: 4.2, color: 0xd7c4a4
+      });
+    } else {
+      var curbB = (CELL - ROAD) / 2;
+      var walkB = 4.15;
+      var depthB = 6.35;
+      var zNorthB = c.z + curbB - walkB - depthB / 2;
+      var gas = iz === 2;
+      addShop(list, c.x + (gas ? -6.5 : 0), zNorthB, 1, gas ? 14 : 1, gas ? 8 : ((CELL - ROAD) - 6.1), depthB, 5.4, gas ? 0xf5c518 : 0x1f6b45);
+    }
     piece(list, {
       type: 'house', kind: 'building', x: c.x - 6.4, z: c.z + 0.4,
       w: 3.2, h: 2.25, d: 2.6, color: STALLS[iz % 4]
@@ -487,10 +507,13 @@
           var face = specs[s].face;
           var zz = face < 0 ? zSouth : zNorth;
           var shopH = district === 'downtown' ? 7.2 : 5.4;
-          addShop(shops, c.x, zz, face, specs[s].kind, width, depth, shopH, fillerColor(district, ix, iz + s));
+          var shopX = c.x + (specs[s].xOff || 0);
+          var shopW = specs[s].xOff ? 8 : width;
+          addShop(shops, shopX, zz, face, specs[s].kind, shopW, depth, shopH, fillerColor(district, ix, iz + s));
           if (face < 0) usedSouth = true;
           else usedNorth = true;
         }
+        if ((ix === 3 && iz === 4) || (ix === 5 && iz === 6)) usedSouth = true;
         if (!usedSouth) fillFace(buildings, district, c.x, zSouth, width, depth, ix, iz, -1);
         if (!usedNorth) fillFace(buildings, district, c.x, zNorth, width, depth, ix, iz + 3, 1);
       }
@@ -781,6 +804,16 @@
     piece(list, {
       type: 'gun', kind: 'shop', x: c.x + 4, z: c.z, rot: 1,
       w: 8.8, h: 5.6, d: 10, color: 0x1d4e89
+    });
+    var strip = blockCenter(3, 4);
+    piece(list, {
+      type: 'gun', kind: 'shop', x: strip.x, z: strip.z - 6.8, rot: 2,
+      w: 8, h: 4.2, d: 8, color: 0x1d4e89
+    });
+    var down = blockCenter(5, 6);
+    piece(list, {
+      type: 'gun', kind: 'shop', x: down.x, z: down.z - 6.8, rot: 2,
+      w: 8, h: 4.2, d: 8, color: 0x1d4e89
     });
   }
 

@@ -29,7 +29,16 @@
     '4,2': [{ face: 1, kind: 10 }],
     '7,1': [{ face: -1, kind: 11 }],
     '4,3': [{ face: 1, kind: 12 }],
-    '8,1': [{ face: 1, kind: 13 }]
+    '8,1': [{ face: 1, kind: 13 }],
+    '3,0': [{ face: -1, kind: 1 }],
+    '2,4': [{ face: -1, kind: 1 }],
+    '5,2': [{ face: 1, kind: 1 }],
+    '7,5': [{ face: -1, kind: 1 }],
+    '4,4': [{ face: -1, kind: 11 }],
+    '5,0': [{ face: 1, kind: 11 }],
+    '7,3': [{ face: -1, kind: 14, xOff: 6.5 }],
+    '5,1': [{ face: -1, kind: 14, xOff: -6.5 }],
+    '5,6': [{ face: 1, kind: 15 }]
   };
 
   function districtOf(ix, iz) {
@@ -113,7 +122,9 @@
     { id: 'barber', sign: 'BARBER', bg: '#f4efe6', fg: '#2c241c' },
     { id: 'liquor', sign: 'LIQUOR', bg: '#3a1d4e', fg: '#f3d36b' },
     { id: 'pizza', sign: 'PIZZA', bg: '#a33b24', fg: '#fff4e0' },
-    { id: 'motel', sign: 'MOTEL', bg: '#6d3a5c', fg: '#f4f1ea' }
+    { id: 'motel', sign: 'MOTEL', bg: '#6d3a5c', fg: '#f4f1ea' },
+    { id: 'gas', sign: 'GAS', bg: '#f5c518', fg: '#1c2430' },
+    { id: 'jewelry', sign: 'JEWELRY', bg: '#5eead4', fg: '#1c2430' }
   ];
 
   function build(scene) {
@@ -141,7 +152,7 @@
     ground.userData.kind = 'ground';
     scene.add(ground);
 
-    var bag = { buildings: buildings, roofs: roofs, floors: [], rooms: [], stations: [], markers: [], fillers: [], roofBits: [], n: 0, crew: [] };
+    var bag = { buildings: buildings, roofs: roofs, floors: [], rooms: [], stations: [], markers: [], fillers: [], roofBits: [], n: 0, crew: [], shops: [] };
     var blocks = [];
     var ix;
     var iz;
@@ -191,6 +202,7 @@
       safeWalls: house.walls,
       keepOut: house.keepOut,
       shop: shop,
+      shops: bag.shops,
       bike: bike,
       bikePark: house.park.clone(),
       showcase: { x: roadX(3), z: roadZ(1) },
@@ -367,10 +379,13 @@
       bag.forceKind = specs[s].kind;
       var face = specs[s].face;
       var zz = face < 0 ? zSouth : zNorth;
-      addEnterable(scene, bag, c.x, zz, width, depth, kind === 'downtown' ? 7.2 : 5.4, fillerColor(kind, ix, iz + s), face);
+      var shopX = c.x + (specs[s].xOff || 0);
+      var shopW = specs[s].xOff ? 8 : width;
+      addEnterable(scene, bag, shopX, zz, shopW, depth, kind === 'downtown' ? 7.2 : 5.4, fillerColor(kind, ix, iz + s), face);
       if (face < 0) usedSouth = true;
       else usedNorth = true;
     }
+    if ((ix === 3 && iz === 4) || (ix === 5 && iz === 6)) usedSouth = true;
     if (!usedSouth) fillFace(scene, bag, kind, c.x, zSouth, width, depth, ix, iz, -1);
     if (!usedNorth) fillFace(scene, bag, kind, c.x, zNorth, width, depth, ix, iz + 3, 1);
     return rec;
@@ -467,9 +482,21 @@
       var condoH = 7 + Math.floor(hash(ix + iz * 4) * 3) * 2;
       addFiller(scene, bag, c.x - 1, c.z - 5.4, 8.5, 4.8, condoH, 0xf7f1e6);
       queueCap(bag, c.x - 1, c.z - 5.4, 8.5, 4.8, condoH, 0xd9cbb4);
-      addFiller(scene, bag, c.x + 2.2, c.z + 5.3, 6.2, 4.2, 5.4, 0xd7c4a4);
-      queueCap(bag, c.x + 2.2, c.z + 5.3, 6.2, 4.2, 5.4, 0xc4b08a);
+      var shopFace = (ix === 1 && iz === 6) || (ix === 1 && iz === 2);
+      if (!shopFace) {
+        addFiller(scene, bag, c.x + 2.2, c.z + 5.3, 6.2, 4.2, 5.4, 0xd7c4a4);
+        queueCap(bag, c.x + 2.2, c.z + 5.3, 6.2, 4.2, 5.4, 0xc4b08a);
+      }
       addFiller(scene, bag, c.x - 6.4, c.z + 0.4, 3.2, 2.6, 2.25, stalls[iz % 4]);
+      if (shopFace) {
+        var curbB = (CELL - ROAD) / 2;
+        var walkB = 4.15;
+        var depthB = 6.35;
+        var zNorthB = c.z + curbB - walkB - depthB / 2;
+        var gas = iz === 2;
+        bag.forceKind = gas ? 14 : 1;
+        addEnterable(scene, bag, c.x + (gas ? -6.5 : 0), zNorthB, gas ? 8 : ((CELL - ROAD) - 6.1), depthB, 5.4, gas ? 0xf5c518 : 0x1f6b45, 1);
+      }
     }
   }
 
@@ -572,13 +599,25 @@
       maxZ: z + d / 2 - 0.55,
       y: floorY
     });
-    bag.rooms.push({
+    var room = {
       minX: x - w / 2 + 0.55,
       maxX: x + w / 2 - 0.55,
       minZ: z - d / 2 + 0.55,
       maxZ: z + d / 2 - 0.55,
       floorY: floorY,
       ceilingY: ceilY
+    };
+    bag.rooms.push(room);
+    bag.shops.push({
+      id: kind.id,
+      sign: kind.sign,
+      x: x,
+      z: z,
+      face: face,
+      counter: { x: x, z: stand },
+      clerk: { x: x, z: back },
+      wall: { x: x, z: backZ - face * 0.15 },
+      room: room
     });
 
     if (kind.id === 'grocery') {
@@ -641,6 +680,14 @@
       decor(0.7, 0.5, 0.7, 0x6b3a2a, x, y + 0.3, z);
       decor(0.55, 1.15, 0.15, 0xd8dde2, x, y + 1.15, back);
       decor(1.3, 0.8, 0.4, 0xf4efe6, x - 1.3, y + 0.45, back);
+    } else if (id === 'gas') {
+      decor(0.7, 1.5, 0.7, 0xf5c518, x - 1.4, y + 0.8, z);
+      decor(0.7, 1.5, 0.7, 0xf5c518, x + 1.4, y + 0.8, z);
+      decor(w * 0.4, 0.9, 0.45, 0x1c2430, x, y + 0.5, back);
+    } else if (id === 'jewelry') {
+      decor(1.2, 0.7, 0.55, 0xd8ecea, x - 1.2, y + 0.4, z);
+      decor(1.2, 0.7, 0.55, 0xd8ecea, x + 1.2, y + 0.4, z);
+      decor(w * 0.4, 0.35, 0.35, 0x5eead4, x, y + 1.15, back);
     } else if (id === 'motel') {
       decor(1.8, 0.45, 1.05, 0x6a4030, x, y + 0.28, back);
       decor(1.85, 0.16, 1.1, 0xe7e0d4, x, y + 0.55, back);
