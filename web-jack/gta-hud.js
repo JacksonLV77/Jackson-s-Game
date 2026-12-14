@@ -33,7 +33,8 @@
  *                   slots      An array, or an object keyed by category id, of
  *                              { id, name, ammo, reserve, owned }.
  *                   x, z       Player position for the minimap. px and pz are aliases.
- *                   yaw        Heading in radians, the same sense as CityMap.drawRadar.
+ *                   yaw        Heading in radians. CityMap.drawRadar turns the
+ *                              sheet with this value so forward stays up.
  *                   icons      Optional CityMap blips: { kind, x, z, name, pulse }.
  *                   route      Optional path points: { x, z }.
  * draw(now)         Paint one frame. The overlay also paints itself after mount.
@@ -624,13 +625,13 @@
     g.arc(cx, cy, radius, 0, Math.PI * 2);
     g.clip();
     g.translate(cx, cy);
-    g.rotate(-hud.yaw);
+    g.rotate(hud.yaw);
     g.fillStyle = '#2a3038';
     g.fillRect(-radius * 3, -radius * 3, radius * 6, radius * 6);
     g.fillStyle = '#8d877c';
     for (i = i0; i <= i1; i++) {
       for (j = j0; j <= j1; j++) {
-        var bx = (i * cell + 6 - hud.x) * scale;
+        var bx = -(((i + 1) * cell - 6) - hud.x) * scale;
         var by = -(((j + 1) * cell - 6) - hud.z) * scale;
         g.fillRect(bx, by, (cell - 12) * scale, (cell - 12) * scale);
       }
@@ -639,17 +640,17 @@
     var road = Math.max(2, 7 * scale);
     for (j = j0; j <= j1; j++) {
       var ry = -(j * cell - hud.z) * scale;
-      g.fillRect((i0 * cell - hud.x) * scale, ry - road / 2, (i1 - i0) * cell * scale, road);
+      g.fillRect(-(i1 * cell - hud.x) * scale, ry - road / 2, (i1 - i0) * cell * scale, road);
     }
     for (i = i0; i <= i1; i++) {
-      var rx = (i * cell - hud.x) * scale;
+      var rx = -(i * cell - hud.x) * scale;
       var yNorth = -(j1 * cell - hud.z) * scale;
       g.fillRect(rx - road / 2, yNorth, road, (j1 - j0) * cell * scale);
     }
     if (hud.route && hud.route.length > 1) {
       g.beginPath();
       for (i = 0; i < hud.route.length; i++) {
-        var sx = (hud.route[i].x - hud.x) * scale;
+        var sx = -(hud.route[i].x - hud.x) * scale;
         var sy = -(hud.route[i].z - hud.z) * scale;
         if (i === 0) g.moveTo(sx, sy);
         else g.lineTo(sx, sy);
@@ -661,7 +662,7 @@
     }
     for (i = 0; i < hud.icons.length; i++) {
       var item = hud.icons[i];
-      var ix = (item.x - hud.x) * scale;
+      var ix = -(item.x - hud.x) * scale;
       var iy = -(item.z - hud.z) * scale;
       g.fillStyle = item.kind === 'cop' ? '#ff4455' : (item.kind === 'waypoint' ? '#e85cff' : '#f3d36b');
       g.beginPath();

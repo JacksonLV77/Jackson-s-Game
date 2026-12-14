@@ -89,7 +89,7 @@
       var a = worldToBase(block.x - block.w / 2, block.z + block.d / 2, w, h);
       var c = worldToBase(block.x + block.w / 2, block.z - block.d / 2, w, h);
       g.fillStyle = block.color || tint[block.district] || '#8d877c';
-      g.fillRect(a.x, a.y, c.x - a.x, c.y - a.y);
+      g.fillRect(Math.min(a.x, c.x), Math.min(a.y, c.y), Math.abs(c.x - a.x), Math.abs(c.y - a.y));
     }
     g.fillStyle = '#1c2228';
     if (graph && graph.nodes.length) {
@@ -97,22 +97,23 @@
         var node = graph.nodes[i];
         var ra = worldToBase(node.x - 8, node.z + 8, w, h);
         var rb = worldToBase(node.x + 8, node.z - 8, w, h);
-        g.fillRect(ra.x, ra.y, rb.x - ra.x, rb.y - ra.y);
+        g.fillRect(Math.min(ra.x, rb.x), Math.min(ra.y, rb.y), Math.abs(rb.x - ra.x), Math.abs(rb.y - ra.y));
       }
     } else for (i = 0; i <= N; i++) {
       var hz = worldToBase(roadX(0), roadZ(i), w, h);
       var he = worldToBase(roadX(N), roadZ(i), w, h);
       var thick = Math.max(3, Math.abs(worldToBase(0, 0, w, h).y - worldToBase(0, 6, w, h).y));
-      g.fillRect(hz.x, hz.y - thick / 2, he.x - hz.x, thick);
+      g.fillRect(Math.min(hz.x, he.x), hz.y - thick / 2, Math.abs(he.x - hz.x), thick);
       var vx = worldToBase(roadX(i), roadZ(N), w, h);
       var vb = worldToBase(roadX(i), roadZ(0), w, h);
-      g.fillRect(vx.x - thick / 2, vx.y, thick, vb.y - vx.y);
+      g.fillRect(vx.x - thick / 2, Math.min(vx.y, vb.y), thick, Math.abs(vb.y - vx.y));
     }
   }
 
   function worldToBase(x, z, w, h) {
+    // +X is west: the player's left while facing +Z. North stays up.
     return {
-      x: (x - bounds.minX) / (bounds.maxX - bounds.minX) * w,
+      x: (bounds.maxX - x) / (bounds.maxX - bounds.minX) * w,
       y: (1 - (z - bounds.minZ) / (bounds.maxZ - bounds.minZ)) * h
     };
   }
@@ -131,7 +132,7 @@
 
   function fullPoint(layout, x, z) {
     return {
-      x: layout.ox + (x - bounds.minX) * layout.scale,
+      x: layout.ox + (bounds.maxX - x) * layout.scale,
       y: layout.oy + (bounds.maxZ - z) * layout.scale
     };
   }
@@ -142,7 +143,7 @@
     var v = ((clientY - rect.top) / Math.max(1, rect.height)) * canvas.height;
     var layout = fullLayout(canvas.width, canvas.height);
     return {
-      x: bounds.minX + (u - layout.ox) / layout.scale,
+      x: bounds.maxX - (u - layout.ox) / layout.scale,
       z: bounds.maxZ - (v - layout.oy) / layout.scale
     };
   }
@@ -403,7 +404,8 @@
   }
 
   function nudge(x, y, dt) {
-    cursor.x += x * 140 * dt;
+    // Stick right is +x. East (smaller world X) is the right side of the map.
+    cursor.x -= x * 140 * dt;
     cursor.z -= y * 140 * dt;
     if (cursor.x < bounds.minX) cursor.x = bounds.minX;
     if (cursor.x > bounds.maxX) cursor.x = bounds.maxX;
@@ -651,16 +653,17 @@
     g.arc(cx, cy, radius, 0, Math.PI * 2);
     g.clip();
     g.translate(cx, cy);
-    g.rotate(-yaw);
+    // +yaw is a left turn. Rotate the sheet clockwise so forward stays up.
+    g.rotate(yaw);
     var scale = (radius - 10) / 78;
     function project(x, z) {
-      return { x: (x - px) * scale, y: -(z - pz) * scale };
+      return { x: -(x - px) * scale, y: -(z - pz) * scale };
     }
     var spanX = bounds.maxX - bounds.minX;
     var spanZ = bounds.maxZ - bounds.minZ;
     g.drawImage(
       base,
-      (bounds.minX - px) * scale,
+      -(bounds.maxX - px) * scale,
       -(bounds.maxZ - pz) * scale,
       spanX * scale,
       spanZ * scale
@@ -753,11 +756,11 @@
     route: route,
     radarOffset: function (px, pz, yaw, x, z) {
       var scale = 1;
-      var sx = (x - px) * scale;
+      var sx = -(x - px) * scale;
       var sy = -(z - pz) * scale;
-      var rx = sx * Math.cos(yaw) + sy * Math.sin(yaw);
-      var ry = -sx * Math.sin(yaw) + sy * Math.cos(yaw);
-      return { x: rx, y: ry };
+      var c = Math.cos(yaw);
+      var s = Math.sin(yaw);
+      return { x: sx * c - sy * s, y: sx * s + sy * c };
     },
     state: function () {
       return { waypoint: waypoint, cursor: { x: cursor.x, z: cursor.z } };
