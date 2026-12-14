@@ -275,6 +275,14 @@
     right: 132px;
   }
   body.touch-device #speedo { right: 8px; bottom: 8px; width: 84px; padding: 14px 4px; }
+  body.gta-live.touch-device #speedo {
+    right: auto;
+    left: 50%;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    width: 84px;
+    padding: 12px 4px;
+  }
   body.touch-device #titleChip { font-size: 0.95rem; top: calc(8px + env(safe-area-inset-top)); left: 8px; }
   body.touch-device #hpChip { top: calc(56px + env(safe-area-inset-top)); left: 8px; min-width: 132px; }
   body.touch-device #weaponChip { top: calc(104px + env(safe-area-inset-top)); left: 8px; min-width: 132px; }
@@ -294,6 +302,14 @@
     transform: none;
     max-width: 210px;
     font-size: 0.82rem;
+  }
+  body.gta-live.touch-device #prompt {
+    top: calc(58px + env(safe-area-inset-top));
+    bottom: auto;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    max-width: min(280px, 42vw);
   }
   body.touch-device #pauseBtn { top: calc(8px + env(safe-area-inset-top)); }
   #lookCatcher {
@@ -415,6 +431,13 @@
     #weaponChip { top: 112px; }
     #charChip { top: 158px; }
     #prompt { top: auto; bottom: 108px; max-width: 70vw; }
+    body.gta-live #prompt {
+      top: calc(58px + env(safe-area-inset-top));
+      bottom: auto;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: min(240px, 70vw);
+    }
     #helpbar { display: none; }
     #minimapWrap { width: 112px; height: 112px; top: 52px; right: 8px; left: auto; bottom: auto; }
     #wantedChip { top: 8px; right: 128px; }
@@ -601,6 +624,73 @@
     background: #1c2430;
     text-align: center;
   }
+  body.gta-live #titleChip,
+  body.gta-live #wantedChip,
+  body.gta-live #cashChip,
+  body.gta-live #hpChip,
+  body.gta-live #weaponChip,
+  body.gta-live #charChip,
+  body.gta-live #minimapWrap { display: none !important; }
+  body.gta-live #gtaAbility {
+    left: 16px !important;
+    right: auto !important;
+    bottom: auto !important;
+    top: calc(96px + env(safe-area-inset-top)) !important;
+  }
+  body.gta-live #pauseBtn {
+    top: calc(64px + env(safe-area-inset-top)) !important;
+    right: calc(16px + env(safe-area-inset-right)) !important;
+  }
+  body.gta-live.touch-device #stickBase {
+    left: calc(208px + env(safe-area-inset-left)) !important;
+    bottom: calc(28px + env(safe-area-inset-bottom)) !important;
+  }
+  @media (max-width: 720px) {
+    body.gta-live.touch-device #stickBase {
+      left: calc(156px + env(safe-area-inset-left)) !important;
+    }
+  }
+  body.gta-live.touch-device #touchButtons {
+    top: calc(108px + env(safe-area-inset-top));
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    width: min(220px, 42vw);
+    overflow: auto;
+    align-content: start;
+  }
+  body.gta-live .tbtn { min-height: 48px; min-width: 48px; }
+  body.gta-live #btnJump,
+  body.gta-live #btnPunch,
+  body.gta-live #btnHeal,
+  body.gta-live #btnBike,
+  body.gta-live #btnChar,
+  body.gta-live #btnUse,
+  body.gta-live #btnRadio,
+  body.gta-live.touch-device #gunDock { display: none !important; }
+  body.gta-live.on-foot .car-only:not(.foot-only) { display: none !important; }
+  body.gta-live.in-car .foot-only:not(.car-only),
+  body.gta-live.on-bike .foot-only:not(.car-only) { display: none !important; }
+  body.gta-live #gta-hop { display: none !important; }
+  body.gta-live.lowrider #gta-hop { display: block !important; }
+  #gtaRadio {
+    position: fixed;
+    inset: 0;
+    z-index: 36;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  #gtaRadio[hidden] { display: none !important; }
+  #gtaRadioCard {
+    min-width: 220px;
+    padding: 16px 22px;
+    border-radius: 16px;
+    border: 4px solid #7f8ea3;
+    background: rgba(16, 18, 22, 0.9);
+    color: #f4f1ea;
+    font-weight: 900;
+    text-align: center;
+  }
   body.touch-device.portrait #turnOverlay { display: flex; }
   .turn-card { border: 4px solid #f3d36b; border-radius: 16px; padding: 24px; }
   .turn-icon {
@@ -621,7 +711,7 @@
   <div id="missionChip"><span id="missionText">Step on the gold marker.</span></div>
   <div id="compass"><div id="heading">N</div><div id="streetName">Lumen St</div></div>
   <div id="prompt">JJ is ready. Hit the street.</div>
-  <div id="helpbar">WASD run · Space jump · E use · 1 2 3 guns · 4 fists · Right mouse aims, left fires · V motorcycle · C clothes · Tab pause</div>
+  <div id="helpbar">WASD move · Shift sprint · Space jump · Ctrl crouch · Q cover · Right mouse aims, left fires · Hold Tab weapons · Hold Alt crew · F vehicle · E use · Esc pause</div>
   <div id="minimapWrap" hidden><canvas id="minimap" width="256" height="256"></canvas></div>
   <div id="speedo" hidden><div id="speedNum">0</div><div id="speedUnit">MPH</div></div>
 </div>
@@ -661,20 +751,16 @@
     <p id="objective">Eight jobs, then Violet Vince. Sleep to save.</p>
     <p id="heroLine">JJ — buzz cut, white tank, blue jeans.</p>
     <div id="controlsHelp">
-      <div>W A S D or arrows — run</div>
-      <div>Mouse — look</div>
-      <div>Space — jump</div>
-      <div>V or G — motorcycle</div>
-      <div>1 2 3 — pistol, shotgun, rifle</div>
-      <div>4 — fists</div>
-      <div>Hold right mouse, left fires</div>
-      <div>C — change clothes</div>
-      <div>F — heal</div>
-      <div>Tab — pause</div>
-      <div>E — use, enter a car</div>
-      <div>Q — crack a window</div>
-      <div>R — radio</div>
-      <div>Gamepad: sticks move, A jump, B use, X punch, Y radio, LB bike, Start pause</div>
+      <div>W A S D — move. Hold Shift to sprint, tap it to jog</div>
+      <div>Mouse — look. Right mouse aims, left fires</div>
+      <div>Space — jump or climb. Ctrl — crouch. Q — cover</div>
+      <div>R — reload. G — grenade. H — flashlight</div>
+      <div>Hold Tab — weapon wheel. 1–8 or scroll pick a gun</div>
+      <div>Hold Alt — JJ, Damien, or Lucky. V — first person</div>
+      <div>F — enter, exit, or break into a car. E — use</div>
+      <div>In a car: W gas, S brake, A D steer, Space handbrake, E horn, Q radio</div>
+      <div>C — clothes. Esc — pause</div>
+      <div>Xbox and PlayStation: left stick move, right stick look, LT aim, RT fire, A sprint, X jump, Y enter, LB weapon wheel, D-pad down crew, Start pause</div>
     </div>
     <button type="button" id="playBtn">Ride out</button>
     <button type="button" id="newGameBtn">New game</button>
@@ -777,11 +863,15 @@
 <script src="map-maker-edit.js"></script>
 <script src="map-maker-original.js"></script>
 <script src="maker.js"></script>
+<script src="gta-input.js"></script>
+<script src="gta-combat.js"></script>
+<script src="gta-characters.js"></script>
+<script src="gta-hud.js"></script>
 <script>
 (function () {
   'use strict';
 
-  if (!window.THREE || !window.GameCharacters || !window.CityCollide || !window.GameHeroes || !window.GameMap || !window.CityLife || !window.CityMap || !window.MapMakerPalette || !window.MapMakerCamera || !window.MapMakerEdit || !window.MapMakerOriginal || !window.CityMaker) {
+  if (!window.THREE || !window.GameCharacters || !window.CityCollide || !window.GameHeroes || !window.GameMap || !window.CityLife || !window.CityMap || !window.MapMakerPalette || !window.MapMakerCamera || !window.MapMakerEdit || !window.MapMakerOriginal || !window.CityMaker || !window.GtaInput || !window.GtaCombat || !window.GtaCharacters || !window.GtaHud) {
     throw new Error('Crime City is missing a script in this folder.');
   }
 
@@ -837,7 +927,7 @@
 
   var down = {};
   var pressed = {};
-  var mouse = { left: false, leftAt: 0, leftEdge: false, rightEdge: false, dx: 0, dy: 0, tap: false, aim: false };
+  var mouse = { left: false, leftAt: 0, leftEdge: false, rightEdge: false, dx: 0, dy: 0, tap: false, aim: false, wheel: 0, px: 0, py: 0 };
   var gpPrev = {};
   var joy = { id: null, x: 0, y: 0 };
   var lookTouch = { id: null, lastX: 0, lastY: 0, dx: 0, dy: 0 };
@@ -845,6 +935,7 @@
   var makerWasCustom = false;
   var makerMapRev = -1;
   var touchHold = { fire: false };
+  var touchDown = {};
   var touchEdge = { jump: false, punch: false, heal: false, bike: false, fire: false, hero: false, use: false, radio: false };
   var buff = { sprint: 0, jump: 0 };
   var useCd = 0;
@@ -957,16 +1048,11 @@
   window.addEventListener('keydown', function (e) {
     if (e.code === 'Escape') {
       if (makerOpen) return;
-      if (mapOpen) closeCityMap();
-      return;
-    }
-    if (e.code === 'Tab') {
-      e.preventDefault();
-      if (!playing || makerOpen) return;
       if (mapOpen) { closeCityMap(); return; }
-      setPaused(!paused);
+      if (playing) setPaused(!paused);
       return;
     }
+    if (e.code === 'Tab' || e.code === 'AltLeft' || e.code === 'AltRight') e.preventDefault();
     if (e.code === 'KeyC') {
       e.preventDefault();
       if (makerOpen) return;
@@ -988,7 +1074,15 @@
     if (!playing || (paused && !makerOpen)) return;
     mouse.dx += e.movementX || 0;
     mouse.dy += e.movementY || 0;
+    mouse.px = e.clientX;
+    mouse.py = e.clientY;
   });
+  window.addEventListener('wheel', function (e) {
+    if (makerOpen || !playing || paused) return;
+    if (e.target && e.target.closest && e.target.closest('#touchButtons, #pauseOverlay, #makerHud')) return;
+    e.preventDefault();
+    mouse.wheel += e.deltaY < 0 ? 1 : (e.deltaY > 0 ? -1 : 0);
+  }, { passive: false });
   window.addEventListener('mousedown', function (e) {
     if (e.target && e.target.closest && e.target.closest('button, #startScreen, #pauseOverlay, #makerHud, #makerPick, #makerConfirm')) return;
     if (paused && !makerOpen) return;
@@ -1048,6 +1142,7 @@
     resetStick();
     lookTouch.id = null;
     touchHold.fire = false;
+    touchDown = {};
     touchMap = {};
     var heldBtns = document.querySelectorAll('.tbtn.held');
     var i;
@@ -1066,6 +1161,7 @@
       touchMap[touch.identifier] = kind;
       var btn = kind === 'gun' ? zone : document.querySelector('[data-touch="' + kind + '"]');
       if (btn) btn.classList.add('held');
+      touchDown[kind] = true;
       if (kind === 'fire') {
         touchHold.fire = true;
         touchEdge.fire = true;
@@ -1106,9 +1202,11 @@
     else if (role === 'look' && lookTouch.id === touch.identifier) lookTouch.id = null;
     else if (role === 'fire') {
       touchHold.fire = false;
+      touchDown.fire = false;
       var fireBtn = document.getElementById('btnFire');
       if (fireBtn) fireBtn.classList.remove('held');
     } else if (role) {
+      touchDown[role] = false;
       var btn = document.querySelector('[data-touch="' + role + '"]');
       if (btn) btn.classList.remove('held');
     }
@@ -1404,7 +1502,7 @@
       },
       clearCar: function () { exitCar(); },
       healFull: function () { playerHp = maxHp; clearWanted(); },
-      giveGun: function (id) { ownedGuns[id] = true; syncGunUi(); },
+      giveGun: function (id) { grantGun(id); syncGunUi(); },
       outfit: function () { return fitI; },
       party: function () { popup('Block party on Grove Street', '#8fd18a'); }
     };
@@ -1683,10 +1781,39 @@
   var GUN_SPEC = {
     pistol: { name: 'PISTOL', cooldown: 0.34, auto: false },
     shotgun: { name: 'SHOTGUN', cooldown: 0.7, auto: false },
-    rifle: { name: 'RIFLE', cooldown: 0.09, auto: true }
+    rifle: { name: 'ASSAULT', cooldown: 0.09, auto: true },
+    smg: { name: 'SMG', cooldown: 0.08, auto: true },
+    sniper: { name: 'SPECIAL', cooldown: 0.9, auto: false },
+    lmg: { name: 'HEAVY', cooldown: 0.07, auto: true }
   };
-  var ownedGuns = { pistol: false, shotgun: false, rifle: false };
+  var SLOT_GUN = [null, 'fists', 'shotgun', 'lmg', 'sniper', 'pistol', 'smg', 'rifle'];
+  var SLOT_NAME = ['UNARMED', 'MELEE', 'SHOTGUN', 'HEAVY', 'SPECIAL', 'PISTOL', 'SMG', 'ASSAULT'];
+  var MAG_SIZE = { pistol: 12, smg: 30, shotgun: 6, rifle: 30, sniper: 5, lmg: 60 };
+  var gunAmmo = { pistol: 48, smg: 90, shotgun: 24, rifle: 90, sniper: 20, lmg: 120 };
+  var gunMag = { pistol: 12, smg: 30, shotgun: 6, rifle: 30, sniper: 5, lmg: 60 };
+  var ownedGuns = { pistol: false, shotgun: false, rifle: false, smg: false, sniper: false, lmg: false };
+  var weaponSlot = 0;
+  var throwMode = false;
   var equipped = 'fists';
+  var grenadeCount = 5;
+  var armor = 40;
+  var armorMax = 100;
+  var coverPose = null;
+  var coverLook = 0;
+  var crouchOn = false;
+  var vaultMotion = null;
+  var vaultT = 0;
+  var firstPerson = false;
+  var flash = null;
+  var lamp = null;
+  var lampTarget = null;
+  var arcMesh = null;
+  var liveGrenades = [];
+  var charHeld = false;
+  var hornWas = false;
+  var camPitch = 0;
+  var sniperZoom = 1;
+  var sprinting = false;
   var gunCd = 0;
   var gunTraces = [];
   var heldGuns = null;
@@ -1718,12 +1845,106 @@
   }
   function ensureHeldGuns() {
     if (heldGuns) return;
-    heldGuns = { pistol: makeHeldGun('pistol'), shotgun: makeHeldGun('shotgun'), rifle: makeHeldGun('rifle') };
+    heldGuns = {
+      pistol: makeHeldGun('pistol'),
+      shotgun: makeHeldGun('shotgun'),
+      rifle: makeHeldGun('rifle'),
+      smg: makeHeldGun('smg'),
+      sniper: makeHeldGun('sniper'),
+      lmg: makeHeldGun('lmg')
+    };
+  }
+  function grantGun(id) {
+    if (ownedGuns.hasOwnProperty(id)) ownedGuns[id] = true;
+    if (id === 'rifle') {
+      ownedGuns.smg = true;
+      ownedGuns.sniper = true;
+      ownedGuns.lmg = true;
+    }
+  }
+  function slotOwned(index) {
+    var id = SLOT_GUN[index];
+    if (!id || id === 'fists') return true;
+    return !!ownedGuns[id];
+  }
+  function selectWeaponSlot(index) {
+    if (index < 0 || index > 7 || !slotOwned(index)) return;
+    weaponSlot = index;
+    throwMode = false;
+    var id = SLOT_GUN[index];
+    equipGun(!id || id === 'fists' ? 'fists' : id);
+  }
+  function selectCategory(id) {
+    var index = { pistol: 5, smg: 6, shotgun: 2, rifle: 7, sniper: 4, heavy: 3, melee: 1 };
+    if (id === 'throwables') {
+      throwMode = true;
+      return;
+    }
+    if (index[id] == null) return;
+    selectWeaponSlot(index[id]);
+  }
+  function cycleWeapon(dir) {
+    var i = weaponSlot;
+    var n;
+    for (n = 0; n < 8; n++) {
+      i = (i + (dir > 0 ? 1 : -1) + 8) % 8;
+      if (slotOwned(i)) { selectWeaponSlot(i); return; }
+    }
+  }
+  var HUD_CAT = ['melee', 'melee', 'shotgun', 'heavy', 'sniper', 'pistol', 'smg', 'rifle'];
+  function hudSlots() {
+    function row(id, name, gun, owned) {
+      var ammo = null;
+      var reserve = null;
+      if (id === 'throwables') ammo = grenadeCount;
+      else if (gun && MAG_SIZE[gun]) {
+        ammo = gunMag[gun];
+        reserve = gunAmmo[gun];
+      }
+      return { id: id, name: name, ammo: ammo, reserve: reserve, owned: !!owned };
+    }
+    return [
+      row('pistol', 'Pistol', 'pistol', ownedGuns.pistol),
+      row('smg', 'SMG', 'smg', ownedGuns.smg),
+      row('shotgun', 'Shotgun', 'shotgun', ownedGuns.shotgun),
+      row('rifle', 'Rifle', 'rifle', ownedGuns.rifle),
+      row('sniper', 'Sniper', 'sniper', ownedGuns.sniper),
+      row('heavy', 'Heavy', 'lmg', ownedGuns.lmg),
+      row('melee', 'Melee', '', true),
+      row('throwables', 'Grenade', '', grenadeCount > 0)
+    ];
+  }
+  function hudWeapon() {
+    if (throwMode) return { name: 'Grenade', ammo: grenadeCount, reserve: null, slot: 'throwables', owned: true };
+    var cat = HUD_CAT[weaponSlot] || 'melee';
+    var slots = hudSlots();
+    var i;
+    for (i = 0; i < slots.length; i++) if (slots[i].id === cat) {
+      return { name: weaponSlot === 0 ? 'Unarmed' : slots[i].name, ammo: slots[i].ammo, reserve: slots[i].reserve, slot: cat, owned: slots[i].owned };
+    }
+    return { name: 'Melee', ammo: null, reserve: null, slot: 'melee', owned: true };
+  }
+  function spendShot() {
+    var gun = equipped;
+    if (!MAG_SIZE[gun]) return true;
+    if (gunMag[gun] <= 0) return false;
+    gunMag[gun] -= 1;
+    return true;
+  }
+  function reloadGun() {
+    var gun = equipped;
+    if (!MAG_SIZE[gun]) return;
+    var need = MAG_SIZE[gun] - gunMag[gun];
+    if (need <= 0 || gunAmmo[gun] <= 0) return;
+    var take = Math.min(need, gunAmmo[gun]);
+    gunAmmo[gun] -= take;
+    gunMag[gun] += take;
+    popup('Reloaded', '#f3d36b');
   }
   function syncGunUi() {
     var spec = GUN_SPEC[equipped];
     var aiming = !!(spec && mouse.aim);
-    if (weaponNameEl) weaponNameEl.textContent = spec ? spec.name : 'FISTS';
+    if (weaponNameEl) weaponNameEl.textContent = spec ? spec.name : SLOT_NAME[weaponSlot];
     if (weaponChipEl) weaponChipEl.classList.toggle('aiming', aiming);
     if (crosshairEl) crosshairEl.hidden = !aiming;
     var chips = document.querySelectorAll('#gunPick button');
@@ -1764,13 +1985,16 @@
     gun.rotation.y = player.yaw;
     gun.rotation.z = mounted ? bikeLean * 0.4 : 0;
   }
-  function addTrace(yawOff, length, color) {
+  function addTrace(yawOff, length, color, origin) {
     var mesh = new T.Mesh(new T.BoxGeometry(0.05, 0.05, 1), new T.MeshBasicMaterial({ color: color }));
-    var yaw = player.yaw + yawOff;
+    var yaw = (origin ? origin.yaw : player.yaw) + yawOff;
     var fx = Math.sin(yaw);
     var fz = Math.cos(yaw);
+    var ox = origin ? origin.x : player.position.x;
+    var oy = origin ? origin.y : player.position.y + 1.3;
+    var oz = origin ? origin.z : player.position.z;
     mesh.scale.z = length;
-    mesh.position.set(player.position.x + fx * length * 0.5, player.position.y + 1.3, player.position.z + fz * length * 0.5);
+    mesh.position.set(ox + fx * length * 0.5, oy, oz + fz * length * 0.5);
     mesh.rotation.y = yaw;
     mesh.userData.life = 0.16;
     scene.add(mesh);
@@ -1786,30 +2010,35 @@
       }
     }
   }
-  function fireGun(id) {
+  function fireGun(id, shot) {
     var spec = GUN_SPEC[id];
     if (!spec || gunCd > 0) return;
     gunCd = spec.cooldown;
+    var yaw = shot ? shot.yaw : player.yaw;
+    var ox = shot ? shot.x : player.position.x;
+    var oy = shot ? shot.y : player.position.y + 1.3;
+    var oz = shot ? shot.z : player.position.z;
+    var origin = { x: ox, y: oy, z: oz, yaw: yaw };
     if (id === 'shotgun') {
-      addTrace(-0.4, 7, 0xf3d36b);
-      addTrace(-0.2, 8, 0xfff6d8);
-      addTrace(0, 9, 0xf3d36b);
-      addTrace(0.2, 8, 0xfff6d8);
-      addTrace(0.4, 7, 0xf3d36b);
+      addTrace(-0.4, 7, 0xf3d36b, origin);
+      addTrace(-0.2, 8, 0xfff6d8, origin);
+      addTrace(0, 9, 0xf3d36b, origin);
+      addTrace(0.2, 8, 0xfff6d8, origin);
+      addTrace(0.4, 7, 0xf3d36b, origin);
       blip(130, 0.14, 'sawtooth');
-    } else if (id === 'rifle') {
-      addTrace((Math.random() - 0.5) * 0.08, 16, 0xfff3a0);
+    } else if (id === 'rifle' || id === 'lmg' || id === 'smg') {
+      addTrace((Math.random() - 0.5) * 0.08, 16, 0xfff3a0, origin);
       blip(520, 0.04, 'square');
     } else {
-      addTrace(0, 14, 0xfff6ea);
+      addTrace(0, id === 'sniper' ? 28 : 14, 0xfff6ea, origin);
       blip(340, 0.06, 'square');
     }
-    var range = id === 'shotgun' ? 9 : (id === 'rifle' ? 16 : 14);
+    var range = id === 'shotgun' ? 9 : (id === 'sniper' ? 28 : (id === 'rifle' || id === 'lmg' ? 16 : 14));
     var heat = currentRoom() ? 0 : 1;
-    if (hitsAlongShot(range)) heat += 1;
+    if (hitsAlongShot(range, ox, oy, oz, yaw)) heat += 1;
     if (heat) addWanted(heat);
   }
-  function updateGuns(dt, gp) {
+  function updateGuns(dt, act) {
     ensureHeldGuns();
     gunCd = Math.max(0, gunCd - dt);
     var guns = world.shop && world.shop.guns;
@@ -1821,7 +2050,7 @@
         var dx = player.position.x - gun.x;
         var dz = player.position.z - gun.z;
         if (dx * dx + dz * dz < 42) {
-          ownedGuns[gun.id] = true;
+          grantGun(gun.id);
           gun.mesh.visible = false;
           equipGun(gun.id);
           popup(GUN_SPEC[gun.id].name, '#3ddc6a');
@@ -1829,16 +2058,15 @@
         }
       }
     }
-    if (hit('Digit1')) tryEquip('pistol');
-    if (hit('Digit2')) tryEquip('shotgun');
-    if (hit('Digit3')) tryEquip('rifle');
-    if (hit('Digit4')) equipGun('fists');
     var spec = GUN_SPEC[equipped];
-    if (spec) {
-      var desktop = mouse.aim && (spec.auto ? mouse.left : mouse.leftEdge);
-      var touch = spec.auto ? touchHold.fire : touchEdge.fire;
-      var pad = spec.auto ? gp.fire : false;
-      if (desktop || touch || pad) fireGun(equipped);
+    if (!throwMode && spec && act && act.fire && !act.weaponWheel && !act.charWheel) {
+      var shot = null;
+      var blocked = false;
+      if (coverPose) {
+        shot = act.aim ? window.GtaCombat.peekAim(coverPose, equipped) : window.GtaCombat.blindFire(coverPose, equipped);
+        blocked = !shot || shot.blocked;
+      }
+      if (!blocked && gunCd <= 0 && spendShot()) fireGun(equipped, shot);
     }
     placeHeldGun();
     syncGunUi();
@@ -2122,12 +2350,12 @@
     }
     var radioBtn = document.getElementById('btnRadio');
     if (radioBtn) radioBtn.hidden = !(touchDevice && activeCar);
-    if (mounted && activeCar) promptEl.textContent = window.CityLife.radioName() + (tip ? ' · ' + tip : ' · V exits · R station');
-    else if (mounted) promptEl.textContent = 'Throttle with W. S brakes. The bike leans into the turn.';
-    else if (openCar) promptEl.textContent = 'Press E to hop in';
+    if (mounted && activeCar) promptEl.textContent = window.CityLife.radioName() + (tip ? ' · ' + tip : ' · F exits · Q radio');
+    else if (mounted) promptEl.textContent = 'W accelerates. S brakes. A and D steer. F gets off.';
+    else if (openCar) promptEl.textContent = 'Press F to get in';
     else if (station) promptEl.textContent = (touchDevice ? 'Tap USE — ' : 'Press E — ') + station.label;
     else if (tip) promptEl.textContent = tip;
-    else if (dx * dx + dz * dz < 22) promptEl.textContent = 'Press V to ride.';
+    else if (dx * dx + dz * dz < 22) promptEl.textContent = 'Press F to ride.';
     else promptEl.textContent = placeLabel();
   }
 
@@ -2165,6 +2393,24 @@
     camLook.lerp(look, k);
     camera.position.copy(camPos);
     camera.lookAt(camLook);
+    if (firstPerson && playing && !(window.GtaCharacters && window.GtaCharacters.switching())) {
+      var where = activeCar ? 'car' : 'foot';
+      var eye = window.GtaCombat.firstPersonPose(player, player.yaw, where, activeCar && activeCar.type);
+      if (eye) {
+        var drop = ducking ? 0.45 : 0;
+        if (!mounted && crouchOn) drop += window.GtaCombat.stealthCrouch(true, false).eyeDrop;
+        var zoom = equipped === 'sniper' && mouse.aim ? sniperZoom : 1;
+        camera.position.set(eye.x, eye.y - drop, eye.z);
+        camera.lookAt(eye.lookX, eye.lookY - drop + Math.sin(camPitch), eye.lookZ);
+        camera.fov = eye.fov / zoom;
+        camera.near = eye.near;
+        camera.updateProjectionMatrix();
+      }
+    } else if (camera.fov !== 62) {
+      camera.fov = 62;
+      camera.near = 0.12;
+      camera.updateProjectionMatrix();
+    }
   }
 
   var copPool = [];
@@ -2296,7 +2542,14 @@
     var dx = player.position.x - mesh.position.x;
     var dz = player.position.z - mesh.position.z;
     var dist = Math.sqrt(dx * dx + dz * dz);
-    if (dist > 16 + wanted * 5) return false;
+    var notice = window.GtaCombat.noticeMultiplier({
+      crouch: crouchOn,
+      moving: Math.abs(player.velocity.x) + Math.abs(player.velocity.z) > 1.2,
+      sprint: sprinting,
+      cover: !!coverPose,
+      flashlight: !!(flash && flash.on)
+    });
+    if (dist > (16 + wanted * 5) * notice) return false;
     var mx = (player.position.x + mesh.position.x) * 0.5;
     var mz = (player.position.z + mesh.position.z) * 0.5;
     var i;
@@ -2326,7 +2579,13 @@
   }
   function hurtPlayer(n) {
     if (wasted || !playing) return;
-    playerHp = Math.max(0, playerHp - n);
+    var left = n * (window.GtaCharacters.mods().damageTaken || 1);
+    if (armor > 0) {
+      var soak = Math.min(armor, left);
+      armor -= soak;
+      left -= soak;
+    }
+    playerHp = Math.max(0, playerHp - left);
     if (playerHp <= 0) {
       playerHp = 0;
       wasted = true;
@@ -2390,15 +2649,18 @@
       syncWanted();
     }
   }
-  function hitsAlongShot(range) {
-    var fx = Math.sin(player.yaw);
-    var fz = Math.cos(player.yaw);
-    var rx = Math.cos(player.yaw);
-    var rz = -Math.sin(player.yaw);
+  function hitsAlongShot(range, ox, oy, oz, yaw) {
+    if (yaw == null) yaw = player.yaw;
+    if (ox == null) ox = player.position.x;
+    if (oz == null) oz = player.position.z;
+    var fx = Math.sin(yaw);
+    var fz = Math.cos(yaw);
+    var rx = Math.cos(yaw);
+    var rz = -Math.sin(yaw);
     var hit = false;
     function alongSide(x, z) {
-      var dx = x - player.position.x;
-      var dz = z - player.position.z;
+      var dx = x - ox;
+      var dz = z - oz;
       var ahead = dx * fx + dz * fz;
       var side = dx * rx + dz * rz;
       return ahead > 0.4 && ahead < range && side * side < 1.1;
@@ -2420,7 +2682,7 @@
         var unit = list[k];
         if (!unit.shown) continue;
         if (alongSide(unit.mesh.position.x, unit.mesh.position.z)) {
-          unit.hp -= 34;
+          unit.hp -= 34 * (window.GtaCharacters.mods().gunDamage || 1);
           hit = true;
           if (unit.hp <= 0) {
             unit.shown = false;
@@ -2546,7 +2808,429 @@
     }
   }
 
+  var padWas = [];
+  var holdClock = {};
+  var jogLeft = 0;
+  function readPad() {
+    var list = [];
+    try { list = (navigator.getGamepads && navigator.getGamepads()) || []; } catch (err) { list = []; }
+    var i;
+    for (i = 0; i < list.length; i++) if (list[i] && list[i].connected) return list[i];
+    return null;
+  }
+  function padAxis(pad, n) {
+    if (!pad || !pad.axes) return 0;
+    var v = pad.axes[n] || 0;
+    return Math.abs(v) < 0.28 ? 0 : v;
+  }
+  function padDown(pad, n) {
+    if (!pad || !pad.buttons || !pad.buttons[n]) return false;
+    var b = pad.buttons[n];
+    if (n === 6 || n === 7) return (b.value || 0) > 0.35 || !!b.pressed;
+    return !!(b.pressed || (b.value || 0) > 0.5);
+  }
+  function padSnap(pad) {
+    var now = [];
+    var edge = [];
+    var i;
+    for (i = 0; i < 16; i++) now[i] = !!(pad && padDown(pad, i));
+    for (i = 0; i < 16; i++) edge[i] = now[i] && !padWas[i];
+    padWas = now;
+    return { now: now, edge: edge };
+  }
+  function codeDown(action, bag) {
+    if (!action || !action.keyboard) return false;
+    var alias = { KeyW: 'ArrowUp', KeyS: 'ArrowDown', KeyA: 'ArrowLeft', KeyD: 'ArrowRight' };
+    var codes = action.keyboard.codes;
+    var i;
+    for (i = 0; i < codes.length; i++) {
+      if (bag[codes[i]]) return true;
+      if (alias[codes[i]] && bag[alias[codes[i]]]) return true;
+    }
+    return false;
+  }
+  function codeAxis(action, bag) {
+    var map = action && action.keyboard && action.keyboard.axis;
+    var x = 0;
+    var y = 0;
+    if (!map) return { x: 0, y: 0 };
+    var alias = { ArrowUp: 'KeyW', ArrowDown: 'KeyS', ArrowLeft: 'KeyA', ArrowRight: 'KeyD' };
+    var code;
+    for (code in map) if (map.hasOwnProperty(code) && bag[code]) {
+      x += map[code].x || 0;
+      y += map[code].y || 0;
+    }
+    for (code in alias) if (bag[code] && map[alias[code]]) {
+      x += map[alias[code]].x || 0;
+      y += map[alias[code]].y || 0;
+    }
+    if (x > 1) x = 1;
+    if (x < -1) x = -1;
+    if (y > 1) y = 1;
+    if (y < -1) y = -1;
+    return { x: x, y: y };
+  }
+  function touchOn(action, bag) {
+    return !!(action && action.touch && bag[action.touch]);
+  }
+  function holdTrack(id, on, dt) {
+    var rec = holdClock[id] || { t: 0, was: false };
+    var tap = false;
+    if (on) rec.t += dt;
+    else if (rec.was && rec.t > 0 && rec.t < 0.22) tap = true;
+    if (!on) rec.t = 0;
+    rec.was = !!on;
+    holdClock[id] = rec;
+    return { held: !!(on && rec.t >= 0.16), tap: tap };
+  }
+  function sampleControls(ctx) {
+    ctx = ctx || {};
+    var bag = ctx.down || {};
+    var hitBag = ctx.pressed || {};
+    var mouseBag = ctx.mouse || {};
+    var heldTouch = ctx.touchDown || {};
+    var edgeTouch = ctx.touchEdge || {};
+    var dt = ctx.dt || 0;
+    var driving = ctx.mode === 'inCar' || ctx.mode === 'bike';
+    var map = window.GtaInput;
+    var foot = function (id) { return map.action('onFoot', id); };
+    var car = function (id) { return map.action('inCar', id); };
+    var pad = readPad();
+    var snap = padSnap(pad);
+    var move = codeAxis(foot('move'), bag);
+    var steer = codeAxis(car('steer'), bag);
+    var gas = codeDown(car('throttle'), bag) ? 1 : 0;
+    var brake = codeDown(car('brake'), bag) ? 1 : 0;
+    var lookX = padAxis(pad, 2);
+    var lookY = padAxis(pad, 3);
+    var out = {
+      keyX: driving ? steer.x : move.x,
+      keyY: driving ? (gas - brake) : move.y,
+      padX: padAxis(pad, 0),
+      padY: padAxis(pad, 1),
+      rt: snap.now[7] ? 1 : 0,
+      lt: snap.now[6] ? 1 : 0,
+      lookX: lookX,
+      lookY: lookY,
+      sprint: false,
+      jog: false,
+      jump: false,
+      crouch: false,
+      cover: false,
+      ability: false,
+      aim: false,
+      fire: false,
+      reload: false,
+      weaponWheel: false,
+      charWheel: false,
+      radioWheel: false,
+      grenade: false,
+      grenadeHold: false,
+      flashlight: false,
+      camera: false,
+      enter: false,
+      horn: false,
+      duck: false,
+      handbrake: false,
+      hop: false,
+      use: false,
+      pause: !!snap.edge[9],
+      slot: 0,
+      weaponNext: false,
+      weaponPrev: false,
+      wheel: mouseBag.wheel || 0,
+      pointer: { x: mouseBag.px || window.innerWidth / 2, y: mouseBag.py || window.innerHeight / 2 }
+    };
+    if (Math.abs(lookX) + Math.abs(lookY) > 0.4) {
+      out.pointer = { x: window.innerWidth / 2 + lookX * 220, y: window.innerHeight / 2 + lookY * 220 };
+    }
+    var n;
+    for (n = 1; n <= 8; n++) if (hitBag['Digit' + n]) out.slot = n;
+    var aimFoot = !!(mouseBag.aim || snap.now[6] || touchOn(foot('aim'), heldTouch));
+    out.charWheel = codeDown(foot('characterWheel'), bag) || !!snap.now[13] || touchOn(foot('characterWheel'), heldTouch);
+    out.camera = codeDown(foot('camera'), hitBag) || !!snap.edge[8] || touchOn(foot('camera'), edgeTouch);
+    out.ability = codeDown(foot('ability'), bag) || !!(snap.now[10] && snap.now[11]) || touchOn(foot('ability'), heldTouch);
+    out.enter = codeDown(driving ? car('enterExit') : foot('enterExit'), hitBag) || !!snap.edge[3] ||
+      touchOn(driving ? car('enterExit') : foot('enterExit'), edgeTouch);
+    if (!driving) {
+      var sprintDown = codeDown(foot('sprint'), bag) || !!snap.now[0] || touchOn(foot('sprint'), heldTouch);
+      var ran = holdTrack('sprint', sprintDown, dt);
+      out.sprint = ran.held;
+      if (ran.tap) jogLeft = 0.45;
+      jogLeft = Math.max(0, jogLeft - dt);
+      out.jog = jogLeft > 0 && !out.sprint;
+      var chord = snap.now[10] && snap.now[11];
+      out.jump = codeDown(foot('jump'), hitBag) || !!snap.edge[2] || touchOn(foot('jump'), edgeTouch);
+      out.crouch = !chord && (codeDown(foot('crouch'), hitBag) || !!snap.edge[10] || touchOn(foot('crouch'), edgeTouch));
+      out.cover = codeDown(foot('cover'), hitBag) || !!snap.edge[5] || touchOn(foot('cover'), edgeTouch);
+      out.aim = aimFoot;
+      out.fire = !!((mouseBag.left && mouseBag.aim) || snap.now[7] || touchOn(foot('fire'), heldTouch));
+      out.reload = codeDown(foot('reload'), hitBag) || !!snap.edge[1] || touchOn(foot('reload'), edgeTouch);
+      out.weaponWheel = codeDown(foot('weaponWheel'), bag) || !!snap.now[4] || touchOn(foot('weaponWheel'), heldTouch);
+      var nade = codeDown(foot('grenade'), bag) || touchOn(foot('grenade'), heldTouch) || !!(snap.now[6] && snap.now[14]);
+      var nadeRec = holdClock.nade || { was: false };
+      out.grenadeHold = nade;
+      out.grenade = nadeRec.was && !nade;
+      nadeRec.was = nade;
+      holdClock.nade = nadeRec;
+      var flashPad = aimFoot && snap.edge[15];
+      out.flashlight = codeDown(foot('flashlight'), hitBag) || touchOn(foot('flashlight'), edgeTouch) || flashPad;
+      out.weaponNext = (!flashPad && !!snap.edge[15]) || touchOn(foot('weaponNext'), edgeTouch);
+      out.weaponPrev = !(aimFoot && snap.now[14]) && (!!snap.edge[14] || touchOn(foot('weaponPrev'), edgeTouch));
+      out.use = !!hitBag.KeyE || !!edgeTouch['gta-use'];
+    } else {
+      var padA = holdTrack('padA', !!snap.now[0], dt);
+      out.duck = codeDown(car('duck'), bag) || touchOn(car('duck'), heldTouch) || padA.held;
+      out.hop = holdTrack('hopKey', codeDown(car('lowriderHop'), bag), dt).tap || touchOn(car('lowriderHop'), edgeTouch) || padA.tap;
+      out.handbrake = codeDown(car('handbrake'), bag) || !!(snap.now[5] && !snap.now[4]) || touchOn(car('handbrake'), heldTouch);
+      out.horn = codeDown(car('horn'), bag) || !!snap.now[10] || touchOn(car('horn'), heldTouch);
+      out.radioWheel = codeDown(car('radioWheel'), bag) || !!snap.now[14] || touchOn(car('radioWheel'), heldTouch);
+      out.aim = !!(mouseBag.aim || snap.now[4] || touchOn(car('aim'), heldTouch));
+      out.fire = !!((mouseBag.left && mouseBag.aim) || (snap.now[4] && snap.now[5]) || touchOn(car('fire'), heldTouch));
+      out.weaponNext = !!snap.edge[2] || touchOn(car('weaponNext'), edgeTouch);
+      out.weaponPrev = touchOn(car('weaponPrev'), edgeTouch);
+    }
+    if (out.charWheel) out.weaponWheel = false;
+    return out;
+  }
+  function buildTouchButtons() {
+    var box = document.getElementById('touchButtons');
+    var map = window.GtaInput;
+    if (!box || !map || box.getAttribute('data-gta')) return;
+    box.setAttribute('data-gta', '1');
+    var skip = { 'gta-move': 1, 'gta-look': 1 };
+    var short = {
+      sprint: 'RUN', jump: 'JUMP', crouch: 'CROUCH', cover: 'COVER', ability: 'ABILITY',
+      characterWheel: 'CREW', camera: 'VIEW', aim: 'AIM', fire: 'FIRE', reload: 'RELOAD',
+      weaponWheel: 'GUNS', weaponNext: 'NEXT', weaponPrev: 'PREV', grenade: 'NADE',
+      flashlight: 'LIGHT', enterExit: 'RIDE', throttle: 'GAS', brake: 'BRAKE',
+      handbrake: 'HOLD', duck: 'DUCK', horn: 'HORN', radioWheel: 'RADIO', lowriderHop: 'HOP'
+    };
+    function add(list, cls, context) {
+      var i;
+      for (i = 0; i < list.length; i++) {
+        var item = list[i];
+        if (skip[item.id] || document.getElementById(item.id)) {
+          if (document.getElementById(item.id)) document.getElementById(item.id).classList.add(cls);
+          continue;
+        }
+        var action = map.action(context, item.action);
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = item.id;
+        btn.className = 'tbtn ' + cls;
+        btn.setAttribute('data-touch', item.id);
+        var label = short[item.action] || (action && action.label) || item.action;
+        if (item.id === 'gta-exit') label = 'EXIT';
+        btn.textContent = label;
+        box.appendChild(btn);
+      }
+    }
+    add(map.touchIds('onFoot'), 'foot-only', 'onFoot');
+    add(map.touchIds('inCar'), 'car-only', 'inCar');
+    if (!document.getElementById('gta-use')) {
+      var use = document.createElement('button');
+      use.type = 'button';
+      use.id = 'gta-use';
+      use.className = 'tbtn foot-only';
+      use.setAttribute('data-touch', 'gta-use');
+      use.textContent = 'USE';
+      box.appendChild(use);
+    }
+  }
+  var radioWas = false;
+  var radioPick = 0;
+  function stepRadio(act) {
+    var root = document.getElementById('gtaRadio');
+    var card = document.getElementById('gtaRadioCard');
+    if (!root || !card) return;
+    var names = window.CityLife.stationNames ? window.CityLife.stationNames() : [];
+    if (act.radioWheel && activeCar && names.length) {
+      var ang = Math.atan2((act.pointer.y || 0) - window.innerHeight / 2, (act.pointer.x || 0) - window.innerWidth / 2);
+      var turns = (ang + Math.PI / 2) / (Math.PI * 2);
+      turns = turns - Math.floor(turns);
+      radioPick = Math.floor(turns * names.length) % names.length;
+      card.textContent = names[radioPick];
+      root.hidden = false;
+      radioWas = true;
+    } else if (radioWas) {
+      root.hidden = true;
+      radioWas = false;
+      if (names[radioPick] && window.CityLife.tune) popup(window.CityLife.tune(names[radioPick]), '#7dffe1');
+    } else root.hidden = true;
+  }
+  function syncGtaHud() {
+    var route = [];
+    try {
+      var path = window.CityMap.activeRoute(player.position.x, player.position.z);
+      if (path && path.length) route = path;
+    } catch (err) {}
+    window.GtaHud.set({
+      wanted: wanted,
+      money: window.CityLife.money(),
+      health: { hp: playerHp, max: maxHp },
+      armor: armor > 0 ? { current: armor, max: armorMax } : null,
+      slots: hudSlots(),
+      weapon: hudWeapon(),
+      x: player.position.x,
+      z: player.position.z,
+      yaw: player.yaw,
+      icons: collectMapIcons(),
+      route: route
+    });
+  }
+
+  function playMode() {
+    if (activeCar) return 'inCar';
+    if (mounted) return 'bike';
+    return 'onFoot';
+  }
+  function enterExit() {
+    if (activeCar) { exitCar(); return; }
+    if (mounted) { dismount(); return; }
+    window.CityLife.crackNearest(player.position);
+    if (tryEnterCar()) return;
+    var dx = player.position.x - world.bike.position.x;
+    var dz = player.position.z - world.bike.position.z;
+    if (dx * dx + dz * dz <= 22) toggleBike();
+    else popup('No vehicle close', '#f3d36b');
+  }
+  function tryVault() {
+    if (coverPose || mounted || !player.grounded) return false;
+    var motion = window.GtaCombat.vault(player, solidBuildings());
+    if (!motion) return false;
+    vaultMotion = motion;
+    vaultT = 0;
+    coverPose = null;
+    return true;
+  }
+  function showArc(points) {
+    if (arcMesh) {
+      scene.remove(arcMesh);
+      if (arcMesh.geometry) arcMesh.geometry.dispose();
+      arcMesh = null;
+    }
+    if (!points || points.length < 2) return;
+    var pts = [];
+    var i;
+    for (i = 0; i < points.length; i++) pts.push(new T.Vector3(points[i].x, points[i].y, points[i].z));
+    arcMesh = new T.Line(new T.BufferGeometry().setFromPoints(pts), new T.LineBasicMaterial({ color: 0xf3d36b }));
+    scene.add(arcMesh);
+  }
+  function throwGrenade() {
+    if (grenadeCount <= 0) { popup('No grenades', '#f3d36b'); return; }
+    var preview = window.GtaCombat.grenadeArc(player, player.yaw, 0.75);
+    if (!preview) return;
+    grenadeCount -= 1;
+    var mesh = new T.Mesh(new T.SphereGeometry(0.16, 8, 8), new T.MeshLambertMaterial({ color: 0x3a4a32 }));
+    mesh.position.set(preview.points[0].x, preview.points[0].y, preview.points[0].z);
+    scene.add(mesh);
+    var pitch = preview.pitch;
+    var speed = preview.speed;
+    liveGrenades.push({
+      mesh: mesh,
+      x: preview.points[0].x,
+      y: preview.points[0].y,
+      z: preview.points[0].z,
+      vx: Math.sin(player.yaw) * Math.cos(pitch) * speed,
+      vy: Math.sin(pitch) * speed,
+      vz: Math.cos(player.yaw) * Math.cos(pitch) * speed,
+      fuse: preview.fuse
+    });
+  }
+  function stepGrenades(dt) {
+    var i;
+    for (i = liveGrenades.length - 1; i >= 0; i--) {
+      var g = liveGrenades[i];
+      g.fuse -= dt;
+      g.vy -= 24 * dt;
+      g.x += g.vx * dt;
+      g.y += g.vy * dt;
+      g.z += g.vz * dt;
+      if (g.y < world.floor.y + 0.2 || g.fuse <= 0) {
+        scene.remove(g.mesh);
+        liveGrenades.splice(i, 1);
+        lifeApi().boom(g.x, g.z);
+        addWanted(1);
+        continue;
+      }
+      g.mesh.position.set(g.x, g.y, g.z);
+    }
+  }
+  function ensureLamp() {
+    if (lamp) return;
+    lamp = new T.SpotLight(0xfff1c9, 0, 28, 0.62, 0.45, 1);
+    lampTarget = new T.Object3D();
+    scene.add(lamp);
+    scene.add(lampTarget);
+    lamp.target = lampTarget;
+  }
+  function stepLamp() {
+    ensureLamp();
+    var on = !!(flash && flash.on);
+    lamp.intensity = on ? flash.intensity : 0;
+    lamp.distance = on ? flash.distance : 0;
+    lamp.angle = flash ? flash.angle : 0.62;
+    lamp.penumbra = flash ? flash.penumbra : 0.45;
+    var fx = Math.sin(player.yaw);
+    var fz = Math.cos(player.yaw);
+    lamp.position.set(player.position.x + fx * 0.4, player.position.y + 1.5, player.position.z + fz * 0.4);
+    lampTarget.position.set(player.position.x + fx * 8, player.position.y + 1.2, player.position.z + fz * 8);
+  }
+  function tintHero(id) {
+    var tank = id === 'damien' ? 0x1f8a4c : (id === 'lucky' ? 0xf4f1ea : 0xf4f1ea);
+    var jeans = id === 'damien' ? 0x1a1a1a : (id === 'lucky' ? 0x1a3c86 : 0x1a3c86);
+    if (id === 'lucky') tank = 0xf7f1df;
+    jack.traverse(function (node) {
+      if (!node.material || !node.material.color) return;
+      if (!node.userData.ownMat) {
+        node.material = node.material.clone();
+        node.userData.ownMat = 1;
+        node.userData.baseHex = node.material.color.getHex();
+      }
+      if (node.userData.baseHex === 0xf4f1ea) node.material.color.setHex(tank);
+      if (node.userData.baseHex === 0x1a3c86) node.material.color.setHex(jeans);
+    });
+    var crew = world.crew || [];
+    var i;
+    for (i = 0; i < crew.length; i++) {
+      if (crew[i] && crew[i].group) crew[i].group.visible = crew[i].id !== id;
+    }
+  }
+  function swapTo(id, spot) {
+    if (activeCar) exitCar();
+    else if (mounted) dismount();
+    coverPose = null;
+    vaultMotion = null;
+    player.position.set(spot.x, world.floor.y, spot.z);
+    player.yaw = spot.yaw || player.yaw;
+    player.velocity.set(0, 0, 0);
+    rideSpeed = 0;
+    jack.position.copy(player.position);
+    jack.rotation.set(0, player.yaw, 0);
+    tintHero(id);
+    var who = window.GtaCharacters.get(id);
+    popup(who ? who.name : id, '#f3d36b');
+    var line = document.querySelector('#pauseOverlay p');
+    if (line && who) line.textContent = who.name;
+  }
+  function aimCrew(pointer) {
+    var roster = window.GtaCharacters.roster();
+    var cx = window.innerWidth / 2;
+    var cy = window.innerHeight / 2;
+    var ang = Math.atan2((pointer.y || cy) - cy, (pointer.x || cx) - cx);
+    var turns = (ang + Math.PI / 2) / (Math.PI * 2);
+    turns = turns - Math.floor(turns);
+    var index = Math.floor(turns * roster.length) % roster.length;
+    var id = roster[index] && roster[index].id;
+    var guard = 0;
+    while (id && window.GtaCharacters.focus() !== id && guard++ < 3) window.GtaCharacters.cycle(1);
+  }
+  var ducking = false;
+  var lastAct = null;
+
   function update(dt) {
+    var realDt = dt;
     if (world.focus) {
       world.focus.x = player.position.x;
       world.focus.z = player.position.z;
@@ -2579,14 +3263,72 @@
     }
 
     carHit = false;
+    var act = sampleControls({
+      down: down,
+      pressed: pressed,
+      mouse: mouse,
+      touchDown: touchDown,
+      touchEdge: touchEdge,
+      dt: realDt,
+      mode: playMode()
+    });
+    lastAct = act;
+    if (act.pause) setPaused(!paused);
+    if (act.weaponWheel && !mounted) {
+      if (!window.GtaHud.wheelOpen()) window.GtaHud.openWheel();
+      window.GtaHud.point(act.pointer.x, act.pointer.y);
+    } else if (window.GtaHud.wheelOpen()) window.GtaHud.confirm();
+    var wheels = window.GtaHud.slowMo() || act.charWheel || act.radioWheel || window.GtaCharacters.isOpen();
+    var scale = window.GtaCharacters.mods().timeScale || 1;
+    if (wheels) scale = Math.min(scale, 0.3);
+    if (!window.GtaCharacters.switching()) dt = realDt * scale;
+    if (act.camera) {
+      firstPerson = !firstPerson;
+      popup(firstPerson ? 'First person' : 'Third person', '#f3d36b');
+    }
+    if (act.crouch && !mounted) crouchOn = !crouchOn;
+    if (act.flashlight) {
+      flash = window.GtaCombat.toggleFlashlight(flash);
+      popup(flash.on ? 'Flashlight on' : 'Flashlight off', '#f3d36b');
+    }
+    if (act.enter) enterExit();
+    if (act.cover && !mounted) {
+      if (coverPose) { coverPose = null; coverLook = 0; }
+      else {
+        var covers = solidBuildings();
+        if (window.CityLife.covers) covers = covers.concat(window.CityLife.covers());
+        coverPose = window.GtaCombat.snapCover(player, covers);
+        coverLook = 0;
+        if (!coverPose) popup('No cover close', '#f3d36b');
+      }
+    }
+    if (act.reload) reloadGun();
+    if (act.slot) selectWeaponSlot(act.slot - 1);
+    if (!act.weaponWheel && act.aim && equipped === 'sniper' && act.wheel) sniperZoom = Math.max(1, Math.min(4, sniperZoom + (act.wheel > 0 ? 0.35 : -0.35)));
+    else if (!act.weaponWheel && (act.weaponNext || act.wheel > 0)) cycleWeapon(1);
+    else if (!act.weaponWheel && (act.weaponPrev || act.wheel < 0)) cycleWeapon(-1);
+    if (act.grenadeHold && !mounted) {
+      var preview = window.GtaCombat.grenadeArc(player, player.yaw, 0.75);
+      showArc(preview && preview.points);
+    } else showArc(null);
+    if (act.grenade) throwGrenade();
+    ducking = !!act.duck;
+    sprinting = !!act.sprint && !mounted;
+    var switching = window.GtaCharacters.switching();
     var moveX = 0;
     var moveZ = 0;
-    if (held('KeyA') || held('ArrowLeft')) moveX += 1;
-    if (held('KeyD') || held('ArrowRight')) moveX -= 1;
-    if (held('KeyW') || held('ArrowUp')) moveZ += 1;
-    if (held('KeyS') || held('ArrowDown')) moveZ -= 1;
-    moveX += (mounted ? -gp.x : gp.x) + joy.x;
-    moveZ += -gp.y + joy.y;
+    if (!switching) {
+      if (!mounted) {
+        moveX = act.keyX + act.padX + joy.x;
+        moveZ = act.keyY + (-act.padY) + joy.y;
+      } else if (!activeCar) {
+        moveX = act.keyX + (-act.padX) + joy.x;
+        moveZ = act.keyY + (-act.padY) + (act.rt - act.lt) + joy.y;
+      } else {
+        moveX = act.keyX + act.padX + (-joy.x);
+        moveZ = act.keyY + (-act.padY) + (act.rt - act.lt) + joy.y;
+      }
+    }
     if (moveX > 1) moveX = 1;
     if (moveX < -1) moveX = -1;
     if (moveZ > 1) moveZ = 1;
@@ -2600,7 +3342,9 @@
     var rx = Math.cos(player.yaw);
     var rz = -Math.sin(player.yaw);
 
-    if (!justStarted && !mounted && (hit('Space') || gp.jump || touchEdge.jump)) jumpBuffer = 0.14;
+    if (!justStarted && !switching && !mounted && act.jump) {
+      if (!tryVault()) jumpBuffer = 0.14;
+    }
 
     if (mounted) {
       steerSm = approach(steerSm, moveSm.x, dt / 0.2);
@@ -2610,7 +3354,11 @@
       player.yaw += steerSm * 1.35 * grip * dt;
       player.yaw -= mouse.dx * 0.0022;
       player.yaw -= lookTouch.dx * 0.0048;
-      player.yaw += gp.look * dt * 1.4;
+      player.yaw += act.lookX * dt * 1.4;
+      camPitch -= mouse.dy * 0.0022;
+      camPitch -= act.lookY * dt * 1.1;
+      if (camPitch > 0.7) camPitch = 0.7;
+      if (camPitch < -0.6) camPitch = -0.6;
       var yawDelta = player.yaw - yawBefore;
       var leanTarget = Math.max(-0.52, Math.min(0.52, -yawDelta / Math.max(dt, 0.001) * 0.28));
       if (Math.abs(rideSpeed) < 1.4) leanTarget *= Math.abs(rideSpeed) / 1.4;
@@ -2624,6 +3372,7 @@
       else if (throttle < -0.12) accel = -36;
       else accel = rideSpeed > 0 ? -(6.2 + rideSpeed * 0.2) : (rideSpeed < 0 ? 6.2 : 0);
       rideSpeed += accel * dt;
+      if (act.handbrake) rideSpeed -= rideSpeed * Math.min(1, dt * 4.5);
       if (rideSpeed > TOP) rideSpeed = TOP;
       if (rideSpeed < -9) rideSpeed = -9;
       fx = Math.sin(player.yaw);
@@ -2646,21 +3395,57 @@
       if (activeCar && activeCar.type === 'lowrider') {
         activeCar.bounce += dt * (activeCar.hop > 0 ? 16 : 4);
         hop = Math.abs(Math.sin(activeCar.bounce)) * (activeCar.hop > 0 ? 0.62 : 0.1);
-        if (hit('Space') || gp.jump || touchEdge.jump) activeCar.hop = 0.7;
+        if (act.hop) activeCar.hop = 0.7;
         activeCar.hop = Math.max(0, (activeCar.hop || 0) - dt);
       }
       rig.position.set(player.position.x, player.position.y + hop, player.position.z);
       rig.rotation.set(0, player.yaw, activeCar ? 0 : bikeLean);
       if (!activeCar) spinWheels(dt);
+    } else if (vaultMotion) {
+      vaultT += dt;
+      var hopPose = window.GtaCombat.vaultPose(vaultMotion, vaultT / vaultMotion.duration);
+      if (hopPose) {
+        player.position.set(hopPose.x, hopPose.y, hopPose.z);
+        player.yaw = hopPose.yaw;
+        player.velocity.set(0, 0, 0);
+        if (hopPose.done) {
+          vaultMotion = null;
+          player.grounded = true;
+          player.position.y = Math.max(world.floor.y, hopPose.y);
+        }
+      } else vaultMotion = null;
+      fx = Math.sin(player.yaw);
+      fz = Math.cos(player.yaw);
+    } else if (coverPose) {
+      coverLook -= mouse.dx * 0.003;
+      coverLook -= lookTouch.dx * 0.005;
+      coverLook -= act.lookX * dt * 1.4;
+      if (coverLook > 1.15) coverLook = 1.15;
+      if (coverLook < -1.15) coverLook = -1.15;
+      var slide = window.GtaCombat.slideCover(coverPose, moveX * 2.6 * dt);
+      if (slide) coverPose = slide;
+      player.position.x = coverPose.x;
+      player.position.z = coverPose.z;
+      player.position.y = world.floor.y;
+      player.yaw = coverPose.yaw + coverLook;
+      player.velocity.set(0, 0, 0);
+      player.grounded = true;
+      fx = Math.sin(player.yaw);
+      fz = Math.cos(player.yaw);
     } else {
       player.yaw -= mouse.dx * 0.0032;
       player.yaw -= lookTouch.dx * 0.0065;
-      player.yaw += gp.look * dt * 2.3;
+      player.yaw += act.lookX * dt * 2.3;
+      camPitch -= mouse.dy * 0.0022;
+      camPitch -= act.lookY * dt * 1.2;
+      if (camPitch > 0.7) camPitch = 0.7;
+      if (camPitch < -0.6) camPitch = -0.6;
       fx = Math.sin(player.yaw);
       fz = Math.cos(player.yaw);
       rx = Math.cos(player.yaw);
       rz = -Math.sin(player.yaw);
-      var speed = buff.sprint > 0 ? 18 : 12;
+      var speed = act.sprint ? 18 : (act.jog ? 12 : 8);
+      if (crouchOn) speed *= window.GtaCombat.stealthCrouch(true, Math.abs(moveX) + Math.abs(moveZ) > 0.08).speedScale;
       if (player.grounded) {
         if (Math.abs(moveSm.x) > 0.02 || Math.abs(moveSm.z) > 0.02) {
           player.velocity.x = (fx * moveSm.z + rx * moveSm.x) * speed;
@@ -2724,51 +3509,37 @@
     else if (mounted) world.bike.position.copy(player.position);
 
     cdPunch = Math.max(0, cdPunch - dt);
-    if ((hit('KeyQ') || hit('KeyJ') || (mouse.tap && !mouse.aim) || gp.punch || touchEdge.punch) && cdPunch <= 0 && !mounted) {
+    var fists = weaponSlot <= 1;
+    if ((fists && (act.fire || (mouse.left && !mouse.aim) || mouse.tap)) && cdPunch <= 0 && !mounted && !coverPose) {
       cdPunch = 0.4;
       punchT = 0.18;
       blip(220, 0.05, 'square');
-      if (window.CityLife.crackNearest(player.position)) popup('Window is open', '#f3d36b');
+      var reach = 2.6 * Math.min(1.5, window.GtaCharacters.mods().meleeDamage || 1);
       var pi;
       var pedsNear = world.peds || [];
       for (pi = 0; pi < pedsNear.length; pi++) {
         var pdx = player.position.x - pedsNear[pi].group.position.x;
         var pdz = player.position.z - pedsNear[pi].group.position.z;
-        if (pdx * pdx + pdz * pdz < 2.6) {
+        if (pdx * pdx + pdz * pdz < reach * reach) {
           pedsNear[pi].down = 1.4;
           addWanted(1);
           break;
         }
       }
     }
-    if (hit('KeyF') || gp.heal || touchEdge.heal) {
-      if (playerHp < maxHp) {
-        playerHp = Math.min(maxHp, playerHp + 5);
-        popup('+5', '#3ddc6a');
-      }
-    }
-    if (gp.pause) setPaused(!paused);
-    if (hit('KeyR') || gp.radio || touchEdge.radio) {
-      if (activeCar) popup(window.CityLife.nextRadio(), '#7dffe1');
-    }
-    if (hit('KeyV') || hit('KeyG') || gp.bike || touchEdge.bike) {
-      if (activeCar) exitCar();
-      else toggleBike();
-    }
-    var wantUse = hit('KeyE') || gp.use || touchEdge.use;
-    if (wantUse && activeCar) {
-      var kept = window.CityLife.serviceUse(player.position, activeCar, lifeApi());
-      if (!kept) exitCar();
-    } else if (wantUse && !mounted) {
-      if (!tryEnterCar()) {
-        var did = window.CityLife.serviceUse(player.position, null, lifeApi());
-        if (!did) useStation(nearestStation());
-      }
+    if (activeCar && pressed.KeyE) {
+      var keptCar = window.CityLife.serviceUse(player.position, activeCar, lifeApi());
+      if (!keptCar) blip(160, 0.09, 'sawtooth');
+    } else if (act.horn && !hornWas && activeCar) blip(160, 0.09, 'sawtooth');
+    hornWas = !!act.horn;
+    if (act.use && !mounted) {
+      var did = window.CityLife.serviceUse(player.position, null, lifeApi());
+      if (!did) useStation(nearestStation());
     }
     buff.sprint = Math.max(0, buff.sprint - dt);
     buff.jump = Math.max(0, buff.jump - dt);
     useCd = Math.max(0, useCd - dt);
-    updateGuns(dt, gp);
+    updateGuns(dt, act);
 
     if (!mounted) {
       var faceX = fx;
@@ -2800,7 +3571,39 @@
     updateCompass();
     drawMinimap();
     updatePrompt();
+    stepGrenades(dt);
+    stepLamp();
+    if (act.charWheel) {
+      if (!window.GtaCharacters.isOpen() && !window.GtaCharacters.switching()) window.GtaCharacters.open();
+      aimCrew(act.pointer);
+    } else if (charHeld) window.GtaCharacters.confirm();
+    charHeld = !!act.charWheel;
+    window.GtaCharacters.hold(!!act.ability);
+    document.body.classList.toggle('on-foot', !mounted);
+    document.body.classList.toggle('in-car', !!activeCar);
+    document.body.classList.toggle('on-bike', mounted && !activeCar);
+    document.body.classList.toggle('lowrider', !!(activeCar && activeCar.type === 'lowrider'));
+    if (throwMode && mouse.leftEdge) throwGrenade();
+    stepRadio(act);
+    window.GtaHud.show();
+    syncGtaHud();
     updateCamera(dt);
+    var crewFrame = window.GtaCharacters.step(realDt, {
+      x: player.position.x,
+      y: player.position.y,
+      z: player.position.z,
+      yaw: player.yaw,
+      driving: !!mounted,
+      aiming: !!act.aim,
+      ability: !!act.ability
+    });
+    if (crewFrame && crewFrame.camera) {
+      camPos.set(crewFrame.camera.position.x, crewFrame.camera.position.y, crewFrame.camera.position.z);
+      camLook.set(crewFrame.camera.lookAt.x, crewFrame.camera.lookAt.y, crewFrame.camera.lookAt.z);
+    }
+    jack.visible = !(firstPerson && !window.GtaCharacters.switching());
+    if (crouchOn && !mounted) jack.scale.set(1.48, 1.05, 1.48);
+    else if (!mounted) jack.scale.setScalar(1.48);
     if (helpEl) helpEl.hidden = playing;
     jumpBuffer = Math.max(0, jumpBuffer - dt);
     justStarted = false;
@@ -2815,14 +3618,9 @@
     mouse.rightEdge = false;
     lookTouch.dx = 0;
     lookTouch.dy = 0;
-    touchEdge.jump = false;
-    touchEdge.punch = false;
-    touchEdge.heal = false;
-    touchEdge.bike = false;
-    touchEdge.fire = false;
-    touchEdge.hero = false;
-    touchEdge.use = false;
-    touchEdge.radio = false;
+    mouse.wheel = 0;
+    var edgeKey;
+    for (edgeKey in touchEdge) if (touchEdge.hasOwnProperty(edgeKey)) touchEdge[edgeKey] = false;
     pressed = {};
   }
 
@@ -2880,6 +3678,25 @@
     pressed = {};
   }
 
+  window.GtaCharacters.boot({
+    camera: camera,
+    onHandoff: function (id, spot) { swapTo(id, spot); }
+  });
+  window.GtaHud.mount();
+  window.GtaHud.hide();
+  window.GtaHud.onSelect(function (pick) { if (pick && pick.id) selectCategory(pick.id); });
+  buildTouchButtons();
+  if (!document.getElementById('gtaRadio')) {
+    var radioRoot = document.createElement('div');
+    radioRoot.id = 'gtaRadio';
+    radioRoot.hidden = true;
+    var radioCard = document.createElement('div');
+    radioCard.id = 'gtaRadioCard';
+    radioCard.textContent = 'Radio';
+    radioRoot.appendChild(radioCard);
+    document.body.appendChild(radioRoot);
+  }
+  document.body.classList.add('gta-live');
   markHeroUi();
   layoutShowcase();
   updateCamera(0.016);

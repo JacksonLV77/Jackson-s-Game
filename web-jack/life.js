@@ -1175,6 +1175,43 @@
     writeSave: writeSave,
     nextRadio: nextRadio,
     radioName: radioName,
+    stationNames: function () {
+      var names = [];
+      var i;
+      for (i = 0; i < STATIONS.length; i++) names.push(STATIONS[i].name);
+      return names;
+    },
+    tune: function (name) {
+      var i;
+      for (i = 0; i < STATIONS.length; i++) {
+        if (STATIONS[radioI].name === name) {
+          if (!radioOn) return nextRadio();
+          return name;
+        }
+        nextRadio();
+      }
+      return STATIONS[radioI].name;
+    },
+    carPoints: function () {
+      var list = allCars();
+      var out = [];
+      var i;
+      for (i = 0; i < list.length; i++) {
+        if (!list[i].group || list[i].dead) continue;
+        out.push({ x: list[i].group.position.x, z: list[i].group.position.z, r: 2.4 });
+      }
+      return out;
+    },
+    covers: function () {
+      var list = allCars();
+      var out = [];
+      var i;
+      for (i = 0; i < list.length; i++) {
+        if (!list[i].group || list[i].dead || list[i].occupied) continue;
+        out.push(list[i]);
+      }
+      return out;
+    },
     stopRadio: function () { radioOn = false; stopVoices(); },
     blip: blip,
     money: function () { return save.money; },
