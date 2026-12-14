@@ -3318,14 +3318,16 @@
     var moveX = 0;
     var moveZ = 0;
     if (!switching) {
+      // keyX and padX grow to the right. That axis is screen-left in this
+      // world, and joy.x is already screen-right, so only those two flip.
       if (!mounted) {
-        moveX = act.keyX + act.padX + joy.x;
+        moveX = -act.keyX - act.padX + joy.x;
         moveZ = act.keyY + (-act.padY) + joy.y;
       } else if (!activeCar) {
-        moveX = act.keyX + (-act.padX) + joy.x;
+        moveX = -act.keyX - act.padX + joy.x;
         moveZ = act.keyY + (-act.padY) + (act.rt - act.lt) + joy.y;
       } else {
-        moveX = act.keyX + act.padX + (-joy.x);
+        moveX = -act.keyX - act.padX + joy.x;
         moveZ = act.keyY + (-act.padY) + (act.rt - act.lt) + joy.y;
       }
     }
