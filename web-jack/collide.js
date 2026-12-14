@@ -1,12 +1,12 @@
 /*
- * CityCollide — solid building walls for the Web Jack city.
+ * CityCollide — solid building walls for the city.
  * Classic script. Load after three.js if meshes use world matrices.
  * Sets window.CityCollide. No imports.
  *
  * collide(playerPos, radius, buildings) -> playerPos
  *   playerPos   Feet position {x, y, z}. A THREE.Vector3 is fine.
  *               x and z are written when the body is inside a wall.
- *               y is only read, so a landing or a swing keeps its height.
+ *               y is only read, so a landing keeps its height.
  *   radius      Horizontal body radius in world units. The disk around
  *               (x, z) is pushed until it no longer overlaps a solid
  *               footprint. Missing or negative becomes 0.
@@ -16,7 +16,7 @@
  *
  * A building is solid only inside its box (x/z footprint and height).
  * Feet on or above the top are a rooftop or open sky and are not moved.
- * Feet below the box are open air (a web swing under a high volume)
+ * Feet below the box are open air
  * and are not moved. A short dip into the top of a tower, while the
  * player is still over that footprint, is left in place so one falling
  * frame cannot shove a landing off the pad. A sideways overlap is

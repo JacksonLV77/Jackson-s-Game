@@ -1,2 +1,2 @@
 # Jackson
-Jacksons spiderman game
+Crime City, a free-roam city game.
