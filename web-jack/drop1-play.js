@@ -133,8 +133,8 @@
     var vx;
     var vz;
     var vlen;
-    var side = (index - (count - 1) / 2) * 3.9;
-    if (Math.abs(side) < 1.8) side = side < 0 ? -3.9 : 3.9;
+    var side = (index - (count - 1) / 2) * 4.4;
+    if (Math.abs(side) < 2.1) side = side < 0 ? -4.4 : 4.4;
     if (cam) {
       vx = px - cam.x;
       vz = pz - cam.z;
@@ -144,7 +144,7 @@
         fz = vz / vlen;
       }
     }
-    return { x: px + (-fz) * side + fx * 1.35, z: pz + fx * side + fz * 1.35 };
+    return { x: px + (-fz) * side + fx * 1.55, z: pz + fx * side + fz * 1.55 };
   }
 
   function blocksCameraLine(gx, gz, px, pz, cam) {
@@ -160,7 +160,7 @@
     if (t < 0.02 || t > 1.08) return false;
     dx = gx - (cam.x + abx * t);
     dz = gz - (cam.z + abz * t);
-    return dx * dx + dz * dz < 2.15 * 2.15;
+    return dx * dx + dz * dz < 2.55 * 2.55;
   }
 
   function seedTags() {
@@ -564,7 +564,8 @@
     var dx = tx - hx;
     var dz = tz - hz;
     var len = Math.sqrt(dx * dx + dz * dz) || 1;
-    if (h.following && len > 8) {
+    var camNow = window.CrimeCity && window.CrimeCity.cam ? window.CrimeCity.cam() : null;
+    if (h.following && (len > 8 || (camNow && blocksCameraLine(hx, hz, px, pz, camNow)))) {
       if (h.group.parent && h.group.parent !== scene) {
         h.group.parent.remove(h.group);
         scene.add(h.group);
@@ -572,9 +573,12 @@
       }
       h.group.position.x = tx;
       h.group.position.z = tz;
+      hx = tx;
+      hz = tz;
       dx = 0;
       dz = 0;
       len = 0;
+      if (camNow) h.group.visible = !blocksCameraLine(hx, hz, px, pz, camNow);
     }
     if (len > 0.45) {
       var pace = h.following ? (len > 18 ? 18 : 7.6) : 1.2;

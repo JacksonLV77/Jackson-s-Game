@@ -485,47 +485,47 @@
   function dressDowntown() {
     var i;
     var towers = [
-      [OX + 5.5 * CELL, OZ + 6.35 * CELL, 9.2, 8.4, 48, 0x2a4258],
-      [OX + 6.4 * CELL, OZ + 6.75 * CELL, 8.6, 8.8, 64, 0x24384c],
-      [OX + 7.25 * CELL, OZ + 6.2 * CELL, 8.0, 7.6, 44, 0x31485c],
-      [OX + 5.15 * CELL, OZ + 5.55 * CELL, 8.4, 8.0, 40, 0x2c4054],
-      [OX + 7.65 * CELL, OZ + 6.9 * CELL, 9.0, 8.2, 58, 0x223648],
-      [OX + 6.15 * CELL, OZ + 7.15 * CELL, 7.6, 7.2, 42, 0x2a4054],
-      [OX + 5.85 * CELL, OZ + 5.35 * CELL, 7.2, 6.8, 38, 0x314456],
-      [OX + 6.05 * CELL, OZ + 5.85 * CELL, 10.2, 9.0, 76, 0x1c3044],
-      [OX + 6.85 * CELL, OZ + 6.05 * CELL, 9.4, 8.6, 88, 0x182838],
-      [OX + 7.45 * CELL, OZ + 5.45 * CELL, 8.2, 7.4, 70, 0x203448],
-      [OX + 5.35 * CELL, OZ + 7.05 * CELL, 8.0, 7.2, 66, 0x1e3246],
-      [OX + 6.55 * CELL, OZ + 6.45 * CELL, 7.4, 7.0, 92, 0x152838],
-      [OX + 7.05 * CELL, OZ + 5.75 * CELL, 7.8, 7.2, 54, 0x24384c],
-      [OX + 5.65 * CELL, OZ + 6.55 * CELL, 7.2, 6.8, 80, 0x1a3044]
+      [OX + 4.5 * CELL, OZ + 5.5 * CELL, 8.2, 7.4, 54, 0x2a4258],
+      [OX + 5.5 * CELL - 2.4, OZ + 5.5 * CELL + 1.6, 7.4, 6.8, 68, 0x24384c],
+      [OX + 5.5 * CELL + 2.6, OZ + 5.5 * CELL - 1.5, 7.2, 6.6, 46, 0x31485c],
+      [OX + 6.5 * CELL, OZ + 5.5 * CELL, 8.4, 7.6, 78, 0x2c4054],
+      [OX + 7.5 * CELL - 2.3, OZ + 5.5 * CELL + 1.4, 7.6, 6.8, 60, 0x223648],
+      [OX + 7.5 * CELL + 2.4, OZ + 5.5 * CELL - 1.4, 7.0, 6.4, 48, 0x2a4054],
+      [OX + 8.5 * CELL, OZ + 5.5 * CELL, 8.0, 7.2, 64, 0x314456],
+      [OX + 4.5 * CELL, OZ + 6.5 * CELL, 8.0, 7.2, 52, 0x1c3044],
+      [OX + 5.5 * CELL, OZ + 6.5 * CELL, 8.6, 7.8, 86, 0x182838],
+      [OX + 6.5 * CELL - 2.4, OZ + 6.5 * CELL + 1.5, 7.4, 6.8, 72, 0x203448],
+      [OX + 6.5 * CELL + 2.5, OZ + 6.5 * CELL - 1.4, 7.2, 6.6, 94, 0x1e3246],
+      [OX + 7.5 * CELL, OZ + 6.5 * CELL, 8.2, 7.4, 70, 0x152838],
+      [OX + 8.5 * CELL, OZ + 6.5 * CELL, 7.8, 7.0, 58, 0x24384c],
+      [OX + 5.5 * CELL, OZ + 5.5 * CELL, 6.6, 6.0, 42, 0x1a3044]
     ];
     for (i = 0; i < towers.length; i++) {
       var t = towers[i];
       tower(t[0], t[1], t[2], t[3], t[4], t[5]);
     }
     var deck = new T.Mesh(
-      new T.BoxGeometry(9.4, 1.15, 46),
+      new T.BoxGeometry(9.4, 1.15, 18),
       new T.MeshLambertMaterial({ color: 0x6e7278, map: asphalt() })
     );
-    deck.position.set(OX + 5.55 * CELL, 6.8, OZ + 6.0 * CELL);
+    deck.position.set(OX + 6.5 * CELL, 6.8, OZ + 5.5 * CELL);
     add(deck, false);
     solids.push({
       minX: deck.position.x - 4.7,
       maxX: deck.position.x + 4.7,
       minY: 6.15,
       maxY: 7.45,
-      minZ: deck.position.z - 23,
-      maxZ: deck.position.z + 23
+      minZ: deck.position.z - 9,
+      maxZ: deck.position.z + 9
     });
     var railL = new T.Mesh(
-      new T.BoxGeometry(0.18, 0.7, 46),
+      new T.BoxGeometry(0.18, 0.7, 18),
       new T.MeshLambertMaterial({ color: 0xd7deea })
     );
-    railL.position.set(OX + 5.55 * CELL - 4.5, 7.55, OZ + 6.0 * CELL);
+    railL.position.set(OX + 6.5 * CELL - 4.5, 7.55, OZ + 5.5 * CELL);
     add(railL, true);
     var railR = railL.clone();
-    railR.position.x = OX + 5.55 * CELL + 4.5;
+    railR.position.x = OX + 6.5 * CELL + 4.5;
     add(railR, true);
     var p;
     for (p = 0; p < 5; p++) {
@@ -533,7 +533,7 @@
         new T.BoxGeometry(1.2, 6.6, 1.2),
         new T.MeshLambertMaterial({ color: 0x5a5e64, map: stucco(0x5a5e64) })
       );
-      pillar.position.set(OX + 5.55 * CELL, 3.3, OZ + 5.4 * CELL + p * 8.2);
+      pillar.position.set(OX + 6.5 * CELL, 3.3, OZ + 5.5 * CELL - 7.2 + p * 3.6);
       add(pillar, false);
       solids.push({
         minX: pillar.position.x - 0.7,

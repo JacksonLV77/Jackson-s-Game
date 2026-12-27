@@ -1822,6 +1822,7 @@
       toggleBike();
     }
     snapPlayCamera();
+    snapFollowers();
     if (window.CityLife.saveNow) window.CityLife.saveNow({ x: player.position.x, z: player.position.z, yaw: player.yaw });
   }
 
@@ -1930,11 +1931,11 @@
 
   function followBeside(index, count, px, pz, yaw) {
     var ax = viewAxes(px, pz, yaw);
-    var side = (index - (count - 1) / 2) * 3.9;
-    if (Math.abs(side) < 1.8) side = side < 0 ? -3.9 : 3.9;
+    var side = (index - (count - 1) / 2) * 4.4;
+    if (Math.abs(side) < 2.1) side = side < 0 ? -4.4 : 4.4;
     return {
-      x: px + ax.sx * side + ax.fx * 1.35,
-      z: pz + ax.sz * side + ax.fz * 1.35
+      x: px + ax.sx * side + ax.fx * 1.55,
+      z: pz + ax.sz * side + ax.fz * 1.55
     };
   }
 
@@ -1955,7 +1956,7 @@
     if (t < 0.02 || t > 1.08) return false;
     dx = gx - (ax + abx * t);
     dz = gz - (az + abz * t);
-    return dx * dx + dz * dz < 2.15 * 2.15;
+    return dx * dx + dz * dz < 2.55 * 2.55;
   }
 
   function snapFollowers() {
@@ -4017,7 +4018,7 @@
       var dx = tx - g.position.x;
       var dz = tz - g.position.z;
       var len = Math.sqrt(dx * dx + dz * dz) || 0;
-      if (mate.following && len > 24) {
+      if (mate.following && (len > 24 || blocksCameraLine(g.position.x, g.position.z))) {
         g.position.set(tx, 0.22, tz);
         dx = 0;
         dz = 0;
