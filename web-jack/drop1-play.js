@@ -208,10 +208,10 @@
   }
 
   function mapTint(district) {
+    if (district === 'grove') return turf.grove >= 0.55 ? 'rgba(46, 196, 92, 0.72)' : 'rgba(168, 72, 230, 0.62)';
     var g = turf[district];
-    if (g == null) return null;
-    if (g >= 0.55) return 'rgba(61, 220, 106, 0.28)';
-    return 'rgba(196, 92, 255, 0.28)';
+    if (g != null && g >= 0.55) return 'rgba(46, 196, 92, 0.62)';
+    return 'rgba(168, 72, 230, 0.62)';
   }
 
   function turfState() {

@@ -91,7 +91,7 @@
   }
   function box(w, h, d, color) {
     var mesh = new T.Mesh(sharedGeo(w, h, d), sharedMat(color));
-    mesh.castShadow = false;
+    mesh.castShadow = true;
     mesh.receiveShadow = true;
     return mesh;
   }
@@ -151,6 +151,7 @@
     ground.rotation.x = -Math.PI / 2;
     ground.position.set((minX + maxX) / 2, 0.02, (minZ + maxZ) / 2);
     ground.userData.kind = 'ground';
+    ground.receiveShadow = true;
     scene.add(ground);
 
     var bag = { buildings: buildings, roofs: roofs, floors: [], rooms: [], stations: [], markers: [], fillers: [], roofBits: [], n: 0, crew: [], shops: [] };

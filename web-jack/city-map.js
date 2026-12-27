@@ -119,7 +119,7 @@
   }
 
   function fullLayout(w, h) {
-    var pad = Math.round(Math.min(w, h) * 0.06);
+    var pad = Math.round(Math.min(w, h) * 0.03);
     var spanX = bounds.maxX - bounds.minX;
     var spanZ = bounds.maxZ - bounds.minZ;
     var scale = Math.min((w - pad * 2) / spanX, (h - pad * 2) / spanZ);
@@ -732,7 +732,36 @@
         g.fillRect(Math.min(a2.x, c2.x), Math.min(a2.y, c2.y), Math.abs(c2.x - a2.x), Math.abs(c2.y - a2.y));
       }
     }
-    g.font = '700 ' + Math.round(Math.max(12, layout.scale * 10)) + 'px sans-serif';
+    g.fillStyle = '#1c2228';
+    var roadThick = Math.max(4, layout.scale * 6.2);
+    for (i = 0; i <= N; i++) {
+      var hz = project(roadX(0), roadZ(i));
+      var he = project(roadX(N), roadZ(i));
+      g.fillRect(Math.min(hz.x, he.x), hz.y - roadThick / 2, Math.abs(he.x - hz.x), roadThick);
+      var vx = project(roadX(i), roadZ(N));
+      var vb = project(roadX(i), roadZ(0));
+      g.fillRect(vx.x - roadThick / 2, Math.min(vx.y, vb.y), roadThick, Math.abs(vb.y - vx.y));
+    }
+    var iconSize = Math.max(7, layout.scale * 5.2);
+    var kept = [];
+    var taken = [];
+    var rank = { mission: 0, player: 1, waypoint: 2, crew: 3, safe: 4, house: 5 };
+    var sorted = icons.slice().sort(function (a, b) {
+      return (rank[a.kind] == null ? 9 : rank[a.kind]) - (rank[b.kind] == null ? 9 : rank[b.kind]);
+    });
+    for (i = 0; i < sorted.length; i++) {
+      var ip = project(sorted[i].x, sorted[i].z);
+      var clash = false;
+      var t;
+      for (t = 0; t < taken.length; t++) {
+        if (Math.abs(taken[t].x - ip.x) < iconSize * 2.6 && Math.abs(taken[t].y - ip.y) < iconSize * 2.6) clash = true;
+      }
+      if (clash && sorted[i].kind !== 'mission' && sorted[i].kind !== 'player') continue;
+      kept.push(sorted[i]);
+      taken.push(ip);
+    }
+    drawIcons(g, kept, project, iconSize, 0, now, false);
+    g.font = '700 ' + Math.round(Math.max(13, layout.scale * 11)) + 'px sans-serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     var placed = [];
@@ -743,10 +772,13 @@
       do {
         hit = false;
         for (var p = 0; p < placed.length; p++) {
-          if (Math.abs(placed[p].x - lp.x) < 54 && Math.abs(placed[p].y - (lp.y + bump)) < 16) hit = true;
+          if (Math.abs(placed[p].x - lp.x) < 70 && Math.abs(placed[p].y - (lp.y + bump)) < 18) hit = true;
         }
-        if (hit) bump += 14;
-      } while (hit && bump < 42);
+        for (t = 0; t < taken.length; t++) {
+          if (Math.abs(taken[t].x - lp.x) < 28 && Math.abs(taken[t].y - (lp.y + bump)) < 18) hit = true;
+        }
+        if (hit) bump += 16;
+      } while (hit && bump < 64);
       placed.push({ x: lp.x, y: lp.y + bump });
       g.lineWidth = 4;
       g.strokeStyle = 'rgba(18, 22, 28, 0.85)';
@@ -754,7 +786,6 @@
       g.fillStyle = '#f4f1ea';
       g.fillText(labels[i].name, lp.x, lp.y + bump);
     }
-    drawIcons(g, icons, project, Math.max(8, layout.scale * 7), 0, now, false);
     var c = project(cursor.x, cursor.z);
     g.strokeStyle = '#f4f1ea';
     g.lineWidth = 2;

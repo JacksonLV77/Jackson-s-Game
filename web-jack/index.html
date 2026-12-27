@@ -387,10 +387,10 @@
     inset: 0;
     z-index: 30;
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: center;
     padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
-    background: linear-gradient(180deg, rgba(18, 24, 32, 0) 0%, rgba(18, 24, 32, 0) 28%, rgba(18, 24, 32, 0.78) 58%);
+    background: linear-gradient(180deg, rgba(18, 24, 32, 0.15) 0%, rgba(18, 24, 32, 0.45) 40%, rgba(18, 24, 32, 0.78) 100%);
     pointer-events: none;
   }
   #startCard {
@@ -400,7 +400,7 @@
     border-radius: 16px;
     padding: 10px 12px 12px;
     text-align: center;
-    max-height: min(78vh, 100%);
+    max-height: min(92vh, 100%);
     overflow: auto;
     pointer-events: auto;
     touch-action: pan-y;
@@ -462,10 +462,6 @@
     background: rgba(12, 16, 22, 0.7);
   }
   #newGameAsk[hidden] { display: none !important; }
-  @media (max-height: 520px) {
-    #controlsHelp { display: none; }
-    #heroLine { display: none; }
-  }
   #startCard h1 {
     margin: 0 0 4px;
     font-size: clamp(1.8rem, 5vw, 2.6rem);
@@ -486,6 +482,32 @@
     margin: 0 auto 10px;
     max-width: 520px;
   }
+  #touchHelp {
+    display: none;
+    text-align: left;
+    font-weight: 700;
+    font-size: 0.88rem;
+    line-height: 1.35;
+    margin: 8px auto 0;
+    max-width: 420px;
+  }
+  body.touch-device #controlsHelp { display: none; }
+  body.touch-device #touchHelp { display: block; }
+  body.touch-device #heroLine { display: none; }
+  body.touch-device #helpbar { display: none !important; }
+  @media (max-height: 520px) {
+    #heroLine { display: none; }
+    #startCard { max-height: 96vh; padding: 8px 10px; }
+    #startCard h1 { font-size: 1.45rem; }
+    #objective { font-size: 0.88rem; margin-bottom: 6px; }
+    #controlsHelp { display: none; }
+    #touchHelp { display: block; font-size: 0.8rem; }
+  }
+  @media (max-width: 520px) {
+    #controlsHelp { display: none; }
+    #touchHelp { display: block; }
+    #heroLine { display: none; }
+  }
   @media (max-width: 720px) {
     #compass { left: 50%; right: auto; transform: translateX(-50%); top: 8px; min-width: 108px; padding: 4px 8px; }
     #titleChip { max-width: 42vw; font-size: 0.95rem; padding: 4px 8px; }
@@ -499,6 +521,9 @@
       left: 50%;
       transform: translateX(-50%);
       max-width: min(240px, 70vw);
+    }
+    body.gta-live.touch-device #prompt {
+      top: calc(114px + env(safe-area-inset-top));
     }
     #helpbar { display: none; }
     #minimapWrap { width: 112px; height: 112px; top: 52px; right: 8px; left: auto; bottom: auto; }
@@ -609,7 +634,7 @@
   }
   #mapBar h2 { margin: 0; color: #f3d36b; letter-spacing: 0.08em; font-size: 1.4rem; }
   #mapHint { margin: 0; font-weight: 700; color: #d7deea; font-size: 0.92rem; }
-  #cityMap { flex: 1; width: 100%; min-height: 0; background: #12161c; touch-action: none; }
+  #cityMap { flex: 1 1 0; width: 100%; height: 0; min-height: 240px; background: #12161c; touch-action: none; }
   #mapBack, #mapBtn {
     appearance: none;
     cursor: pointer;
@@ -699,6 +724,11 @@
     bottom: auto !important;
     top: calc(96px + env(safe-area-inset-top)) !important;
   }
+  body.gta-live.touch-device #gtaAbility {
+    left: 10px !important;
+    top: calc(52px + env(safe-area-inset-top)) !important;
+    max-width: 150px;
+  }
   body.gta-live #pauseBtn {
     top: calc(64px + env(safe-area-inset-top)) !important;
     right: calc(16px + env(safe-area-inset-right)) !important;
@@ -716,23 +746,62 @@
     top: auto;
     bottom: calc(8px + env(safe-area-inset-bottom));
     right: calc(6px + env(safe-area-inset-right));
-    width: min(196px, 46vw);
-    max-height: calc(100% - 120px);
+    width: min(168px, 42vw);
+    max-height: calc(100% - 88px);
     overflow: auto;
     align-content: end;
     touch-action: pan-y;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 5px;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
   }
-  body.gta-live.touch-device .tbtn { min-height: 40px; font-size: 0.72rem; padding: 4px; }
+  body.gta-live.touch-device .tbtn { min-height: 44px; font-size: 0.78rem; padding: 4px; }
   body.gta-live.touch-device #minimapWrap,
   body.touch-device #minimapWrap {
-    width: 92px;
-    height: 92px;
+    width: 72px;
+    height: 72px;
     top: auto;
     bottom: calc(118px + env(safe-area-inset-bottom));
     left: 8px;
     right: auto;
+  }
+  body.gta-live #missionChip {
+    left: 50%;
+    top: calc(52px + env(safe-area-inset-top));
+    transform: translateX(-50%);
+    max-width: min(420px, 62vw);
+    font-size: 0.78rem;
+  }
+  body.gta-live.touch-device #missionChip {
+    top: calc(78px + env(safe-area-inset-top));
+    max-width: min(280px, 42vw);
+    font-size: 0.7rem;
+  }
+  body.gta-live.touch-device #gtaAbility { display: none !important; }
+  body.gta-live.touch-device .extra-touch { display: none !important; }
+  body.gta-live.touch-device.touch-more .extra-touch { display: block !important; }
+  body.gta-live.touch-device.on-foot .car-only.extra-touch,
+  body.gta-live.touch-device.in-car .foot-only.extra-touch,
+  body.gta-live.touch-device.on-bike .foot-only.extra-touch { display: none !important; }
+  #touchMore {
+    display: none;
+  }
+  body.gta-live.touch-device #touchMore {
+    display: block;
+    position: fixed;
+    right: calc(6px + env(safe-area-inset-right));
+    bottom: calc(214px + env(safe-area-inset-bottom));
+    top: auto;
+    z-index: 28;
+    min-height: 40px;
+    min-width: 64px;
+  }
+  body.gta-live.touch-device.portrait #touchButtons {
+    width: min(200px, 54vw);
+    grid-template-columns: 1fr 1fr;
+  }
+  body.gta-live.touch-device.portrait #stickBase {
+    width: 108px;
+    height: 108px;
   }
   body.gta-live.touch-device #stickBase {
     left: calc(12px + env(safe-area-inset-left)) !important;
@@ -809,6 +878,7 @@
 <div id="touchUi">
   <div id="lookCatcher" data-zone="look"></div>
   <div id="stickZone" data-zone="stick"><div id="stickBase"><div id="stickNub"></div></div></div>
+  <button type="button" class="tbtn" id="touchMore">MORE</button>
   <div id="touchButtons">
     <button type="button" class="tbtn" id="btnJump" data-touch="jump">JUMP</button>
     <button type="button" class="tbtn" id="btnPunch" data-touch="punch">PUNCH</button>
@@ -854,6 +924,12 @@
       </select>
     </label>
     <div id="todChip">Golden sunset</div>
+    <div id="touchHelp">
+      <div>Left stick walks or drives. Right side looks.</div>
+      <div>On foot: JUMP, USE, RIDE, AIM, FIRE. MORE shows the rest.</div>
+      <div>On a bike or in a car: GAS, BRAKE, LEFT, RIGHT, EXIT. JUMP hops the BMX.</div>
+      <div>Pause opens the map. Ride out starts on Grove Street.</div>
+    </div>
     <div id="controlsHelp">
       <div>W A S D — move. Hold Shift to sprint, tap it to jog</div>
       <div>Mouse — look. Right mouse aims, left fires</div>
@@ -1821,6 +1897,18 @@
     return tmin < 0 ? 0 : tmin;
   }
 
+  function cameraInsideBuilding(x, y, z) {
+    var i;
+    for (i = 0; i < city.buildings.length; i++) {
+      var bounds = buildingBounds(city.buildings[i]);
+      if (!bounds) continue;
+      if (x > bounds.minX - 0.2 && x < bounds.maxX + 0.2 &&
+          y > bounds.minY - 0.2 && y < bounds.maxY + 0.2 &&
+          z > bounds.minZ - 0.2 && z < bounds.maxZ + 0.2) return true;
+    }
+    return false;
+  }
+
   function clampCamera(eye, pos) {
     var dx = pos.x - eye.x;
     var dy = pos.y - eye.y;
@@ -2626,8 +2714,10 @@
     }
     var radioBtn = document.getElementById('btnRadio');
     if (radioBtn) radioBtn.hidden = !(touchDevice && activeCar);
-    if (mounted && activeCar) promptEl.textContent = window.CityLife.radioName() + (tip ? ' · ' + tip : ' · F exits · Q radio');
-    else if (mounted) promptEl.textContent = 'W accelerates. S brakes. A and D steer. F gets off.';
+    if (mounted && activeCar) promptEl.textContent = window.CityLife.radioName() + (tip ? ' · ' + tip : (touchDevice ? ' · EXIT · RADIO' : ' · F exits · Q radio'));
+    else if (mounted) promptEl.textContent = touchDevice
+      ? (activeCar ? 'GAS drives. BRAKE stops. EXIT gets out.' : 'GAS rides. JUMP hops. EXIT gets off.')
+      : 'W accelerates. S brakes. A and D steer. F gets off.';
     else if (openCar) promptEl.textContent = 'Press F to get in';
     else if (station) promptEl.textContent = (touchDevice ? 'Tap USE — ' : 'Press E — ') + station.label;
     else if (tip) promptEl.textContent = tip;
@@ -2642,10 +2732,22 @@
   }
 
   function snapPlayCamera() {
-    var dist = mounted ? (activeCar ? 7.6 : 9.2) : 5.6;
+    var room = currentRoom();
+    var dist = mounted ? (activeCar ? 7.6 : 9.2) : (room ? 2.6 : 5.6);
     var fx = Math.sin(player.yaw);
     var fz = Math.cos(player.yaw);
-    camPos.set(player.position.x - fx * dist, player.position.y + (mounted ? (activeCar ? 3.4 : 4.4) : 2.8), player.position.z - fz * dist + (mounted && !activeCar ? 2.6 : 0));
+    var camY = player.position.y + (mounted ? (activeCar ? 3.4 : 4.4) : (room ? 2.15 : 2.8));
+    camPos.set(player.position.x - fx * dist, camY, player.position.z - fz * dist + (mounted && !activeCar ? 2.6 : 0));
+    if (!room && cameraInsideBuilding(camPos.x, camPos.y, camPos.z)) {
+      camPos.set(player.position.x + fx * dist, camY, player.position.z + fz * dist);
+    }
+    if (room) {
+      if (camPos.x < room.minX + 0.55) camPos.x = room.minX + 0.55;
+      if (camPos.x > room.maxX - 0.55) camPos.x = room.maxX - 0.55;
+      if (camPos.z < room.minZ + 0.55) camPos.z = room.minZ + 0.55;
+      if (camPos.z > room.maxZ - 0.55) camPos.z = room.maxZ - 0.55;
+      if (room.ceilingY && camPos.y > room.ceilingY - 0.3) camPos.y = room.ceilingY - 0.3;
+    }
     camLook.set(player.position.x + fx * 2.2, player.position.y + 1.3, player.position.z + fz * 2.2);
     camera.position.copy(camPos);
     camera.lookAt(camLook);
@@ -2669,12 +2771,15 @@
     eye.set(player.position.x, player.position.y + 1.45, player.position.z);
     desired.set(player.position.x - fx * dist, player.position.y + (mounted ? (activeCar ? 3.4 : 4.4) : (indoors ? 1.65 : 2.8)), player.position.z - fz * dist + (mounted && !activeCar ? 2.6 : 0));
     look.set(player.position.x + fx * 2.2, player.position.y + 1.3, player.position.z + fz * 2.2);
-    clampCamera(eye, desired);
+    if (!indoors && cameraInsideBuilding(desired.x, desired.y, desired.z)) {
+      desired.set(player.position.x + fx * dist, player.position.y + 2.8, player.position.z + fz * dist);
+    }
+    if (!indoors) clampCamera(eye, desired);
     if (desired.y < 0.6) desired.y = 0.6;
     if (indoors && room.ceilingY) {
-      var inset = 0.42;
+      var inset = 0.55;
       var top = room.ceilingY - 0.3;
-      if (desired.y > top) desired.y = top;
+      desired.y = Math.min(top, player.position.y + 2.15);
       if (desired.x < room.minX + inset) desired.x = room.minX + inset;
       if (desired.x > room.maxX - inset) desired.x = room.maxX - inset;
       if (desired.z < room.minZ + inset) desired.z = room.minZ + inset;
@@ -3302,7 +3407,7 @@
       var nade = codeDown(foot('grenade'), bag) || touchOn(foot('grenade'), heldTouch) || !!(snap.now[6] && snap.now[14]);
       var nadeRec = holdClock.nade || { was: false };
       out.grenadeHold = nade;
-      out.grenade = (nadeRec.was && !nade) || !!hitBag.KeyG || !!edgeTouch['gta-grenade'];
+      out.grenade = !!hitBag.KeyG || !!edgeTouch['gta-grenade'];
       nadeRec.was = nade;
       holdClock.nade = nadeRec;
       var flashPad = aimFoot && snap.edge[15];
@@ -3321,6 +3426,7 @@
       out.fire = !!((mouseBag.left && mouseBag.aim) || (snap.now[4] && snap.now[5]) || touchOn(car('fire'), heldTouch));
       out.weaponNext = !!snap.edge[2] || touchOn(car('weaponNext'), edgeTouch);
       out.weaponPrev = touchOn(car('weaponPrev'), edgeTouch);
+      out.sprint = codeDown(foot('sprint'), bag) || !!snap.now[0] || touchOn(foot('sprint'), heldTouch);
       if (ctx.mode === 'bike') {
         out.jump = codeDown(foot('jump'), hitBag) || !!snap.edge[2] || touchOn(foot('jump'), edgeTouch);
       }
@@ -3358,6 +3464,10 @@
         var label = short[item.action] || (action && action.label) || item.action;
         if (item.id === 'gta-exit') label = 'EXIT';
         btn.textContent = label;
+        var keep = {
+          jump: 1, enterExit: 1, aim: 1, fire: 1, throttle: 1, brake: 1, lowriderHop: 1
+        };
+        if (!keep[item.action] && item.id !== 'gta-exit' && item.id !== 'gta-use') btn.classList.add('extra-touch');
         box.appendChild(btn);
       }
     }
@@ -3387,6 +3497,14 @@
       use.setAttribute('data-touch', 'gta-use');
       use.textContent = 'USE';
       box.appendChild(use);
+    }
+    var more = document.getElementById('touchMore');
+    if (more && !more.getAttribute('data-bound')) {
+      more.setAttribute('data-bound', '1');
+      more.addEventListener('click', function () {
+        document.body.classList.toggle('touch-more');
+        more.textContent = document.body.classList.contains('touch-more') ? 'LESS' : 'MORE';
+      });
     }
   }
   var radioWas = false;
@@ -3598,6 +3716,7 @@
       return;
     }
     if (wasted) {
+      window.CityLife.step(dt, lifeApi());
       if (gp.jump || gp.use || hit('Enter')) respawnJJ();
       if (hpTextEl) hpTextEl.textContent = String(playerHp);
       if (hpFillEl) hpFillEl.style.width = ((playerHp / maxHp) * 100) + '%';
@@ -3921,6 +4040,10 @@
     poseHero(dt, Math.abs(moveX) + Math.abs(moveZ) > 0.05, !player.grounded && !mounted);
     fadeWalls(world.safeWalls);
     if (world.shop) fadeWalls(world.shop.walls);
+    if (world.rooms) {
+      var ri;
+      for (ri = 0; ri < world.rooms.length; ri++) if (world.rooms[ri].walls) fadeWalls(world.rooms[ri].walls);
+    }
     var ti;
     var traffic = world.traffic || [];
     for (ti = 0; ti < traffic.length; ti++) {
@@ -3983,14 +4106,7 @@
       camPos.set(crewFrame.camera.position.x, crewFrame.camera.position.y, crewFrame.camera.position.z);
       camLook.set(crewFrame.camera.lookAt.x, crewFrame.camera.lookAt.y, crewFrame.camera.lookAt.z);
     }
-    if (crewFrame && crewFrame.arrived) {
-      var fxA = Math.sin(player.yaw);
-      var fzA = Math.cos(player.yaw);
-      camPos.set(player.position.x - fxA * 5.6, player.position.y + 2.8, player.position.z - fzA * 5.6);
-      camLook.set(player.position.x + fxA * 2.2, player.position.y + 1.3, player.position.z + fzA * 2.2);
-      camera.position.copy(camPos);
-      camera.lookAt(camLook);
-    }
+    if (crewFrame && crewFrame.arrived) snapPlayCamera();
     jack.visible = !(firstPerson && !window.GtaCharacters.switching());
     if (crouchOn && !mounted) jack.scale.set(1.48, 1.05, 1.48);
     else if (!mounted) jack.scale.setScalar(1.48);
@@ -4102,10 +4218,44 @@
     hurtBoss: function () {
       return window.CityLife.damageFromShot(function () { return true; });
     },
+    shootAt: function (x, z) {
+      return window.CityLife.damageFromShot(function (ex, ez) {
+        var dx = ex - x;
+        var dz = ez - z;
+        return dx * dx + dz * dz < 6.5;
+      });
+    },
     bossHp: function () {
       return window.CityLife.bossHp ? window.CityLife.bossHp() : null;
     },
-    mission: function () { return window.CityLife.missionInfo ? window.CityLife.missionInfo() : null; }
+    mission: function () { return window.CityLife.missionInfo ? window.CityLife.missionInfo() : null; },
+    foes: function () { return window.CityLife.foes ? window.CityLife.foes() : []; },
+    cars: function () { return window.CityLife.carList ? window.CityLife.carList() : []; },
+    enterNear: function () { return tryEnterCar(); },
+    warpCar: function (x, z, yaw) {
+      if (!activeCar) return false;
+      activeCar.group.position.x = x;
+      activeCar.group.position.z = z;
+      if (yaw != null) activeCar.group.rotation.y = yaw;
+      player.position.set(x, world.floor.y, z);
+      if (yaw != null) player.yaw = yaw;
+      snapPlayCamera();
+      return true;
+    },
+    heal: function () { playerHp = maxHp; armor = Math.max(armor, 50); },
+    hurt: function (n) { hurtPlayer(n || 40); },
+    nades: function () { return grenadeCount; },
+    stations: function () {
+      return (world.stations || []).map(function (st) {
+        return { kind: st.kind, x: st.x, z: st.z, label: st.label };
+      });
+    },
+    useNow: function () {
+      var dropTip = window.Drop1Play && window.Drop1Play.prompt(player.position.x, player.position.z);
+      if (dropTip && window.Drop1Play.use(player.position.x, player.position.z, { popup: popup })) return dropTip;
+      if (window.CityLife.serviceUse(player.position, null, lifeApi())) return true;
+      return useStation(nearestStation());
+    }
   };
   document.body.classList.add('gta-live');
   markHeroUi();
@@ -4123,7 +4273,7 @@
     document.body.classList.toggle('playing', !!playing);
     document.body.classList.toggle('wasted-now', !!wasted);
     window.__crimeDriving = !!(mounted && activeCar);
-    if (window.Drop1Look) window.Drop1Look.step(Math.min(dt, 0.05));
+    if (window.Drop1Look) window.Drop1Look.step(Math.min(dt, 0.05), player.position);
     if (window.Drop1Play && playing && !paused) {
       window.Drop1Play.step(Math.min(dt, 0.05), {
         x: player.position.x,

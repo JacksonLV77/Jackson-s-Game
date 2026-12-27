@@ -435,9 +435,14 @@
       '.gta-map canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }',
       '.gta-wheel { position: absolute; inset: 0; pointer-events: auto; touch-action: none; }',
       '.gta-wheel canvas { width: 100%; height: 100%; display: block; }',
-      '@media (max-width: 720px) {',
-      '  .gta-stack { width: 124px; }',
-      '  .gta-wanted { font-size: 1.35rem; }',
+      '@media (max-width: 900px) {',
+      '  .gta-stack { width: 78px; left: calc(8px + env(safe-area-inset-left)); bottom: calc(118px + env(safe-area-inset-bottom)); }',
+      '  .gta-wanted { font-size: 1.15rem; }',
+      '  .gta-money { font-size: 1.15rem; }',
+      '  .gta-left { top: calc(8px + env(safe-area-inset-top)); }',
+      '}',
+      '@media (max-height: 520px) {',
+      '  .gta-stack { width: 70px; bottom: calc(108px + env(safe-area-inset-bottom)); }',
       '}'
     ].join('\n');
     document.head.appendChild(styleEl);

@@ -533,7 +533,6 @@
     var pay = def.pay + save.crewRank * 150;
     save.money += pay;
     if (api && api.popup) api.popup(def.giver + ': clean. +$' + pay, '#3ddc6a');
-    writeSave();
     mission = null;
     markerArmed = false;
     hideEnemies();
@@ -542,7 +541,6 @@
       save.boss = true;
       save.turf = true;
       save.money += 8000;
-      writeSave();
       save.garage.push({ type: 'super', color: 0x6a2ca8 });
       showTurf();
       party = true;
@@ -553,6 +551,7 @@
       placeMarker();
       setChip(missionDef() ? 'Next job is on the map' : 'Turf is quiet');
     }
+    writeSave();
     syncCash();
   }
 
@@ -1276,7 +1275,48 @@
     },
     missionInfo: function () {
       if (!mission) return null;
-      return { kind: mission.def.kind, kills: mission.kills, time: mission.time, giver: mission.def.giver, line: mission.def.line };
+      return {
+        kind: mission.def.kind,
+        kills: mission.kills,
+        time: mission.time,
+        giver: mission.def.giver,
+        line: mission.def.line,
+        gate: mission.gate,
+        gates: mission.gates || null,
+        carId: mission.carId,
+        door: mission.door || null,
+        count: mission.def.count || 0
+      };
+    },
+    foes: function () {
+      var out = [];
+      var i;
+      for (i = 0; i < enemies.length; i++) {
+        if (!enemies[i].shown || enemies[i].hp <= 0) continue;
+        out.push({
+          x: enemies[i].group.position.x,
+          z: enemies[i].group.position.z,
+          hp: enemies[i].hp,
+          boss: !!enemies[i].boss
+        });
+      }
+      return out;
+    },
+    carList: function () {
+      var list = allCars();
+      var out = [];
+      var i;
+      for (i = 0; i < list.length; i++) {
+        if (!list[i].group || list[i].dead) continue;
+        out.push({
+          id: list[i].id,
+          type: list[i].type,
+          x: list[i].group.position.x,
+          z: list[i].group.position.z,
+          yaw: list[i].group.rotation.y
+        });
+      }
+      return out;
     },
     payIn: function (n) {
       save.money += n;
