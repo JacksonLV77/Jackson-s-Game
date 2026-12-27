@@ -74,40 +74,82 @@
     return spots;
   }
 
+  var DISTRICT_FILL = {
+    beach: '#d9c39a', hills: '#3d8f4a', grove: '#7ea36e', downtown: '#6d675f',
+    strip: '#c4a574', industrial: '#5c5c62', harbor: '#4a6a78', neighborhood: '#8d877c'
+  };
+
+  function paintRoads(g, project, thick, lane) {
+    var i;
+    g.lineCap = 'butt';
+    g.strokeStyle = '#2a3038';
+    g.lineWidth = thick;
+    for (i = 0; i <= N; i++) {
+      var hz = project(roadX(0), roadZ(i));
+      var he = project(roadX(N), roadZ(i));
+      g.beginPath();
+      g.moveTo(hz.x, hz.y);
+      g.lineTo(he.x, he.y);
+      g.stroke();
+      var vx = project(roadX(i), roadZ(N));
+      var vb = project(roadX(i), roadZ(0));
+      g.beginPath();
+      g.moveTo(vx.x, vx.y);
+      g.lineTo(vb.x, vb.y);
+      g.stroke();
+    }
+    if (!lane) return;
+    g.strokeStyle = 'rgba(243, 211, 107, 0.55)';
+    g.lineWidth = Math.max(1, thick * 0.12);
+    g.setLineDash([Math.max(4, thick * 0.7), Math.max(3, thick * 0.45)]);
+    for (i = 0; i <= N; i++) {
+      var hz2 = project(roadX(0), roadZ(i));
+      var he2 = project(roadX(N), roadZ(i));
+      g.beginPath();
+      g.moveTo(hz2.x, hz2.y);
+      g.lineTo(he2.x, he2.y);
+      g.stroke();
+      var vx2 = project(roadX(i), roadZ(N));
+      var vb2 = project(roadX(i), roadZ(0));
+      g.beginPath();
+      g.moveTo(vx2.x, vx2.y);
+      g.lineTo(vb2.x, vb2.y);
+      g.stroke();
+    }
+    g.setLineDash([]);
+  }
+
   function paintBase(g) {
     var w = base.width;
     var h = base.height;
-    g.fillStyle = '#2a3038';
+    g.fillStyle = '#243028';
     g.fillRect(0, 0, w, h);
-    var tint = {
-      beach: '#d9c39a', hills: '#3d8f4a', grove: '#8faf86', downtown: '#6a625c',
-      strip: '#c4a574', industrial: '#5c5c62', harbor: '#4a6a78', neighborhood: '#8d877c'
-    };
     var i;
     for (i = 0; i < blocks.length; i++) {
       var block = blocks[i];
-      var a = worldToBase(block.x - block.w / 2, block.z + block.d / 2, w, h);
-      var c = worldToBase(block.x + block.w / 2, block.z - block.d / 2, w, h);
-      g.fillStyle = block.color || tint[block.district] || '#8d877c';
-      g.fillRect(Math.min(a.x, c.x), Math.min(a.y, c.y), Math.abs(c.x - a.x), Math.abs(c.y - a.y));
+      var a = worldToBase(block.x - CELL / 2, block.z + CELL / 2, w, h);
+      var c = worldToBase(block.x + CELL / 2, block.z - CELL / 2, w, h);
+      var x = Math.min(a.x, c.x);
+      var y = Math.min(a.y, c.y);
+      var bw = Math.abs(c.x - a.x);
+      var bh = Math.abs(c.y - a.y);
+      g.fillStyle = DISTRICT_FILL[block.district] || '#8d877c';
+      g.fillRect(x, y, bw + 0.6, bh + 0.6);
     }
-    g.fillStyle = '#1c2228';
-    if (graph && graph.nodes.length) {
-      for (i = 0; i < graph.nodes.length; i++) {
-        var node = graph.nodes[i];
-        var ra = worldToBase(node.x - 8, node.z + 8, w, h);
-        var rb = worldToBase(node.x + 8, node.z - 8, w, h);
-        g.fillRect(Math.min(ra.x, rb.x), Math.min(ra.y, rb.y), Math.abs(rb.x - ra.x), Math.abs(rb.y - ra.y));
-      }
-    } else for (i = 0; i <= N; i++) {
-      var hz = worldToBase(roadX(0), roadZ(i), w, h);
-      var he = worldToBase(roadX(N), roadZ(i), w, h);
-      var thick = Math.max(3, Math.abs(worldToBase(0, 0, w, h).y - worldToBase(0, 6, w, h).y));
-      g.fillRect(Math.min(hz.x, he.x), hz.y - thick / 2, Math.abs(he.x - hz.x), thick);
-      var vx = worldToBase(roadX(i), roadZ(N), w, h);
-      var vb = worldToBase(roadX(i), roadZ(0), w, h);
-      g.fillRect(vx.x - thick / 2, Math.min(vx.y, vb.y), thick, Math.abs(vb.y - vx.y));
+    for (i = 0; i < blocks.length; i++) {
+      var lot = blocks[i];
+      var la = worldToBase(lot.x - lot.w / 2, lot.z + lot.d / 2, w, h);
+      var lc = worldToBase(lot.x + lot.w / 2, lot.z - lot.d / 2, w, h);
+      var lx = Math.min(la.x, lc.x);
+      var ly = Math.min(la.y, lc.y);
+      var lw = Math.abs(lc.x - la.x);
+      var lh = Math.abs(lc.y - la.y);
+      g.fillStyle = 'rgba(28, 34, 40, 0.22)';
+      g.fillRect(lx + lw * 0.16, ly + lh * 0.16, lw * 0.3, lh * 0.28);
+      g.fillRect(lx + lw * 0.54, ly + lh * 0.2, lw * 0.28, lh * 0.3);
+      g.fillRect(lx + lw * 0.22, ly + lh * 0.56, lw * 0.52, lh * 0.24);
     }
+    paintRoads(g, function (x, z) { return worldToBase(x, z, w, h); }, Math.max(4, Math.abs(worldToBase(0, 0, w, h).y - worldToBase(0, 5.4, w, h).y)), true);
   }
 
   function worldToBase(x, z, w, h) {
@@ -119,7 +161,7 @@
   }
 
   function fullLayout(w, h) {
-    var pad = Math.round(Math.min(w, h) * 0.06);
+    var pad = Math.round(Math.min(w, h) * 0.03);
     var spanX = bounds.maxX - bounds.minX;
     var spanZ = bounds.maxZ - bounds.minZ;
     var scale = Math.min((w - pad * 2) / spanX, (h - pad * 2) / spanZ);
@@ -142,10 +184,13 @@
     var u = ((clientX - rect.left) / Math.max(1, rect.width)) * canvas.width;
     var v = ((clientY - rect.top) / Math.max(1, rect.height)) * canvas.height;
     var layout = fullLayout(canvas.width, canvas.height);
-    return {
-      x: bounds.maxX - (u - layout.ox) / layout.scale,
-      z: bounds.maxZ - (v - layout.oy) / layout.scale
-    };
+    var x = bounds.maxX - (u - layout.ox) / layout.scale;
+    var z = bounds.maxZ - (v - layout.oy) / layout.scale;
+    if (x < bounds.minX) x = bounds.minX;
+    if (x > bounds.maxX) x = bounds.maxX;
+    if (z < bounds.minZ) z = bounds.minZ;
+    if (z > bounds.maxZ) z = bounds.maxZ;
+    return { x: x, z: z };
   }
 
   function nearestOnSegment(px, pz, ax, az, bx, bz) {
@@ -668,6 +713,17 @@
       spanX * scale,
       spanZ * scale
     );
+    if (window.Drop1Play && window.Drop1Play.mapTint) {
+      var ri;
+      for (ri = 0; ri < blocks.length; ri++) {
+        var rtint = window.Drop1Play.mapTint(blocks[ri].district, blocks[ri]);
+        if (!rtint) continue;
+        var ra = project(blocks[ri].x - CELL / 2, blocks[ri].z + CELL / 2);
+        var rc = project(blocks[ri].x + CELL / 2, blocks[ri].z - CELL / 2);
+        g.fillStyle = rtint.replace('0.72', '0.38').replace('0.62', '0.32');
+        g.fillRect(Math.min(ra.x, rc.x), Math.min(ra.y, rc.y), Math.abs(rc.x - ra.x) + 1, Math.abs(rc.y - ra.y) + 1);
+      }
+    }
     drawRoute(g, pts, project, 4);
     drawIcons(g, icons, project, 7, radius - 12, now);
     var north = project(px, pz + 200);
@@ -716,20 +772,64 @@
     var spanZ = bounds.maxZ - bounds.minZ;
     g.drawImage(base, layout.ox, layout.oy, spanX * layout.scale, spanZ * layout.scale);
     function project(x, z) { return fullPoint(layout, x, z); }
-    drawRoute(g, pts, project, Math.max(4, layout.scale * 5));
     var i;
+    if (window.Drop1Play && window.Drop1Play.mapTint) {
+      var di;
+      for (di = 0; di < blocks.length; di++) {
+        var tint = window.Drop1Play.mapTint(blocks[di].district, blocks[di]);
+        if (!tint) continue;
+        var a2 = project(blocks[di].x - CELL / 2, blocks[di].z + CELL / 2);
+        var c2 = project(blocks[di].x + CELL / 2, blocks[di].z - CELL / 2);
+        g.fillStyle = tint.replace('0.72', '0.42').replace('0.62', '0.36');
+        g.fillRect(Math.min(a2.x, c2.x), Math.min(a2.y, c2.y), Math.abs(c2.x - a2.x) + 1, Math.abs(c2.y - a2.y) + 1);
+      }
+    }
+    paintRoads(g, project, Math.max(4, layout.scale * 5.2), true);
+    drawRoute(g, pts, project, Math.max(4, layout.scale * 5));
+    var iconSize = Math.max(7, layout.scale * 5.2);
+    var kept = [];
+    var taken = [];
+    var rank = { mission: 0, player: 1, waypoint: 2, crew: 3, safe: 4, house: 5 };
+    var sorted = icons.slice().sort(function (a, b) {
+      return (rank[a.kind] == null ? 9 : rank[a.kind]) - (rank[b.kind] == null ? 9 : rank[b.kind]);
+    });
+    for (i = 0; i < sorted.length; i++) {
+      var ip = project(sorted[i].x, sorted[i].z);
+      var clash = false;
+      var t;
+      for (t = 0; t < taken.length; t++) {
+        if (Math.abs(taken[t].x - ip.x) < iconSize * 3.2 && Math.abs(taken[t].y - ip.y) < iconSize * 3.2) clash = true;
+      }
+      if (clash && sorted[i].kind !== 'mission' && sorted[i].kind !== 'player') continue;
+      kept.push(sorted[i]);
+      taken.push(ip);
+    }
+    drawIcons(g, kept, project, iconSize, 0, now, false);
     g.font = '700 ' + Math.round(Math.max(13, layout.scale * 11)) + 'px sans-serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
+    var placed = [];
     for (i = 0; i < labels.length; i++) {
       var lp = project(labels[i].x, labels[i].z);
+      var bump = 0;
+      var hit;
+      do {
+        hit = false;
+        for (var p = 0; p < placed.length; p++) {
+          if (Math.abs(placed[p].x - lp.x) < 70 && Math.abs(placed[p].y - (lp.y + bump)) < 18) hit = true;
+        }
+        for (t = 0; t < taken.length; t++) {
+          if (Math.abs(taken[t].x - lp.x) < 28 && Math.abs(taken[t].y - (lp.y + bump)) < 18) hit = true;
+        }
+        if (hit) bump += 16;
+      } while (hit && bump < 64);
+      placed.push({ x: lp.x, y: lp.y + bump });
       g.lineWidth = 4;
       g.strokeStyle = 'rgba(18, 22, 28, 0.85)';
-      g.strokeText(labels[i].name, lp.x, lp.y);
+      g.strokeText(labels[i].name, lp.x, lp.y + bump);
       g.fillStyle = '#f4f1ea';
-      g.fillText(labels[i].name, lp.x, lp.y);
+      g.fillText(labels[i].name, lp.x, lp.y + bump);
     }
-    drawIcons(g, icons, project, Math.max(8, layout.scale * 7), 0, now, true);
     var c = project(cursor.x, cursor.z);
     g.strokeStyle = '#f4f1ea';
     g.lineWidth = 2;

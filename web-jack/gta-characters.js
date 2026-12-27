@@ -548,7 +548,10 @@
       var ch = chars[activeId];
       hudEl.style.borderColor = ch.color;
       hudEl.className = abilityOn ? 'hot' : '';
-      if (hudNameEl) hudNameEl.textContent = ch.abilityName + ' ' + Math.round(ch.meter * 100) + '%';
+      var drivingNow = !!(window.Drop1Play && window.Drop1Play.driving && window.Drop1Play.driving());
+      var label = ch.abilityName;
+      if (ch.id === 'jj' && !drivingNow) label = 'Ability ready in a car';
+      if (hudNameEl) hudNameEl.textContent = label + ' ' + Math.round(ch.meter * 100) + '%';
       if (hudFillEl) {
         hudFillEl.style.width = (ch.meter * 100) + '%';
         hudFillEl.style.background = ch.color;
@@ -685,7 +688,7 @@
 
   function get(id) { return pub(id); }
 
-  function active() { return activeId; }
+  function active() { return 'jj'; }
 
   function spot(id) {
     var ch = chars[id];
@@ -713,12 +716,7 @@
   }
 
   function open() {
-    if (zoom) return false;
-    wheelOpen = true;
-    focusId = activeId;
-    showWheel(true);
-    paint();
-    return true;
+    return false;
   }
 
   function close() {
@@ -745,31 +743,13 @@
   }
 
   function confirm() {
-    if (focusId === activeId) {
-      close();
-      return false;
-    }
-    return pick(focusId);
+    close();
+    return false;
   }
 
   function pick(id, fromSpot) {
-    if (zoom || !chars[id]) return false;
-    if (id === activeId) {
-      close();
-      return false;
-    }
-    if (fromSpot) noteSpot(activeId, fromSpot);
-    zoom = {
-      fromId: activeId,
-      toId: id,
-      from: copySpot(chars[activeId].spot),
-      to: copySpot(chars[id].spot),
-      phase: 'out',
-      t: 0,
-      handed: false
-    };
     close();
-    return true;
+    return false;
   }
 
   function hold(on) { latch = !!on; }

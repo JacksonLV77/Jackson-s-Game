@@ -152,6 +152,9 @@
       guns.push(mesh);
     }
     pegs[id] = guns;
+    var lamp = new T.PointLight(0xffe6c4, 1.5, 14, 1.4);
+    lamp.position.set(props.counter.x, 2.6, props.counter.z);
+    scene.add(lamp);
     var clerk = new T.Group();
     addBox(clerk, 0.5, 0.7, 0.28, props.clerk.skin, 0, 1.45, 0);
     addBox(clerk, 0.58, 0.7, 0.32, props.clerk.vest, 0, 0.85, 0);
@@ -177,6 +180,9 @@
       clerk.position.set(spot.registerX, 0.22, spot.registerZ);
       clerk.rotation.y = spot.registerYaw;
       scene.add(clerk);
+      var clerkLamp = new T.PointLight(0xffe2b8, 1.55, 11, 1.45);
+      clerkLamp.position.set(spot.registerX, 2.55, spot.registerZ);
+      scene.add(clerkLamp);
       var customer = null;
       var watched = spot.kind === 'bank' || spot.kind === 'jewelry' || i % 2 === 0;
       if (watched) {
@@ -282,7 +288,16 @@
   }
 
   function atDoor(x, z) {
-    return !!(window.GunStore && window.GunStore.nearest(x, z));
+    if (window.GunStore && window.GunStore.nearest(x, z)) return true;
+    if (!window.GunStore) return false;
+    var spots = window.GunStore.spots();
+    var i;
+    for (i = 0; i < spots.length; i++) {
+      var room = window.GunStore.get(spots[i].id);
+      room = room && room.room;
+      if (room && x > room.minX && x < room.maxX && z > room.minZ && z < room.maxZ) return true;
+    }
+    return false;
   }
 
   function confirm(x, z) {
@@ -291,6 +306,18 @@
     if (menu && menu.locked) return { ok: false, reason: 'locked' };
     if (!menu) {
       var door = window.GunStore.nearest(x, z);
+      if (!door) {
+        var spots = window.GunStore.spots();
+        var si;
+        for (si = 0; si < spots.length; si++) {
+          var got = window.GunStore.get(spots[si].id);
+          var room = got && got.room;
+          if (room && x > room.minX && x < room.maxX && z > room.minZ && z < room.maxZ) {
+            door = spots[si];
+            break;
+          }
+        }
+      }
       if (!door) return null;
       window.GunStore.open(door.id);
       paintMenu();
@@ -327,7 +354,8 @@
     var id = storeAt(x, z);
     if (!id) return false;
     var menu = window.GunStore.menu();
-    if (!menu || menu.storeId !== id) window.GunStore.open(id);
+    if (!menu) return false;
+    if (menu.storeId !== id) return false;
     window.GunStore.aim(true);
     shotClock = 0.45;
     paintMenu();
@@ -341,13 +369,29 @@
     var props = window.GunStore.props(menu.storeId);
     if (!props || !props.gunWall.pegs[menu.index]) return null;
     var peg = props.gunWall.pegs[menu.index];
+    var clerk = props.clerk;
+    var store = window.GunStore.get(menu.storeId);
+    var yaw = store && store.anchor ? store.anchor.yaw : 0;
+    var fx = Math.sin(yaw);
+    var fz = Math.cos(yaw);
+    var cx = clerk ? clerk.x : props.counter.x;
+    var cz = clerk ? clerk.z : props.counter.z;
+    var camX = cx + fx * 3.05 + Math.cos(yaw) * 1.15;
+    var camZ = cz + fz * 3.05 - Math.sin(yaw) * 1.15;
+    var room = store && store.room;
+    if (room) {
+      if (camX < room.minX + 0.42) camX = room.minX + 0.42;
+      if (camX > room.maxX - 0.42) camX = room.maxX - 0.42;
+      if (camZ < room.minZ + 0.42) camZ = room.minZ + 0.42;
+      if (camZ > room.maxZ - 0.42) camZ = room.maxZ - 0.42;
+    }
     return {
-      x: props.counter.x,
-      y: props.counter.y + 1.2,
-      z: props.counter.z,
-      lookX: peg.x,
-      lookY: peg.y,
-      lookZ: peg.z
+      x: camX,
+      y: 2.68,
+      z: camZ,
+      lookX: cx,
+      lookY: 1.42,
+      lookZ: cz
     };
   }
 
@@ -461,7 +505,7 @@
     if (menu) {
       var spot = window.GunStore.get(menu.storeId);
       var room = spot && spot.room;
-      var away = dist(here.x, here.z, spot.x, spot.z) > 8 && !inside(room, here.x, here.z);
+      var away = dist(here.x, here.z, spot.x, spot.z) > 5.2 && !inside(room, here.x, here.z);
       if (away) close();
       else {
         paintMenu();
@@ -505,7 +549,9 @@
     if (!attempt || !attempt.ok) {
       robHold = null;
       var near = window.StoreRobbery.nearest(here.x, here.z, 4);
-      if (near) out.prompt = 'Aim at the clerk to rob ' + near.name + '.';
+      if (near && window.StoreRobbery.ready && !window.StoreRobbery.ready(near.id, now)) {
+        out.prompt = 'This store is empty. Come back later.';
+      } else if (near) out.prompt = 'Aim at the clerk to rob ' + near.name + '.';
       var key;
       for (key in robVis) if (robVis[key].hands) robVis[key].hands.visible = false;
       return out;

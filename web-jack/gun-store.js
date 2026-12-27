@@ -77,7 +77,7 @@
   var ORIGIN_X = 18;
   var ORIGIN_Z = -68;
   var CELL = 34;
-  var REACH2 = 20;
+  var REACH2 = 36;
   var DOOR_Z = 6.35;
   var FLOOR_Y = 0.36;
   var CEILING = 2.92;
@@ -95,13 +95,13 @@
   // Cheap wall. $50 at the pistol, $1000 at the minigun.
   // mag is a full magazine. reserve is the full spare ammo.
   var WEAPONS = [
-    { id: 'combat-pistol', name: 'Combat Pistol', category: 'pistol', price: 50, refill: 20, mag: 12, reserve: 48 },
-    { id: 'micro-smg', name: 'Micro SMG', category: 'smg', price: 150, refill: 30, mag: 16, reserve: 96 },
-    { id: 'pump-shotgun', name: 'Pump Shotgun', category: 'shotgun', price: 250, refill: 40, mag: 8, reserve: 32 },
-    { id: 'carbine', name: 'Carbine', category: 'rifle', price: 400, refill: 50, mag: 30, reserve: 90 },
-    { id: 'sniper', name: 'Sniper', category: 'sniper', price: 650, refill: 70, mag: 6, reserve: 24 },
-    { id: 'rpg', name: 'RPG', category: 'heavy', price: 850, refill: 90, mag: 1, reserve: 6 },
-    { id: 'minigun', name: 'Minigun', category: 'heavy', price: 1000, refill: 100, mag: 200, reserve: 400 }
+    { id: 'combat-pistol', name: 'Combat Pistol', category: 'pistol', price: 280, refill: 40, mag: 12, reserve: 48 },
+    { id: 'micro-smg', name: 'Micro SMG', category: 'smg', price: 640, refill: 70, mag: 16, reserve: 96 },
+    { id: 'pump-shotgun', name: 'Pump Shotgun', category: 'shotgun', price: 980, refill: 90, mag: 8, reserve: 32 },
+    { id: 'carbine', name: 'Carbine', category: 'rifle', price: 1600, refill: 120, mag: 30, reserve: 90 },
+    { id: 'sniper', name: 'Sniper', category: 'sniper', price: 2400, refill: 160, mag: 6, reserve: 24 },
+    { id: 'rpg', name: 'RPG', category: 'heavy', price: 4800, refill: 220, mag: 1, reserve: 6 },
+    { id: 'minigun', name: 'Minigun', category: 'heavy', price: 7200, refill: 280, mag: 200, reserve: 400 }
   ];
 
   // Clerk faces +Z, toward the door. The counter is between the clerk and the door.
@@ -774,6 +774,12 @@
     aim: aim,
     reaction: reaction,
     owned: owned,
+    grant: function (id) {
+      var w = findWeapon(id);
+      if (!w) return false;
+      fillWeapon(w);
+      return true;
+    },
     ammo: ammo,
     noteAmmo: noteAmmo,
     slots: slots,

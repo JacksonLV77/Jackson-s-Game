@@ -12,12 +12,12 @@
   var useExtra = false;
   var extraSolids = [];
   var TYPES = {
-    sports: { top: 56, hp: 70, pay: 2200, price: 9000, name: 'Sports' },
-    lowrider: { top: 36, hp: 90, pay: 2800, price: 4500, name: 'Lowrider' },
-    truck: { top: 28, hp: 140, pay: 1800, price: 3500, name: 'Truck' },
-    van: { top: 30, hp: 110, pay: 1600, price: 2200, name: 'Van' },
-    junk: { top: 24, hp: 48, pay: 450, price: 800, name: 'Junk' },
-    super: { top: 64, hp: 85, pay: 8000, price: 0, name: 'Super' }
+    sports: { top: 56, hp: 160, pay: 2200, price: 14000, name: 'Sports' },
+    lowrider: { top: 36, hp: 190, pay: 2800, price: 7200, name: 'Lowrider' },
+    truck: { top: 28, hp: 240, pay: 1800, price: 5400, name: 'Truck' },
+    van: { top: 30, hp: 210, pay: 1600, price: 3800, name: 'Van' },
+    junk: { top: 24, hp: 120, pay: 450, price: 1400, name: 'Junk' },
+    super: { top: 64, hp: 180, pay: 8000, price: 0, name: 'Super' }
   };
   var OFFER = ['junk', 'van', 'truck', 'lowrider', 'sports'];
   var GUNS = [
@@ -35,6 +35,7 @@
   var marker = null;
   var objective = null;
   var mission = null;
+  var markerArmed = true;
   var offerI = 0;
   var gunI = 0;
   var radioI = 0;
@@ -48,7 +49,7 @@
   function blank() {
     return {
       v: 1,
-      money: 250,
+      money: 40,
       mission: 0,
       boss: false,
       guns: {},
@@ -58,7 +59,11 @@
       garage: [],
       cashTaken: {},
       turf: false,
-      outfit: 0
+      outfit: 0,
+      hair: 0,
+      x: null,
+      z: null,
+      yaw: null
     };
   }
 
@@ -91,23 +96,117 @@
     return mesh;
   }
 
+  function paintMat(color) {
+    return new T.MeshPhongMaterial({ color: color, shininess: 188, specular: 0xffffff });
+  }
+
+  function addCarPart(g, w, h, d, mat, x, y, z, paint) {
+    var mesh = new T.Mesh(new T.BoxGeometry(w, h, d), mat);
+    mesh.position.set(x, y, z);
+    if (paint) mesh.userData.paint = true;
+    g.add(mesh);
+    return mesh;
+  }
+
   function makeCar(type, color, x, z, yaw) {
     var spec = {
-      sports: [1.7, 0.4, 3.35, 0.55],
-      lowrider: [1.85, 0.36, 3.9, 0.48],
+      sports: [1.72, 0.38, 3.45, 0.5],
+      lowrider: [2.02, 0.40, 4.72, 0.40],
       truck: [2.15, 0.85, 4.6, 0.9],
       van: [2.0, 0.95, 4.2, 0.95],
       junk: [1.65, 0.55, 3.2, 0.62],
-      super: [1.9, 0.36, 3.7, 0.5]
+      super: [1.92, 0.32, 3.85, 0.46]
     }[type];
     var g = new T.Group();
-    var body = meshBox(spec[0], spec[1], spec[2], color, 0, spec[3], 0);
-    body.userData.paint = true;
-    g.add(body);
-    g.add(meshBox(spec[0] * 0.8, spec[1] * 0.8, spec[2] * 0.4, 0x1c2830, 0, spec[3] + spec[1] * 0.65, -0.05));
-    var wheelGeo = new T.CylinderGeometry(0.34, 0.34, 0.2, 8);
-    var wheelMat = new T.MeshLambertMaterial({ color: 0x1a1a1a });
-    var wx = [-spec[0] * 0.5, spec[0] * 0.5];
+    var paint = paintMat(color);
+    var chrome = new T.MeshPhongMaterial({ color: 0xdde3ea, shininess: 150, specular: 0xffffff });
+    var glassMat = new T.MeshPhongMaterial({ color: type === 'lowrider' ? 0x1d4a62 : 0x1a3344, shininess: 190, specular: 0xffffff, transparent: true, opacity: type === 'lowrider' ? 0.82 : 0.78 });
+    var darkGlass = new T.MeshPhongMaterial({ color: 0x101820, shininess: 170, specular: 0xf4fbff });
+    var low = type === 'lowrider';
+    var tall = type === 'truck' || type === 'van';
+    var bodyH = low ? 0.28 : (tall ? spec[1] * 0.72 : 0.26);
+    var bodyY = low ? 0.38 : (tall ? spec[3] * 0.72 : 0.4);
+    var cabinH = low ? 0.32 : (tall ? spec[1] * 0.95 : 0.46);
+    var cabinZ = low ? -0.42 : -0.12;
+    var lampMat = new T.MeshLambertMaterial({ color: 0xfff1c2, emissive: 0xffe08a, emissiveIntensity: 0.5 });
+    var tailMat = new T.MeshLambertMaterial({ color: 0xff3344, emissive: 0xaa1122, emissiveIntensity: 0.45 });
+    if (low) {
+      var seatMat = new T.MeshLambertMaterial({ color: 0x2a1a14 });
+      addCarPart(g, spec[0] * 0.86, 0.16, spec[2] * 0.94, paint, 0, 0.30, -0.04, true);
+      addCarPart(g, spec[0] * 0.78, 0.10, spec[2] * 0.46, paint, 0, 0.42, spec[2] * 0.24, true);
+      var hood = addCarPart(g, spec[0] * 0.74, 0.06, spec[2] * 0.42, paint, 0, 0.50, spec[2] * 0.26, true);
+      hood.rotation.x = 0.08;
+      addCarPart(g, spec[0] * 0.70, 0.08, spec[2] * 0.10, paint, 0, 0.46, spec[2] * 0.46, true);
+      addCarPart(g, spec[0] * 0.82, 0.12, 0.22, paint, 0, 0.48, spec[2] * 0.02, true);
+      addCarPart(g, spec[0] * 0.80, 0.16, spec[2] * 0.20, paint, 0, 0.44, -spec[2] * 0.38, true);
+      addCarPart(g, spec[0] * 0.72, 0.05, spec[2] * 0.18, paint, 0, 0.54, -spec[2] * 0.38, true);
+      addCarPart(g, spec[0] * 0.50, 0.08, spec[2] * 0.24, seatMat, 0, 0.40, cabinZ, false);
+      addCarPart(g, spec[0] * 0.50, 0.20, 0.08, seatMat, 0, 0.48, cabinZ - spec[2] * 0.08, false);
+      addCarPart(g, spec[0] * 0.62, 0.54, spec[2] * 0.30, glassMat, 0, 0.86, cabinZ, false);
+      var roofPaint = new T.MeshPhongMaterial({ color: 0xf3efe4, shininess: 80, specular: 0xffffff });
+      addCarPart(g, spec[0] * 0.74, 0.09, spec[2] * 0.34, roofPaint, 0, 1.18, cabinZ, false);
+      addCarPart(g, spec[0] * 0.74, 0.03, spec[2] * 0.34, chrome, 0, 1.13, cabinZ, false);
+      var windshield = addCarPart(g, spec[0] * 0.58, 0.48, 0.05, glassMat, 0, 0.84, cabinZ + spec[2] * 0.17, false);
+      windshield.rotation.x = -0.58;
+      addCarPart(g, spec[0] * 0.56, 0.42, 0.05, glassMat, 0, 0.86, cabinZ - spec[2] * 0.17, false);
+      addCarPart(g, 0.07, 0.54, spec[2] * 0.30, paint, -spec[0] * 0.33, 0.86, cabinZ, true);
+      addCarPart(g, 0.07, 0.54, spec[2] * 0.30, paint, spec[0] * 0.33, 0.86, cabinZ, true);
+      addCarPart(g, 0.04, 0.04, spec[2] * 0.32, chrome, -spec[0] * 0.35, 1.12, cabinZ, false);
+      addCarPart(g, 0.04, 0.04, spec[2] * 0.32, chrome, spec[0] * 0.35, 1.12, cabinZ, false);
+      addCarPart(g, spec[0] * 1.12, 0.12, 0.20, chrome, 0, 0.22, spec[2] * 0.50, false);
+      addCarPart(g, spec[0] * 1.12, 0.12, 0.20, chrome, 0, 0.22, -spec[2] * 0.50, false);
+      addCarPart(g, spec[0] * 0.58, 0.18, 0.08, chrome, 0, 0.40, spec[2] * 0.51, false);
+      var bar;
+      for (bar = -3; bar <= 3; bar++) addCarPart(g, 0.03, 0.16, 0.04, chrome, bar * 0.1, 0.40, spec[2] * 0.54, false);
+      addCarPart(g, 0.28, 0.12, 0.07, lampMat, -spec[0] * 0.32, 0.42, spec[2] * 0.49, false);
+      addCarPart(g, 0.28, 0.12, 0.07, lampMat, spec[0] * 0.32, 0.42, spec[2] * 0.49, false);
+      addCarPart(g, 0.30, 0.10, 0.06, tailMat, -spec[0] * 0.32, 0.44, -spec[2] * 0.49, false);
+      addCarPart(g, 0.30, 0.10, 0.06, tailMat, spec[0] * 0.32, 0.44, -spec[2] * 0.49, false);
+      addCarPart(g, spec[0] * 0.98, 0.06, spec[2] * 0.80, paint, 0, 0.16, 0, true);
+      addCarPart(g, 0.05, 0.05, spec[2] * 0.88, chrome, -spec[0] * 0.46, 0.36, 0, false);
+      addCarPart(g, 0.05, 0.05, spec[2] * 0.88, chrome, spec[0] * 0.46, 0.36, 0, false);
+      var wells = [
+        [-spec[0] * 0.50, spec[2] * 0.32],
+        [spec[0] * 0.50, spec[2] * 0.32],
+        [-spec[0] * 0.50, -spec[2] * 0.32],
+        [spec[0] * 0.50, -spec[2] * 0.32]
+      ];
+      var wi;
+      for (wi = 0; wi < wells.length; wi++) {
+        var fender = new T.Mesh(new T.TorusGeometry(0.46, 0.10, 8, 18, Math.PI), paint);
+        fender.rotation.y = Math.PI / 2;
+        fender.rotation.z = wells[wi][0] < 0 ? Math.PI : 0;
+        fender.position.set(wells[wi][0], 0.44, wells[wi][1]);
+        fender.userData.paint = true;
+        g.add(fender);
+      }
+    } else {
+      addCarPart(g, spec[0] * 0.94, bodyH, spec[2] * 0.92, paint, 0, bodyY, 0, true);
+      addCarPart(g, spec[0] * 0.9, tall ? 0.22 : 0.12, spec[2] * 0.28, paint, 0, bodyY + bodyH * 0.52, spec[2] * 0.28, true);
+      addCarPart(g, spec[0] * 0.88, 0.16, spec[2] * 0.2, paint, 0, bodyY + bodyH * 0.68, -spec[2] * 0.36, true);
+      var cabin = addCarPart(g, spec[0] * 0.72, cabinH, spec[2] * 0.36, glassMat, 0, bodyY + bodyH * 0.5 + cabinH * 0.5, cabinZ, false);
+      cabin.material = tall ? darkGlass : glassMat;
+      addCarPart(g, spec[0] * 0.76, 0.05, spec[2] * 0.38, paint, 0, bodyY + bodyH * 0.5 + cabinH + 0.03, cabinZ, true);
+      var windshield = addCarPart(g, spec[0] * 0.68, cabinH * 0.78, 0.05, darkGlass, 0, bodyY + bodyH * 0.5 + cabinH * 0.46, cabinZ + spec[2] * 0.16, false);
+      windshield.rotation.x = -0.18;
+      addCarPart(g, spec[0] * 0.68, cabinH * 0.62, 0.04, darkGlass, 0, bodyY + bodyH * 0.5 + cabinH * 0.46, cabinZ - spec[2] * 0.16, false);
+      addCarPart(g, 0.07, cabinH * 0.92, spec[2] * 0.34, paint, -spec[0] * 0.38, bodyY + bodyH * 0.5 + cabinH * 0.42, -0.1, true);
+      addCarPart(g, 0.07, cabinH * 0.92, spec[2] * 0.34, paint, spec[0] * 0.38, bodyY + bodyH * 0.5 + cabinH * 0.42, -0.1, true);
+      addCarPart(g, spec[0] * 1.06, 0.1, 0.18, chrome, 0, 0.24, spec[2] * 0.5, false);
+      addCarPart(g, spec[0] * 1.06, 0.1, 0.18, chrome, 0, 0.24, -spec[2] * 0.5, false);
+      addCarPart(g, spec[0] * 0.4, 0.14, 0.06, chrome, 0, bodyY + 0.02, spec[2] * 0.48, false);
+      addCarPart(g, 0.24, 0.12, 0.08, lampMat, -spec[0] * 0.32, bodyY + 0.04, spec[2] * 0.48, false);
+      addCarPart(g, 0.24, 0.12, 0.08, lampMat, spec[0] * 0.32, bodyY + 0.04, spec[2] * 0.48, false);
+      addCarPart(g, 0.26, 0.1, 0.06, tailMat, -spec[0] * 0.32, bodyY + 0.04, -spec[2] * 0.48, false);
+      addCarPart(g, 0.26, 0.1, 0.06, tailMat, spec[0] * 0.32, bodyY + 0.04, -spec[2] * 0.48, false);
+    }
+    var wheelR = low ? 0.42 : 0.34;
+    var wheelW = low ? 0.34 : 0.22;
+    var wheelGeo = new T.CylinderGeometry(wheelR, wheelR, wheelW, 20);
+    var wheelMat = new T.MeshLambertMaterial({ color: 0x161616 });
+    var wallMat = new T.MeshLambertMaterial({ color: 0xf4f1ea });
+    var rimMat = new T.MeshPhongMaterial({ color: low ? 0xf0d36a : 0xf0f3f6, shininess: 150, specular: 0xfff4c8 });
+    var wx = [-spec[0] * (low ? 0.62 : 0.5), spec[0] * (low ? 0.62 : 0.5)];
     var wz = [-spec[2] * 0.32, spec[2] * 0.32];
     var a;
     var b;
@@ -115,8 +214,32 @@
       for (b = 0; b < 2; b++) {
         var wheel = new T.Mesh(wheelGeo, wheelMat);
         wheel.rotation.z = Math.PI / 2;
-        wheel.position.set(wx[a], 0.34, wz[b]);
+        wheel.position.set(wx[a], wheelR, wz[b]);
         g.add(wheel);
+        if (low) {
+          var wall = new T.Mesh(new T.TorusGeometry(wheelR * 0.78, 0.075, 8, 20), wallMat);
+          wall.rotation.y = Math.PI / 2;
+          wall.position.copy(wheel.position);
+          g.add(wall);
+        }
+        var rim = new T.Mesh(new T.CylinderGeometry(wheelR * 0.50, wheelR * 0.50, wheelW + 0.02, 16), rimMat);
+        rim.rotation.z = Math.PI / 2;
+        rim.position.copy(wheel.position);
+        g.add(rim);
+        if (low) {
+          var hub = new T.Mesh(new T.CylinderGeometry(0.09, 0.09, wheelW + 0.04, 12), chrome);
+          hub.rotation.z = Math.PI / 2;
+          hub.position.copy(wheel.position);
+          g.add(hub);
+          var spoke;
+          for (spoke = 0; spoke < 12; spoke++) {
+            var bar = new T.Mesh(new T.BoxGeometry(0.032, wheelR * 0.92, 0.032), rimMat);
+            bar.position.copy(wheel.position);
+            bar.rotation.z = Math.PI / 2;
+            bar.rotation.y = spoke * Math.PI / 12;
+            g.add(bar);
+          }
+        }
       }
     }
     var smoke = meshBox(0.4, 0.4, 0.4, 0x666666, 0, spec[3] + 0.8, -spec[2] * 0.4);
@@ -129,7 +252,7 @@
     g.add(fire);
     g.position.set(x, 0.22, z);
     g.rotation.y = yaw || 0;
-    g.traverse(function (obj) { obj.userData.decorative = true; obj.castShadow = false; });
+    g.traverse(function (obj) { obj.userData.decorative = true; obj.castShadow = true; });
     scene.add(g);
     return {
       group: g,
@@ -200,26 +323,43 @@
   }
 
   function glowAt(x, z, color) {
+    var g = new T.Group();
     var m = new T.Mesh(
       new T.SphereGeometry(0.45, 10, 8),
-      new T.MeshLambertMaterial({ color: color, emissive: color, emissiveIntensity: 0.7 })
+      new T.MeshLambertMaterial({ color: color, emissive: color, emissiveIntensity: 1.35 })
     );
-    m.position.set(x, 0.7, z);
-    m.userData.decorative = true;
-    scene.add(m);
-    return m;
+    m.position.set(0, 1.55, 0);
+    m.scale.setScalar(2.6);
+    g.add(m);
+    var ring = new T.Mesh(
+      new T.TorusGeometry(3.15, 0.34, 8, 28),
+      new T.MeshBasicMaterial({ color: color })
+    );
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 0.18;
+    g.add(ring);
+    var beam = new T.Mesh(
+      new T.CylinderGeometry(0.22, 0.42, 8.4, 10),
+      new T.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.82 })
+    );
+    beam.position.y = 4.1;
+    g.add(beam);
+    g.position.set(x, 0, z);
+    g.userData.decorative = true;
+    scene.add(g);
+    return g;
   }
 
   var MISSIONS = [
-    { kind: 'fight', giver: 'Damien', line: 'Purple is on the east side. Run them off.', count: 4, time: 50, pay: 1800, at: [7, 5] },
-    { kind: 'steal', giver: 'Lucky', line: 'That gold lowrider. Bring it back to Grove.', time: 55, pay: 2400, car: 'lowrider' },
-    { kind: 'race', giver: 'Driver', line: 'Clock is running. Hit every gate.', time: 42, pay: 2600 },
-    { kind: 'protect', giver: 'Small Smoke', line: 'They are coming up Grove. Keep them off the lawn.', count: 5, time: 40, pay: 2200 },
-    { kind: 'fight', giver: 'Damien', line: 'Vince sent a second crew. Finish them.', count: 6, time: 48, pay: 3200, at: [8, 4] },
-    { kind: 'steal', giver: 'Lucky', line: 'The red sports car. Do not scratch it much.', time: 48, pay: 3600, car: 'sports' },
-    { kind: 'race', giver: 'Driver', line: 'Long way home. Miss a gate and you eat the fine.', time: 36, pay: 4000 },
-    { kind: 'protect', giver: 'Small Smoke', line: 'Last wave before Vince. Hold the block.', count: 7, time: 38, pay: 4200 },
-    { kind: 'boss', giver: 'Damien', line: 'Violet Vince is on his turf. End it.', time: 70, pay: 20000, at: [6, 6] }
+    { kind: 'fight', giver: 'Damien', line: 'Purple is on the east side. Run them off.', count: 4, time: 55, pay: 220, at: [8, 4] },
+    { kind: 'steal', giver: 'Lucky', line: 'That gold lowrider. Bring it back to Grove.', time: 62, pay: 1100, car: 'lowrider' },
+    { kind: 'race', giver: 'Driver', line: 'Clock is running. Hit every gate.', time: 52, pay: 1200 },
+    { kind: 'protect', giver: 'Small Smoke', line: 'They are coming up Grove. Keep them off the lawn.', count: 5, time: 48, pay: 1000 },
+    { kind: 'fight', giver: 'Damien', line: 'Vince sent a second crew. Finish them.', count: 6, time: 56, pay: 1400, at: [8, 3] },
+    { kind: 'steal', giver: 'Lucky', line: 'The red sports car. Do not scratch it much.', time: 58, pay: 1600, car: 'sports' },
+    { kind: 'race', giver: 'Driver', line: 'Long way home. Miss a gate and you eat the fine.', time: 48, pay: 1800 },
+    { kind: 'protect', giver: 'Small Smoke', line: 'Last wave before Vince. Hold the block.', count: 7, time: 50, pay: 2000 },
+    { kind: 'boss', giver: 'Damien', line: 'Violet Vince is on his turf. End it.', time: 90, pay: 6000, at: [6, 6] }
   ];
 
   function missionDef() {
@@ -244,7 +384,7 @@
         }
         return;
       }
-      marker.position.set(custom.x, 0.85, custom.z);
+      marker.position.set(custom.x, 0, custom.z);
       marker.visible = !mission;
       return;
     }
@@ -255,9 +395,9 @@
     var spot = walk(3, 2, 0);
     if (def.kind === 'protect') spot = walk(3, 1, 0);
     else if (def.kind === 'steal') spot = walk(def.car === 'sports' ? 6 : 5, def.car === 'sports' ? 5 : 2, 0);
-    else if (def.kind === 'race') spot = walk(4, 4, 0);
+    else if (def.kind === 'race') spot = lane(4, 4, 0);
     else if (def.at) spot = walk(def.at[0], def.at[1], 0);
-    marker.position.set(spot.x, 0.85, spot.z);
+    marker.position.set(spot.x, 0, spot.z);
     marker.visible = !mission;
   }
 
@@ -270,6 +410,7 @@
       ['van', 0xd8d2c4, 1, 3, 0],
       ['truck', 0x6e5344, 7, 3, 4],
       ['lowrider', 0xd4a017, 5, 2, 0],
+      ['lowrider', 0x6a2ca8, 6, 6, 4],
       ['sports', 0xc0392b, 6, 5, -4],
       ['sports', 0x1d4e89, 8, 5, 4]
     ];
@@ -313,7 +454,7 @@
   }
 
   function crackNearest(pos) {
-    var car = nearestCar(pos.x, pos.z, 6.5);
+    var car = nearestCar(pos.x, pos.z, 16);
     if (!car || car.cracked) return false;
     car.cracked = true;
     car.held = true;
@@ -321,8 +462,12 @@
   }
 
   function nearestOpen(pos) {
-    var car = nearestCar(pos.x, pos.z, 5.2);
-    if (!car || !car.cracked || car.dead) return null;
+    var car = nearestCar(pos.x, pos.z, 14);
+    if (!car || car.dead) return null;
+    if (!car.cracked) {
+      car.cracked = true;
+      car.held = true;
+    }
     return car;
   }
 
@@ -359,6 +504,17 @@
     car.hp -= n;
     if (car.smoke) car.smoke.visible = car.hp < car.maxHp * 0.55;
     if (car.fire) car.fire.visible = car.hp < car.maxHp * 0.28 && car.hp > 0;
+    if (car.group && car.hp < car.maxHp * 0.7) {
+      car.group.traverse(function (obj) {
+        if (obj.userData && obj.userData.paint && obj.material && obj.material.color) {
+          if (!obj.userData.ownMat) {
+            obj.material = obj.material.clone();
+            obj.userData.ownMat = 1;
+          }
+          obj.material.color.offsetHSL(0, -0.04, -0.03);
+        }
+      });
+    }
     if (car.hp <= 0) explode(car, api);
   }
 
@@ -382,6 +538,7 @@
   function spawnEnemy(unit, x, z, hp) {
     unit.hp = hp;
     unit.shown = true;
+    unit.boss = false;
     unit.group.visible = true;
     unit.group.position.set(x, 0.22, z);
     unit.cd = 0.6;
@@ -392,7 +549,7 @@
     car.cracked = true;
     car.held = true;
     if (!objective) objective = glowAt(0, 0, 0x3ddc6a);
-    objective.position.set(home.x, 0.8, home.z);
+    objective.position.set(home.x, 0, home.z);
     objective.visible = true;
   }
 
@@ -409,7 +566,10 @@
       }
     }
     mission = { def: def, time: def.time, kills: 0, gate: 0, carId: null };
+    markerArmed = false;
     marker.visible = false;
+    var banner = document.getElementById('jobBanner');
+    if (banner) banner.hidden = true;
     if (api.popup) api.popup(def.giver + ': ' + def.line, '#f3d36b');
     if (def.kind === 'fight' || def.kind === 'boss') {
       var spot = customSpot || lane(def.at[0], def.at[1], 0);
@@ -424,9 +584,9 @@
           gx = gpnt.x + (i - n / 2) * 1.4;
           gz = gpnt.z;
         }
-        spawnEnemy(unit, gx, gz, def.kind === 'boss' && i === 0 ? 240 : 70 + save.mission * 8);
+        spawnEnemy(unit, gx, gz, def.kind === 'boss' && i === 0 ? 420 : 95 + save.mission * 14);
       }
-      if (def.kind === 'boss') enemies[0].boss = true;
+      enemies[0].boss = def.kind === 'boss';
     }
     if (def.kind === 'steal') {
       var list = allCars();
@@ -462,7 +622,7 @@
         mission.gate = 0;
       } else {
         mission.gates = [cross(5, 4), cross(7, 4), cross(7, 6), cross(5, 6), cross(4, 2)];
-        mission.gate = 1;
+        mission.gate = 0;
       }
       showGate();
     }
@@ -481,7 +641,7 @@
           px = customSpot.x + 18 + k * 2;
           pz = customSpot.z;
         }
-        spawnEnemy(enemies[k], px, pz, 60 + save.mission * 6);
+        spawnEnemy(enemies[k], px, pz, 88 + save.mission * 10);
       }
       mission.door = door;
     }
@@ -493,7 +653,8 @@
     var g = mission.gates[mission.gate];
     if (!g) return;
     if (!objective) objective = glowAt(g.x, g.z, 0x7dffe1);
-    objective.position.set(g.x, 0.9, g.z);
+    objective.position.set(g.x, 0, g.z);
+    objective.scale.setScalar(3.1);
     objective.visible = true;
   }
 
@@ -512,14 +673,17 @@
     if (overlay) overlay.hidden = false;
     setChip('Mission failed');
     if (api && api.popup) api.popup('Mission failed', '#ff6644');
+    writeSave();
+    markerArmed = false;
   }
 
   function win(api) {
     var def = mission.def;
     var pay = def.pay + save.crewRank * 150;
     save.money += pay;
-    if (api && api.popup) api.popup(def.giver + ': clean. +$' + pay, '#3ddc6a');
+    if (api && api.popup) api.popup('Job complete — ' + def.giver + ': clean. +$' + pay, '#3ddc6a');
     mission = null;
+    markerArmed = false;
     hideEnemies();
     if (objective) objective.visible = false;
     if (def.kind === 'boss') {
@@ -536,6 +700,7 @@
       placeMarker();
       setChip(missionDef() ? 'Next job is on the map' : 'Turf is quiet');
     }
+    writeSave();
     syncCash();
   }
 
@@ -571,7 +736,7 @@
       var dx = tx - unit.group.position.x;
       var dz = tz - unit.group.position.z;
       var len = Math.sqrt(dx * dx + dz * dz) || 1;
-      var speed = unit.boss ? 7.5 : 6.2;
+      var speed = unit.boss ? 8.4 : 7.1;
       if (len > 2.2) {
         unit.group.position.x += dx / len * speed * dt;
         unit.group.position.z += dz / len * speed * dt;
@@ -581,9 +746,12 @@
       unit.group.rotation.y = Math.atan2(dx, dz);
       unit.cd -= dt;
       if (unit.cd <= 0 && len < 20 && api.shot) {
-        unit.cd = unit.boss ? 0.45 : 0.85;
+        unit.cd = unit.boss ? 0.38 : 0.7;
         api.shot(unit.group.position.x, 1.4, unit.group.position.z, api.player.position.x, api.player.position.y + 1.1, api.player.position.z, 0xc45cff);
-        if (len < 18) api.hurt(unit.boss ? 14 : 8);
+        var reach = mission && mission.def.kind === 'protect'
+          ? dist2(unit.group.position.x, unit.group.position.z, api.player.position.x, api.player.position.z)
+          : len * len;
+        if (reach < 18 * 18) api.hurt(unit.boss ? 18 : 11);
       }
     }
   }
@@ -607,7 +775,7 @@
       if (mission.kills >= def.count) win(api);
     }
     if (def.kind === 'boss') {
-      if (enemies[0].shown && enemies[0].hp <= 0) win(api);
+      if (enemies[0].hp <= 0) win(api);
     }
     if (def.kind === 'steal' && api.car && api.car.id === mission.carId) {
       var home = (layout && layout.safehouse) ? layout.safehouse : lane(3, 1, 0);
@@ -622,7 +790,14 @@
       }
     }
     var chip = document.getElementById('missionText');
-    if (chip && mission) chip.textContent = def.giver + ' ' + Math.ceil(mission.time) + 's';
+    if (chip && mission) {
+      var extra = '';
+      if (def.kind === 'fight' || def.kind === 'protect') extra = ' · ' + mission.kills + '/' + def.count;
+      else if (def.kind === 'boss') extra = enemies[0].hp > 0 ? ' · Vince up' : ' · Vince down';
+      else if (def.kind === 'race' && mission.gates) extra = ' · gate ' + Math.min(mission.gate + 1, mission.gates.length) + '/' + mission.gates.length;
+      else if (def.kind === 'steal') extra = ' · bring the car home';
+      chip.textContent = def.giver + ' ' + Math.ceil(mission.time) + 's' + extra + ' — ' + def.line;
+    }
   }
 
   function step(dt, api) {
@@ -631,7 +806,9 @@
     if (marker && marker.visible) {
       marker.scale.setScalar(pulse);
       var def = missionDef();
-      if (def && dist2(api.player.position.x, api.player.position.z, marker.position.x, marker.position.z) < 5.8) startMission(api);
+      var onMark = def && dist2(api.player.position.x, api.player.position.z, marker.position.x, marker.position.z) < 5.8;
+      if (!onMark) markerArmed = true;
+      if (onMark && markerArmed) startMission(api);
     }
     if (objective && objective.visible) objective.scale.setScalar(pulse);
     var i;
@@ -649,7 +826,7 @@
       }
     }
     if (api.car && api.hitWall && !api.car.hitCd) {
-      hurtCar(api.car, 14, api);
+      hurtCar(api.car, 5, api);
       api.car.hitCd = 0.4;
     }
     if (api.car && api.car.hitCd) api.car.hitCd = Math.max(0, api.car.hitCd - dt);
@@ -670,14 +847,16 @@
     }
   }
 
-  function damageFromShot(test) {
+  function damageFromShot(test, dmg) {
     var hit = false;
     var i;
+    var amount = (dmg == null ? 28 : dmg) + save.crewRank * 4;
     for (i = 0; i < enemies.length; i++) {
       var unit = enemies[i];
       if (!unit.shown || unit.hp <= 0) continue;
       if (test(unit.group.position.x, unit.group.position.z)) {
-        unit.hp -= 28 + save.crewRank * 6;
+        var bossCap = dmg === 5 ? 4 : 9;
+        unit.hp -= unit.boss ? Math.min(amount, bossCap) : amount;
         hit = true;
         if (unit.hp <= 0) {
           unit.shown = false;
@@ -762,7 +941,7 @@
     if (spot.id === 'beachhouse') return save.houses.beach ? 'E — Sleep and save' : 'E — Buy the beach house $6000';
     if (spot.id === 'loft') return save.houses.loft ? 'E — Sleep and save' : 'E — Buy the loft $14000';
     if (spot.id === 'guns') return 'E — ' + GUNS[gunI].name + ' $' + GUNS[gunI].price;
-    if (spot.id === 'crew') return 'E — Crew gear $1000 (rank ' + save.crewRank + ')';
+    if (spot.id === 'crew') return 'E — Crew gear $1800 (rank ' + save.crewRank + ')';
     return '';
   }
 
@@ -861,7 +1040,7 @@
       var drop = walk(2, 5, 0);
       side = { phase: 'pizza', x: drop.x, z: drop.z };
       if (!objective) objective = glowAt(drop.x, drop.z, 0xf0c94a);
-      objective.position.set(drop.x, 0.8, drop.z);
+      objective.position.set(drop.x, 0, drop.z);
       objective.visible = true;
       if (api.popup) api.popup('Pizza is hot. Move.', '#f0c94a');
       return true;
@@ -874,7 +1053,7 @@
       var dest = lane(8, 6, 0);
       side = { phase: 'taxi', x: dest.x, z: dest.z };
       if (!objective) objective = glowAt(dest.x, dest.z, 0x7dffe1);
-      objective.position.set(dest.x, 0.8, dest.z);
+      objective.position.set(dest.x, 0, dest.z);
       objective.visible = true;
       if (api.popup) api.popup('Fare hops in. Downtown.', '#7dffe1');
       return true;
@@ -922,7 +1101,7 @@
         if (api.popup) api.popup('Crew is already strapped', '#f3d36b');
         return true;
       }
-      if (!pay(1000)) {
+      if (!pay(1800)) {
         if (api.popup) api.popup('Short on cash', '#ff6644');
         return true;
       }
@@ -965,6 +1144,8 @@
     if (!save.garage) save.garage = [];
     if (!save.cashTaken) save.cashTaken = {};
     if (!save.outfit) save.outfit = 0;
+    if (save.hair == null) save.hair = 0;
+    if (save.x == null) save.x = null;
     syncCash();
     placeMarker();
     if (save.turf) showTurf();
@@ -1006,10 +1187,10 @@
   }
 
   var STATIONS = [
-    { name: 'Grove FM', kind: 'hop' },
-    { name: 'Dock Rock', kind: 'rock' },
-    { name: 'Palm Funk', kind: 'funk' },
-    { name: 'Late Talk', kind: 'talk' }
+    { name: 'Grove FM 98.4', kind: 'hop' },
+    { name: 'Radio Los Santos', kind: 'funk' },
+    { name: 'Playback FM', kind: 'rock' },
+    { name: 'K-Rose', kind: 'talk' }
   ];
 
   function nextRadio() {
@@ -1091,6 +1272,7 @@
   function closeFail() {
     var overlay = document.getElementById('missionOverlay');
     if (overlay) overlay.hidden = true;
+    markerArmed = false;
   }
 
   function solidList() {
@@ -1231,14 +1413,78 @@
       if (!save.ammo) save.ammo = {};
       save.ammo[id] = { mag: mag, reserve: reserve };
     },
-    saveNow: function () { writeSave(); },
+    saveNow: function (pos) {
+      if (pos) {
+        save.x = pos.x;
+        save.z = pos.z;
+        save.yaw = pos.yaw;
+      }
+      writeSave();
+    },
+    savedSpot: function () {
+      if (save.x == null || save.z == null) return null;
+      return { x: save.x, z: save.z, yaw: save.yaw || 0 };
+    },
+    missionInfo: function () {
+      if (!mission) return null;
+      return {
+        kind: mission.def.kind,
+        kills: mission.kills,
+        time: mission.time,
+        giver: mission.def.giver,
+        line: mission.def.line,
+        gate: mission.gate,
+        gates: mission.gates || null,
+        carId: mission.carId,
+        door: mission.door || null,
+        count: mission.def.count || 0
+      };
+    },
+    foes: function () {
+      var out = [];
+      var i;
+      for (i = 0; i < enemies.length; i++) {
+        if (!enemies[i].shown || enemies[i].hp <= 0) continue;
+        out.push({
+          x: enemies[i].group.position.x,
+          z: enemies[i].group.position.z,
+          hp: enemies[i].hp,
+          boss: !!enemies[i].boss
+        });
+      }
+      return out;
+    },
+    carList: function () {
+      var list = allCars();
+      var out = [];
+      var i;
+      for (i = 0; i < list.length; i++) {
+        if (!list[i].group || list[i].dead) continue;
+        out.push({
+          id: list[i].id,
+          type: list[i].type,
+          x: list[i].group.position.x,
+          z: list[i].group.position.z,
+          yaw: list[i].group.rotation.y
+        });
+      }
+      return out;
+    },
+    carById: function (id) {
+      var list = allCars();
+      var i;
+      for (i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+      return null;
+    },
     payIn: function (n) {
       save.money += n;
       syncCash();
       writeSave();
     },
     outfit: function () { return save.outfit || 0; },
-    noteOutfit: function (n) { save.outfit = n; },
+    noteOutfit: function (n) { save.outfit = n; writeSave(); },
+    hair: function () { return save.hair || 0; },
+    noteHair: function (n) { save.hair = n; writeSave(); },
     closeFail: closeFail,
     bindLayout: bindLayout,
     setSolids: setSolids,
@@ -1284,6 +1530,9 @@
       }
       var garage = lane(3, 1, 7);
       return { mission: pin, garage: { x: garage.x, z: garage.z }, houses: houses };
+    },
+    bossHp: function () {
+      return enemies[0] ? { hp: enemies[0].hp, shown: enemies[0].shown, boss: enemies[0].boss } : null;
     },
     state: function () {
       return {

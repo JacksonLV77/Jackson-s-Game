@@ -136,6 +136,18 @@
   }
   #cashChip { top: 168px; color: #3ddc6a; }
   #missionChip { top: 214px; max-width: 280px; border-color: #f3d36b; color: #f4f1ea; font-size: 0.82rem; }
+  #tagChip {
+    position: absolute;
+    top: 52px;
+    right: 220px;
+    z-index: 6;
+    background: rgba(18, 24, 32, 0.88);
+    border: 3px solid #3ddc6a;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-weight: 800;
+    color: #3ddc6a;
+  }
   #missionOverlay {
     position: absolute;
     inset: 0;
@@ -194,9 +206,10 @@
     color: #1c2430;
     font: 900 1.1rem "Trebuchet MS", "Segoe UI", sans-serif;
   }
+  #prompt[hidden] { display: none !important; }
   #prompt {
     position: absolute;
-    top: 92px;
+    top: 136px;
     left: 50%;
     transform: translateX(-50%);
     max-width: min(640px, 92vw);
@@ -244,20 +257,30 @@
   .pop {
     position: fixed;
     left: 50%;
-    top: 38%;
+    top: 22%;
     z-index: 36;
     transform: translate(-50%, -50%);
     pointer-events: none;
     font-weight: 900;
-    font-size: clamp(2rem, 6vw, 3.4rem);
+    font-size: clamp(1.05rem, 2.5vw, 1.45rem);
+    max-width: min(520px, 86vw);
+    text-align: center;
+    line-height: 1.2;
     color: #f3d36b;
     text-shadow: 0 3px 0 #1c2430;
     animation: popUp 0.7s ease forwards;
   }
+  .pop.pop-win { animation: popWin 3.6s ease forwards; font-size: clamp(1.7rem, 4.4vw, 2.5rem); top: 30%; }
   @keyframes popUp {
     0% { transform: translate(-50%, -20%) scale(0.6); opacity: 0; }
     20% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
     100% { transform: translate(-50%, -90%) scale(1); opacity: 0; }
+  }
+  @keyframes popWin {
+    0% { transform: translate(-50%, -20%) scale(0.6); opacity: 0; }
+    8% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+    82% { transform: translate(-50%, -54%) scale(1); opacity: 1; }
+    100% { transform: translate(-50%, -70%) scale(1); opacity: 0; }
   }
   #touchUi { display: none; }
   body.touch-device #touchUi { display: block; }
@@ -276,13 +299,14 @@
   }
   body.touch-device #speedo { right: 8px; bottom: 8px; width: 84px; padding: 14px 4px; }
   body.gta-live.touch-device #speedo {
-    right: auto;
-    left: 50%;
-    bottom: calc(16px + env(safe-area-inset-bottom));
-    transform: translateX(-50%);
-    width: 84px;
-    padding: 12px 4px;
+    right: calc(178px + env(safe-area-inset-right));
+    left: auto;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    transform: none;
+    width: 64px;
+    padding: 8px 2px;
   }
+  body.gta-live.touch-device #speedNum { font-size: 1.15rem; }
   body.touch-device #titleChip { font-size: 0.95rem; top: calc(8px + env(safe-area-inset-top)); left: 8px; }
   body.touch-device #hpChip { top: calc(56px + env(safe-area-inset-top)); left: 8px; min-width: 132px; }
   body.touch-device #weaponChip { top: calc(104px + env(safe-area-inset-top)); left: 8px; min-width: 132px; }
@@ -304,13 +328,16 @@
     font-size: 0.82rem;
   }
   body.gta-live.touch-device #prompt {
-    top: calc(58px + env(safe-area-inset-top));
+    top: calc(132px + env(safe-area-inset-top));
     bottom: auto;
     left: 50%;
     right: auto;
     transform: translateX(-50%);
-    max-width: min(280px, 42vw);
+    max-width: min(240px, 46vw);
+    font-size: 0.72rem;
+    padding: 4px 8px;
   }
+  body.gta-live.touch-device #prompt:empty { display: none; }
   body.touch-device #pauseBtn { top: calc(8px + env(safe-area-inset-top)); }
   #lookCatcher {
     position: fixed; top: 0; right: 0; bottom: 0; width: 54%; z-index: 24; touch-action: none;
@@ -387,10 +414,10 @@
     inset: 0;
     z-index: 30;
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: center;
-    padding: 12px 16px 18px;
-    background: linear-gradient(180deg, rgba(18, 24, 32, 0) 0%, rgba(18, 24, 32, 0) 34%, rgba(18, 24, 32, 0.78) 58%);
+    padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, rgba(18, 24, 32, 0.15) 0%, rgba(18, 24, 32, 0.45) 40%, rgba(18, 24, 32, 0.78) 100%);
     pointer-events: none;
   }
   #startCard {
@@ -398,12 +425,193 @@
     background: rgba(18, 24, 32, 0.94);
     border: 4px solid #f3d36b;
     border-radius: 16px;
-    padding: 14px 16px 16px;
+    padding: 10px 12px 12px;
     text-align: center;
-    max-height: 48vh;
+    max-height: min(92vh, 100%);
     overflow: auto;
     pointer-events: auto;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
   }
+  #startActions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    position: sticky;
+    bottom: 0;
+    background: rgba(18, 24, 32, 0.96);
+    padding: 8px 0 2px;
+  }
+  #playBtn, #newGameBtn {
+    min-height: 52px;
+    min-width: 140px;
+    border-radius: 12px;
+    border: 3px solid #f3d36b;
+    font: 900 1.05rem "Trebuchet MS", "Segoe UI", sans-serif;
+    cursor: pointer;
+  }
+  #playBtn { background: #f3d36b; color: #1c2430; }
+  #newGameBtn { background: #1c2430; color: #f4f1ea; }
+  #startCard label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 8px 0 2px;
+    font: 800 0.95rem "Trebuchet MS", "Segoe UI", sans-serif;
+    color: #f4f1ea;
+  }
+  #gfxPick {
+    appearance: none;
+    min-height: 44px;
+    min-width: 148px;
+    margin: 0;
+    padding: 6px 14px;
+    border: 3px solid #f3d36b;
+    border-radius: 10px;
+    background: #1c2430;
+    color: #f3d36b;
+    font: 800 0.95rem "Trebuchet MS", "Segoe UI", sans-serif;
+    cursor: pointer;
+  }
+  #todChip {
+    margin: 6px 4px 0;
+    font: 800 0.85rem "Trebuchet MS", "Segoe UI", sans-serif;
+  }
+  #nitroChip {
+    position: absolute;
+    right: 18px;
+    bottom: 128px;
+    width: 132px;
+    z-index: 6;
+    background: rgba(18, 24, 32, 0.9);
+    border: 3px solid #ff8a3a;
+    border-radius: 10px;
+    padding: 6px 8px 8px;
+    font-weight: 900;
+    color: #ffb15a;
+    text-align: center;
+  }
+  #nitroChip[hidden] { display: none !important; }
+  #nitroTrack {
+    margin-top: 4px;
+    height: 10px;
+    border-radius: 999px;
+    background: #2a3340;
+    border: 2px solid #d7deea;
+    overflow: hidden;
+  }
+  #nitroFill { height: 100%; width: 100%; background: #ff8a3a; }
+  #jobBanner {
+    position: absolute;
+    left: 50%;
+    top: 28%;
+    transform: translateX(-50%);
+    z-index: 22;
+    min-width: min(420px, 86vw);
+    padding: 14px 22px;
+    background: rgba(18, 24, 32, 0.94);
+    border: 4px solid #3ddc6a;
+    border-radius: 14px;
+    color: #f4f1ea;
+    text-align: center;
+    font-weight: 900;
+  }
+  #jobBanner[hidden] { display: none !important; }
+  #jobBanner strong {
+    display: block;
+    color: #3ddc6a;
+    font-size: clamp(1.4rem, 4vw, 2.1rem);
+    letter-spacing: 0.08em;
+  }
+  #shopPick {
+    background: rgba(12, 16, 22, 0.42);
+    align-items: center;
+    padding: 16px;
+  }
+  #shopPick .pause-card {
+    width: min(520px, 100%);
+    max-height: min(92vh, 100%);
+    overflow: auto;
+  }
+  #shopPick h2 { font-size: clamp(1.6rem, 5vw, 2.4rem); }
+  #shopPickNote { color: #d7deea; font-weight: 700; }
+  #shopPreview {
+    display: block;
+    width: 148px;
+    height: 188px;
+    margin: 8px auto 12px;
+    background: #1c2430;
+    border: 3px solid #f3d36b;
+    border-radius: 12px;
+  }
+  #shopPickActions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  #shopPickActions button, #shopPickClose {
+    appearance: none;
+    min-height: 52px;
+    padding: 10px 12px;
+    border: 3px solid #f3d36b;
+    border-radius: 12px;
+    background: #1c2430;
+    color: #f4f1ea;
+    font: 800 1.05rem "Trebuchet MS", "Segoe UI", sans-serif;
+    cursor: pointer;
+  }
+  #shopPickActions button.on, #shopPickActions button:focus {
+    background: #f3d36b;
+    color: #1c2430;
+    outline: none;
+  }
+  #shopPickClose { margin-top: 12px; min-width: 140px; }
+  body:not(.playing) #touchUi,
+  body:not(.playing) #hud,
+  body:not(.playing) #gtaAbility,
+  body:not(.playing) .gta-hud-root,
+  body.maker-open #hud,
+  body.maker-open #gtaAbility,
+  body.maker-open .gta-hud-root,
+  body.wasted-now #wantedChip,
+  body.wasted-now #missionChip,
+  body.wasted-now .gta-hud-root { display: none !important; }
+  #streetLabelDup { display: none !important; }
+  #makerBtn, #makerBlank, #makerEditCity, #makerContinue, #makerPickBack {
+    appearance: none;
+    min-height: 48px;
+    min-width: 120px;
+    padding: 8px 16px;
+    border: 3px solid #f3d36b;
+    border-radius: 999px;
+    background: #1c2430;
+    color: #f4f1ea;
+    font: 800 1.05rem "Trebuchet MS", "Segoe UI", sans-serif;
+  }
+  #shopPick {
+    position: fixed;
+    inset: 0;
+    z-index: 48;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(12, 16, 22, 0.42);
+    pointer-events: auto;
+  }
+  #shopPick[hidden] { display: none !important; }
+  #newGameAsk {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(12, 16, 22, 0.7);
+  }
+  #newGameAsk[hidden] { display: none !important; }
   #startCard h1 {
     margin: 0 0 4px;
     font-size: clamp(1.8rem, 5vw, 2.6rem);
@@ -424,6 +632,32 @@
     margin: 0 auto 10px;
     max-width: 520px;
   }
+  #touchHelp {
+    display: none;
+    text-align: left;
+    font-weight: 700;
+    font-size: 0.88rem;
+    line-height: 1.35;
+    margin: 8px auto 0;
+    max-width: 420px;
+  }
+  body.touch-device #controlsHelp { display: none; }
+  body.touch-device #touchHelp { display: block; }
+  body.touch-device #heroLine { display: none; }
+  body.touch-device #helpbar { display: none !important; }
+  @media (max-height: 520px) {
+    #heroLine { display: none; }
+    #startCard { max-height: 96vh; padding: 8px 10px; }
+    #startCard h1 { font-size: 1.45rem; }
+    #objective { font-size: 0.88rem; margin-bottom: 6px; }
+    #controlsHelp { display: none; }
+    #touchHelp { display: block; font-size: 0.8rem; }
+  }
+  @media (max-width: 520px) {
+    #controlsHelp { display: none; }
+    #touchHelp { display: block; }
+    #heroLine { display: none; }
+  }
   @media (max-width: 720px) {
     #compass { left: 50%; right: auto; transform: translateX(-50%); top: 8px; min-width: 108px; padding: 4px 8px; }
     #titleChip { max-width: 42vw; font-size: 0.95rem; padding: 4px 8px; }
@@ -432,11 +666,14 @@
     #charChip { top: 158px; }
     #prompt { top: auto; bottom: 108px; max-width: 70vw; }
     body.gta-live #prompt {
-      top: calc(58px + env(safe-area-inset-top));
+      top: calc(136px + env(safe-area-inset-top));
       bottom: auto;
       left: 50%;
       transform: translateX(-50%);
       max-width: min(240px, 70vw);
+    }
+    body.gta-live.touch-device #prompt {
+      top: calc(132px + env(safe-area-inset-top));
     }
     #helpbar { display: none; }
     #minimapWrap { width: 112px; height: 112px; top: 52px; right: 8px; left: auto; bottom: auto; }
@@ -547,7 +784,7 @@
   }
   #mapBar h2 { margin: 0; color: #f3d36b; letter-spacing: 0.08em; font-size: 1.4rem; }
   #mapHint { margin: 0; font-weight: 700; color: #d7deea; font-size: 0.92rem; }
-  #cityMap { flex: 1; width: 100%; min-height: 0; background: #12161c; touch-action: none; }
+  #cityMap { flex: 1 1 0; width: 100%; height: 0; min-height: 240px; background: #12161c; touch-action: none; }
   #mapBack, #mapBtn {
     appearance: none;
     cursor: pointer;
@@ -637,26 +874,193 @@
     bottom: auto !important;
     top: calc(96px + env(safe-area-inset-top)) !important;
   }
+  body.gta-live.touch-device #gtaAbility {
+    left: 10px !important;
+    top: calc(52px + env(safe-area-inset-top)) !important;
+    max-width: 150px;
+  }
   body.gta-live #pauseBtn {
     top: calc(64px + env(safe-area-inset-top)) !important;
     right: calc(16px + env(safe-area-inset-right)) !important;
   }
+  body.gta-live.touch-device #pauseBtn {
+    top: calc(8px + env(safe-area-inset-top)) !important;
+    right: calc(8px + env(safe-area-inset-right)) !important;
+  }
+  body.gta-live.touch-device .gta-money {
+    right: calc(86px + env(safe-area-inset-right)) !important;
+    top: calc(8px + env(safe-area-inset-top)) !important;
+    font-size: 1.05rem !important;
+  }
   body.gta-live.touch-device #stickBase {
-    left: calc(208px + env(safe-area-inset-left)) !important;
-    bottom: calc(28px + env(safe-area-inset-bottom)) !important;
+    left: calc(12px + env(safe-area-inset-left)) !important;
+    bottom: calc(12px + env(safe-area-inset-bottom)) !important;
   }
   @media (max-width: 720px) {
     body.gta-live.touch-device #stickBase {
-      left: calc(156px + env(safe-area-inset-left)) !important;
+      left: calc(10px + env(safe-area-inset-left)) !important;
     }
   }
   body.gta-live.touch-device #touchButtons {
-    top: calc(108px + env(safe-area-inset-top));
-    bottom: calc(16px + env(safe-area-inset-bottom));
-    width: min(220px, 42vw);
+    top: auto;
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    right: calc(6px + env(safe-area-inset-right));
+    width: min(168px, 42vw);
+    max-height: calc(100% - 88px);
+    overflow: auto;
+    align-content: end;
+    touch-action: pan-y;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  body.gta-live.touch-device.touch-more #touchButtons {
+    top: calc(44px + env(safe-area-inset-top));
+    bottom: calc(6px + env(safe-area-inset-bottom));
+    width: min(252px, 64vw);
+    max-height: none;
     overflow: auto;
     align-content: start;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 3px;
   }
+  body.gta-live.touch-device.touch-more #pauseBtn {
+    right: calc(8px + env(safe-area-inset-right)) !important;
+    left: auto !important;
+    top: calc(8px + env(safe-area-inset-top)) !important;
+  }
+  body.gta-live.touch-device.touch-more .tbtn {
+    min-height: 32px;
+    font-size: 0.66rem;
+    padding: 1px;
+  }
+  body.gta-live.touch-device .tbtn { min-height: 44px; font-size: 0.78rem; padding: 4px; }
+  body.gta-live.touch-device #minimapWrap,
+  body.touch-device #minimapWrap {
+    width: 72px;
+    height: 72px;
+    top: auto;
+    bottom: calc(118px + env(safe-area-inset-bottom));
+    left: 8px;
+    right: auto;
+  }
+  body.gta-live #missionChip {
+    left: 50%;
+    top: calc(92px + env(safe-area-inset-top));
+    transform: translateX(-50%);
+    max-width: min(420px, 62vw);
+    font-size: 0.78rem;
+  }
+  body.gta-live.touch-device #missionChip {
+    top: calc(92px + env(safe-area-inset-top));
+    max-width: min(240px, 42vw);
+    font-size: 0.7rem;
+  }
+  body.gta-live.touch-device #tagChip {
+    top: calc(52px + env(safe-area-inset-top));
+    right: calc(8px + env(safe-area-inset-right));
+    font-size: 0.72rem;
+    padding: 2px 6px;
+  }
+  body.gta-live.touch-device.portrait #compass {
+    top: calc(8px + env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 96px;
+    max-width: 38vw;
+  }
+  body.gta-live.touch-device.portrait .gta-left {
+    top: calc(8px + env(safe-area-inset-top)) !important;
+    left: 8px !important;
+    max-width: 108px;
+  }
+  body.gta-live.touch-device.portrait .gta-weapon {
+    margin-top: 58px;
+  }
+  body.gta-live.touch-device.portrait .gta-weapon canvas {
+    width: 28px;
+    height: 28px;
+  }
+  body.gta-live.touch-device.portrait .gta-weapon-name {
+    font-size: 0.72rem;
+  }
+  body.gta-live.touch-device.portrait .gta-wanted {
+    font-size: 1.05rem;
+  }
+  body.gta-live.touch-device.portrait #tagChip {
+    top: calc(114px + env(safe-area-inset-top));
+    right: 8px;
+    left: auto;
+    transform: none;
+  }
+  body.gta-live.touch-device.portrait #pauseBtn {
+    top: calc(72px + env(safe-area-inset-top)) !important;
+    right: calc(8px + env(safe-area-inset-right)) !important;
+  }
+  body.gta-live.touch-device.portrait #missionChip {
+    top: calc(148px + env(safe-area-inset-top));
+    max-width: min(220px, 72vw);
+  }
+  body.gta-live.touch-device.portrait #prompt {
+    top: calc(196px + env(safe-area-inset-top));
+    max-width: min(240px, 78vw);
+  }
+  body.gta-live.touch-device #gtaAbility { display: none !important; }
+  body.gta-live.touch-device .extra-touch { display: none !important; }
+  body.gta-live.touch-device.touch-more .extra-touch { display: block !important; }
+  body.gta-live.touch-device.on-foot .car-only:not(.foot-only).extra-touch,
+  body.gta-live.touch-device.in-car .foot-only:not(.car-only).extra-touch,
+  body.gta-live.touch-device.on-bike .foot-only:not(.car-only).extra-touch { display: none !important; }
+  #touchMore {
+    display: none;
+    pointer-events: auto;
+    touch-action: manipulation;
+  }
+  body.gta-live.touch-device #touchMore {
+    display: block;
+    position: fixed;
+    right: calc(6px + env(safe-area-inset-right));
+    bottom: calc(214px + env(safe-area-inset-bottom));
+    top: auto;
+    z-index: 28;
+    min-height: 40px;
+    min-width: 64px;
+  }
+  body.gta-live.touch-device.touch-more #touchMore {
+    top: calc(8px + env(safe-area-inset-top));
+    bottom: auto;
+    right: auto;
+    left: calc(8px + env(safe-area-inset-left));
+  }
+  body.gta-live.touch-device.portrait #touchButtons {
+    width: min(200px, 54vw);
+    grid-template-columns: 1fr 1fr;
+  }
+  body.gta-live.touch-device.portrait #touchMore {
+    right: auto;
+    left: calc(122px + env(safe-area-inset-left));
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    min-width: 56px;
+    width: 56px;
+  }
+  body.gta-live.touch-device.portrait.in-car #touchButtons {
+    width: min(176px, 46vw);
+  }
+  body.gta-live.touch-device.portrait #speedo {
+    right: auto;
+    left: calc(12px + env(safe-area-inset-left));
+    bottom: calc(128px + env(safe-area-inset-bottom));
+  }
+  body.gta-live.touch-device.portrait #stickBase {
+    width: 108px;
+    height: 108px;
+  }
+  body.gta-live.touch-device #stickBase {
+    left: calc(12px + env(safe-area-inset-left)) !important;
+    bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+  }
+  body.touch-device.portrait #turnOverlay { display: none !important; }
+  #mapOverlay { pointer-events: auto; touch-action: manipulation; }
+  #mapBack { pointer-events: auto; touch-action: manipulation; }
   body.gta-live .tbtn { min-height: 48px; min-width: 48px; }
   body.gta-live #btnJump,
   body.gta-live #btnPunch,
@@ -667,8 +1071,9 @@
   body.gta-live #btnRadio,
   body.gta-live.touch-device #gunDock { display: none !important; }
   body.gta-live.on-foot .car-only:not(.foot-only) { display: none !important; }
-  body.gta-live.in-car .foot-only:not(.car-only),
-  body.gta-live.on-bike .foot-only:not(.car-only) { display: none !important; }
+  body.gta-live.in-car .foot-only:not(.car-only) { display: none !important; }
+  body.gta-live.on-bike .car-only:not(.foot-only) { display: none !important; }
+  body.gta-live.on-bike #gta-jump { display: block !important; }
   body.gta-live #gta-hop { display: none !important; }
   body.gta-live.lowrider #gta-hop { display: block !important; }
   #gtaRadio {
@@ -691,7 +1096,7 @@
     font-weight: 900;
     text-align: center;
   }
-  body.touch-device.portrait #turnOverlay { display: flex; }
+  body.touch-device.portrait #turnOverlay { display: none; }
   .turn-card { border: 4px solid #f3d36b; border-radius: 16px; padding: 24px; }
   .turn-icon {
     width: 72px; height: 112px; margin: 0 auto 12px;
@@ -713,17 +1118,21 @@
   <div id="weaponChip">WEAPON <span id="weaponName">FISTS</span></div>
   <div id="charChip">CHARACTER <span id="charName">JJ</span></div>
   <div id="wantedChip" aria-label="Wanted level"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
-  <div id="cashChip">CASH <span id="cashText">$250</span></div>
+  <div id="cashChip">CASH <span id="cashText">$40</span></div>
   <div id="missionChip"><span id="missionText">Step on the gold marker.</span></div>
+  <div id="tagChip">Tags 0/12</div>
   <div id="compass"><div id="heading">N</div><div id="streetName">Lumen St</div></div>
   <div id="prompt">JJ is ready. Hit the street.</div>
-  <div id="helpbar">WASD move · Shift sprint · Space jump · Ctrl crouch · Q cover · Right mouse aims, left fires · Hold Tab weapons · Hold Alt crew · F vehicle · E use · Esc pause</div>
+  <div id="helpbar">WASD move · Shift sprint · Space jump · Ctrl crouch · Q cover · Right mouse aims, left fires · Hold Tab weapons · F vehicle · E use · Esc pause</div>
   <div id="minimapWrap" hidden><canvas id="minimap" width="256" height="256"></canvas></div>
   <div id="speedo" hidden><div id="speedNum">0</div><div id="speedUnit">MPH</div></div>
+  <div id="nitroChip" hidden>NITRO<div id="nitroTrack"><div id="nitroFill"></div></div></div>
+  <div id="jobBanner" hidden><strong>JOB COMPLETE</strong><span id="jobBannerText"></span></div>
 </div>
 <div id="touchUi">
   <div id="lookCatcher" data-zone="look"></div>
   <div id="stickZone" data-zone="stick"><div id="stickBase"><div id="stickNub"></div></div></div>
+  <button type="button" class="tbtn" id="touchMore">MORE</button>
   <div id="touchButtons">
     <button type="button" class="tbtn" id="btnJump" data-touch="jump">JUMP</button>
     <button type="button" class="tbtn" id="btnPunch" data-touch="punch">PUNCH</button>
@@ -754,22 +1163,49 @@
 <div id="startScreen">
   <div id="startCard">
     <h1>CRIME CITY</h1>
-    <p id="objective">Eight jobs, then Violet Vince. Sleep to save.</p>
-    <p id="heroLine">JJ — buzz cut, white tank, blue jeans.</p>
+    <p id="objective">JJ starts broke on a BMX. Eight jobs, then Violet Vince. Progress autosaves.</p>
+    <p id="heroLine">JJ — buzz cut, white tank, blue jeans. Crew: Damien, Lucky, Driver, Small Smoke.</p>
+    <div id="startActions">
+      <button type="button" id="playBtn">Ride out</button>
+      <button type="button" id="newGameBtn">New game</button>
+    </div>
+    <label>Graphics
+      <select id="gfxPick">
+        <option value="auto">Auto</option>
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+      </select>
+    </label>
+    <div id="todChip">Golden sunset</div>
+    <div id="touchHelp">
+      <div>Left stick walks or drives. Right side looks.</div>
+      <div>On foot: JUMP, USE, RIDE, AIM, FIRE. MORE shows the rest.</div>
+      <div>On a bike or in a car: GAS, BRAKE, LEFT, RIGHT, EXIT, NITRO. JUMP hops the BMX.</div>
+      <div>Pause opens the map. Ride out starts on Grove Street.</div>
+    </div>
     <div id="controlsHelp">
-      <div>W A S D — move. Hold Shift to sprint, tap it to jog</div>
+      <div>W A S D — move. Hold Shift to sprint on foot, or nitro in a car</div>
       <div>Mouse — look. Right mouse aims, left fires</div>
       <div>Space — jump or climb. Ctrl — crouch. Q — cover</div>
       <div>R — reload. G — grenade. H — flashlight</div>
       <div>Hold Tab — weapon wheel. 1–8 or scroll pick a gun</div>
-      <div>Hold Alt — JJ, Damien, or Lucky. V — first person</div>
+      <div>V — first person. Damien, Lucky, Driver, and Small Smoke ride with JJ</div>
       <div>F — enter, exit, or break into a car. E — use</div>
       <div>In a car: W gas, S brake, A D steer, Space handbrake, E horn, Q radio</div>
-      <div>C — clothes. Esc — pause</div>
-      <div>Xbox and PlayStation: left stick move, right stick look, LT aim, RT fire, A sprint, X jump, Y enter, LB weapon wheel, D-pad down crew, Start pause</div>
+      <div>C — clothes. Esc — pause. Tap G throws a grenade</div>
+      <div>Xbox and PlayStation: left stick move, right stick look, LT aim, RT fire, A sprint, X jump, Y enter, LB weapon wheel, Start pause</div>
     </div>
-    <button type="button" id="playBtn">Ride out</button>
-    <button type="button" id="newGameBtn">New game</button>
+  </div>
+</div>
+<div id="newGameAsk" hidden>
+  <div class="pause-card">
+    <h2>Start over?</h2>
+    <p>New game wipes cash, guns, and job progress.</p>
+    <div class="pause-actions">
+      <button type="button" id="newGameYes">Wipe save</button>
+      <button type="button" id="newGameNo">Keep playing</button>
+    </div>
   </div>
 </div>
 <button type="button" id="pauseBtn" hidden>Pause</button>
@@ -803,6 +1239,15 @@
       <button type="button" id="makerBtn">Map Maker</button>
       <button type="button" id="resumeBtn">Resume</button>
     </div>
+  </div>
+</div>
+<div id="shopPick" hidden>
+  <div class="pause-card">
+    <h2 id="shopPickTitle">Shop</h2>
+    <p id="shopPickNote"></p>
+    <canvas id="shopPreview" width="148" height="188" aria-label="JJ preview"></canvas>
+    <div id="shopPickActions"></div>
+    <button type="button" id="shopPickClose">Close</button>
   </div>
 </div>
 <div id="makerPick" hidden>
@@ -877,11 +1322,13 @@
 <script src="gun-store.js"></script>
 <script src="store-robbery.js"></script>
 <script src="store-world.js"></script>
+<script src="drop1-look.js"></script>
+<script src="drop1-play.js"></script>
 <script>
 (function () {
   'use strict';
 
-  if (!window.THREE || !window.GameCharacters || !window.CityCollide || !window.GameHeroes || !window.GameMap || !window.CityLife || !window.CityMap || !window.MapMakerPalette || !window.MapMakerCamera || !window.MapMakerEdit || !window.MapMakerOriginal || !window.CityMaker || !window.GtaInput || !window.GtaCombat || !window.GtaCharacters || !window.GtaHud || !window.StoreIcons || !window.GunStore || !window.StoreRobbery || !window.StoreWorld) {
+  if (!window.THREE || !window.GameCharacters || !window.CityCollide || !window.GameHeroes || !window.GameMap || !window.CityLife || !window.CityMap || !window.MapMakerPalette || !window.MapMakerCamera || !window.MapMakerEdit || !window.MapMakerOriginal || !window.CityMaker || !window.GtaInput || !window.GtaCombat || !window.GtaCharacters || !window.GtaHud || !window.StoreIcons || !window.GunStore || !window.StoreRobbery || !window.StoreWorld || !window.Drop1Look || !window.Drop1Play) {
     throw new Error('Crime City is missing a script in this folder.');
   }
 
@@ -903,7 +1350,8 @@
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, pixelCap));
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setClearColor(0x8eb4c9, 1);
+  renderer.setClearColor(0xf0a060, 1);
+  renderer.shadowMap.enabled = true;
 
   var scene = new T.Scene();
   var camera = new T.PerspectiveCamera(62, window.innerWidth / Math.max(1, window.innerHeight), 0.12, 1100);
@@ -914,6 +1362,8 @@
   });
   window.CityLife.load();
   window.CityLife.boot(scene, world);
+  window.Drop1Look.boot(scene, renderer, world);
+  window.Drop1Play.boot(scene, world);
   var city = world;
   window.CityMap.init(world.bounds, world.blocks);
   window.CityMaker.boot(scene, camera);
@@ -963,6 +1413,7 @@
   var steerSm = 0;
   var bikeLean = 0;
   var rideSpeed = 0;
+  var rideLat = 0;
   var wheelSpin = 0;
   var playing = false;
   var paused = false;
@@ -1048,6 +1499,10 @@
   });
   document.getElementById('makerOriginal').addEventListener('click', function () { finishMaker('original'); });
   document.getElementById('mapBack').addEventListener('click', function () { closeCityMap(); });
+  document.getElementById('mapBack').addEventListener('pointerup', function (e) {
+    e.preventDefault();
+    closeCityMap();
+  });
   document.getElementById('cityMap').addEventListener('pointerdown', function (e) {
     if (!mapOpen) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -1061,16 +1516,23 @@
   window.addEventListener('keydown', function (e) {
     if (e.code === 'Escape') {
       if (makerOpen) return;
+      if (shopPickOpen()) { closeShopPick(); return; }
       if (window.StoreWorld && window.StoreWorld.menuOpen()) { window.StoreWorld.close(); return; }
       if (mapOpen) { closeCityMap(); return; }
       if (playing) setPaused(!paused);
+      return;
+    }
+    if (shopPickOpen()) {
+      if (e.code === 'ArrowRight' || e.code === 'ArrowDown' || e.code === 'KeyD' || e.code === 'KeyS') { e.preventDefault(); moveShopSel(1); return; }
+      if (e.code === 'ArrowLeft' || e.code === 'ArrowUp' || e.code === 'KeyA' || e.code === 'KeyW') { e.preventDefault(); moveShopSel(-1); return; }
+      if (e.code === 'Enter' || e.code === 'KeyE' || e.code === 'Space') { e.preventDefault(); confirmShopSel(); return; }
       return;
     }
     if (e.code === 'Tab' || e.code === 'AltLeft' || e.code === 'AltRight') e.preventDefault();
     if (e.code === 'KeyC') {
       e.preventDefault();
       if (makerOpen) return;
-      if (playing && !wasted) tryFit();
+      if (playing && !wasted) useStation({ kind: 'clothes' });
       return;
     }
     if (makerOpen && (e.code === 'KeyZ' || e.code === 'KeyY') && (e.ctrlKey || e.metaKey)) e.preventDefault();
@@ -1176,7 +1638,8 @@
       var btn = kind === 'gun' ? zone : document.querySelector('[data-touch="' + kind + '"]');
       if (btn) btn.classList.add('held');
       touchDown[kind] = true;
-      if (kind === 'fire') {
+      touchEdge[kind] = true;
+      if (kind === 'fire' || kind === 'gta-fire' || kind === 'gta-fire-car') {
         touchHold.fire = true;
         touchEdge.fire = true;
       } else if (kind === 'gun') {
@@ -1184,8 +1647,8 @@
         if (pick === 'fists') equipGun('fists');
         else tryEquip(pick);
       } else if (kind === 'outfit') {
-        if (playing && !wasted) tryFit();
-      } else if (touchEdge.hasOwnProperty(kind)) touchEdge[kind] = true;
+        if (playing && !wasted) useStation({ kind: 'clothes' });
+      }
       return;
     }
     if (area === 'stick') {
@@ -1227,7 +1690,7 @@
   }
   document.addEventListener('touchstart', function (e) {
     if (!touchDevice) return;
-    if (e.target && e.target.closest && e.target.closest('#startScreen, #pauseBtn, #pauseOverlay, #makerHud')) return;
+    if (e.target && e.target.closest && e.target.closest('#startScreen, #pauseBtn, #pauseOverlay, #mapOverlay, #makerHud, #makerPick, #makerConfirm, #newGameAsk, #missionOverlay, #wastedOverlay, #touchMore, #shopPick')) return;
     if (e.cancelable) e.preventDefault();
     var i;
     for (i = 0; i < e.changedTouches.length; i++) beginTouch(e.changedTouches[i]);
@@ -1315,8 +1778,12 @@
   function layoutShowcase() {
     var s = world.showcase;
     jack.position.set(s.x, 0.22, s.z);
-    jack.rotation.set(0, 0, 0);
-    jack.scale.setScalar(1.56);
+    jack.rotation.set(0, 0.4, 0);
+    jack.scale.setScalar(1.2);
+    if (world.bike) {
+      world.bike.position.set(s.x + 1.4, 0.22, s.z + 0.2);
+      world.bike.visible = true;
+    }
     blob.position.set(s.x, 0.26, s.z);
     blob.visible = true;
   }
@@ -1438,21 +1905,27 @@
   function beginPlay() {
     if (playing) return;
     jack.scale.setScalar(1.48);
-    jack.position.set(spawn.x, spawn.y, spawn.z);
-    jack.rotation.set(0, spawn.yaw, 0);
-    player.position.set(spawn.x, spawn.y, spawn.z);
+    var saved = window.CityLife.savedSpot && window.CityLife.savedSpot();
+    var sx = saved ? saved.x : spawn.x;
+    var sz = saved ? saved.z : spawn.z;
+    var syaw = saved ? saved.yaw : spawn.yaw;
+    jack.position.set(sx, spawn.y, sz);
+    jack.rotation.set(0, syaw, 0);
+    player.position.set(sx, spawn.y, sz);
     player.velocity.set(0, 0, 0);
-    player.yaw = spawn.yaw;
+    player.yaw = syaw;
     player.grounded = true;
     playing = true;
     justStarted = true;
     startScreen.hidden = true;
+    document.body.classList.add('playing');
+    window.GtaHud.show();
     blob.visible = false;
     document.getElementById('minimapWrap').hidden = false;
-    var faceX = Math.sin(spawn.yaw);
-    var faceZ = Math.cos(spawn.yaw);
-    camPos.set(spawn.x - faceX * 5.6, spawn.y + 3.1, spawn.z - faceZ * 5.6);
-    camLook.set(spawn.x + faceX * 1.4, spawn.y + 1.35, spawn.z + faceZ * 1.4);
+    var faceX = Math.sin(player.yaw);
+    var faceZ = Math.cos(player.yaw);
+    camPos.set(player.position.x - faceX * 5.6, player.position.y + 3.1, player.position.z - faceZ * 5.6);
+    camLook.set(player.position.x + faceX * 1.4, player.position.y + 1.35, player.position.z + faceZ * 1.4);
     camera.position.copy(camPos);
     camera.lookAt(camLook);
     if (promptEl) promptEl.textContent = 'The bike is in the Grove Street driveway. Gold markers start jobs.';
@@ -1468,6 +1941,10 @@
       fitI = fits - 1;
       tryFit();
     }
+    applyHair(window.CityLife.hair ? window.CityLife.hair() : 0);
+    var crewStart = world.crew || [];
+    var ci;
+    for (ci = 0; ci < crewStart.length; ci++) crewStart[ci].following = true;
     syncPauseBtn();
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
@@ -1475,6 +1952,14 @@
       if (beginPlay.audio && beginPlay.audio.state === 'suspended') beginPlay.audio.resume();
     } catch (err) { beginPlay.audio = null; }
     if (window.CityMaker.savedIsMain()) enterCustom(true);
+    if (!saved && world.bike) {
+      world.bike.position.set(sx, 0.22, sz);
+      world.bike.rotation.y = syaw;
+      toggleBike();
+    }
+    snapPlayCamera();
+    snapFollowers();
+    if (window.CityLife.saveNow) window.CityLife.saveNow({ x: player.position.x, z: player.position.z, yaw: player.yaw });
   }
 
   function blip(freq, dur, type) {
@@ -1494,13 +1979,23 @@
     } catch (err) {}
   }
 
+  function showJobBanner(text) {
+    var banner = document.getElementById('jobBanner');
+    var line = document.getElementById('jobBannerText');
+    if (!banner || !line) return;
+    line.textContent = text;
+    banner.hidden = false;
+    clearTimeout(showJobBanner.tid);
+    showJobBanner.tid = setTimeout(function () { banner.hidden = true; }, 12000);
+  }
   function popup(text, color) {
     var el = document.createElement('div');
-    el.className = 'pop';
+    el.className = /clean|turf|Grove Street owns|job complete/i.test(text) ? 'pop pop-win' : 'pop';
     el.textContent = text;
     if (color) el.style.color = color;
     document.body.appendChild(el);
-    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 720);
+    if (/clean|Grove Street owns|job complete/i.test(text)) showJobBanner(text);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, /clean|turf|Grove Street owns|job complete/i.test(text) ? 7000 : 2200);
   }
 
   function lifeApi() {
@@ -1513,7 +2008,7 @@
       hitWall: carHit,
       shot: addShot,
       boom: function (x, z) {
-        addShot(x, 0.6, z, x, 2.2, z, 0xff5522);
+        punchBoom(x, z);
         if (Math.hypot(player.position.x - x, player.position.z - z) < 6) hurtPlayer(36);
       },
       clearCar: function () { exitCar(); },
@@ -1527,21 +2022,123 @@
   function tryEnterCar() {
     var car = window.CityLife.nearestOpen(player.position);
     if (!car) return false;
+    coverPose = null;
+    coverLook = 0;
     if (mounted) dismount();
     activeCar = car;
     mounted = true;
     window.CityLife.occupy(car, true);
     if (window.CityLife.copsNear(player.position, copPool.concat(cruiserPool))) addWanted(1);
     rideSpeed = 0;
+    rideLat = 0;
     steerSm = 0;
     player.position.set(car.group.position.x, world.floor.y, car.group.position.z);
     player.yaw = car.group.rotation.y;
     scene.remove(jack);
     car.group.add(jack);
-    jack.position.set(0, 0.35, 0.15);
+    jack.position.set(-0.22, activeCar && activeCar.type === 'lowrider' ? -0.08 : 0.02, 0.04);
     jack.rotation.set(0, 0, 0);
+    jack.scale.set(0.56, 0.44, 0.56);
+    seatCrew(car.group);
+    if (window.Drop1Play && window.Drop1Play.seat) window.Drop1Play.seat(car.group);
     popup('In the ' + car.type, '#f3d36b');
     return true;
+  }
+
+  function seatCrew(carGroup) {
+    var crew = world.crew || [];
+    var i;
+    var seat = 0;
+    for (i = 0; i < crew.length; i++) {
+      if (!crew[i].following) continue;
+      if (crew[i].group.parent) crew[i].group.parent.remove(crew[i].group);
+      carGroup.add(crew[i].group);
+      crew[i].group.position.set((seat % 2 ? 0.42 : -0.42), -0.04, -0.22 - Math.floor(seat / 2) * 0.55);
+      crew[i].group.rotation.set(0, 0, 0);
+      crew[i].group.scale.set(0.56, 0.44, 0.56);
+      if (crew[i].legL) crew[i].legL.rotation.x = -1.2;
+      if (crew[i].legR) crew[i].legR.rotation.x = -1.2;
+      crew[i].group.visible = true;
+      seat += 1;
+    }
+  }
+
+  function viewAxes(px, pz, yaw) {
+    var fx = Math.sin(yaw || 0);
+    var fz = Math.cos(yaw || 0);
+    var vx = px - camera.position.x;
+    var vz = pz - camera.position.z;
+    var vlen = Math.sqrt(vx * vx + vz * vz);
+    if (vlen > 1.4) {
+      fx = vx / vlen;
+      fz = vz / vlen;
+    }
+    return { fx: fx, fz: fz, sx: -fz, sz: fx };
+  }
+
+  function followBeside(index, count, px, pz, yaw) {
+    var ax = viewAxes(px, pz, yaw);
+    var side = (index - (count - 1) / 2) * 4.8;
+    if (Math.abs(side) < 4.4) side = side < 0 ? -4.4 : 4.4;
+    return {
+      x: px + ax.sx * side + ax.fx * 0.45,
+      z: pz + ax.sz * side + ax.fz * 0.45
+    };
+  }
+
+  function blocksCameraLine(gx, gz) {
+    var ax = camera.position.x;
+    var az = camera.position.z;
+    var bx = player.position.x;
+    var bz = player.position.z;
+    var abx = bx - ax;
+    var abz = bz - az;
+    var ab2 = abx * abx + abz * abz || 1;
+    var t = ((gx - ax) * abx + (gz - az) * abz) / ab2;
+    var dx;
+    var dz;
+    var camDx = gx - ax;
+    var camDz = gz - az;
+    if (camDx * camDx + camDz * camDz < 2.05 * 2.05) return true;
+    if (t < 0.02 || t > 1.08) return false;
+    dx = gx - (ax + abx * t);
+    dz = gz - (az + abz * t);
+    return dx * dx + dz * dz < 3.15 * 3.15;
+  }
+
+  function snapFollowers() {
+    var crew = world.crew || [];
+    var i;
+    var slot;
+    for (i = 0; i < crew.length; i++) {
+      if (!crew[i].following) continue;
+      if (crew[i].group.parent && crew[i].group.parent !== scene) {
+        crew[i].group.parent.remove(crew[i].group);
+        scene.add(crew[i].group);
+      }
+      slot = followBeside(i, crew.length, player.position.x, player.position.z, player.yaw);
+      crew[i].group.position.set(slot.x, 0.22, slot.z);
+      crew[i].group.scale.setScalar(1.48);
+      crew[i].group.visible = true;
+    }
+    if (window.Drop1Play && window.Drop1Play.followSnap) window.Drop1Play.followSnap(player.position.x, player.position.z, player.yaw);
+  }
+
+  function unseatCrew() {
+    var crew = world.crew || [];
+    var i;
+    for (i = 0; i < crew.length; i++) {
+      if (crew[i].group.parent && crew[i].group.parent !== scene) {
+        crew[i].group.parent.remove(crew[i].group);
+        scene.add(crew[i].group);
+      }
+      var slot = followBeside(i, crew.length, player.position.x, player.position.z, player.yaw);
+      crew[i].group.position.set(slot.x, 0.22, slot.z);
+      if (crew[i].legL) crew[i].legL.rotation.x = 0;
+      if (crew[i].legR) crew[i].legR.rotation.x = 0;
+      crew[i].group.scale.setScalar(1.48);
+      crew[i].group.visible = true;
+    }
   }
 
   function exitCar() {
@@ -1557,10 +2154,13 @@
     player.position.set(car.group.position.x + sideX, world.floor.y, car.group.position.z + sideZ);
     player.velocity.set(0, 0, 0);
     rideSpeed = 0;
+    rideLat = 0;
     jack.position.copy(player.position);
     jack.rotation.set(0, player.yaw, 0);
     jack.scale.setScalar(1.48);
     activeCar = null;
+    unseatCrew();
+    if (window.Drop1Play && window.Drop1Play.unseat) window.Drop1Play.unseat(player.position.x, player.position.z);
   }
 
   function toggleBike() {
@@ -1577,6 +2177,7 @@
     }
     mounted = true;
     rideSpeed = 0;
+    rideLat = 0;
     steerSm = 0;
     bikeLean = 0;
     player.position.copy(world.bike.position);
@@ -1600,6 +2201,7 @@
     player.velocity.set(0, 0, 0);
     player.grounded = true;
     rideSpeed = 0;
+    rideLat = 0;
     jack.position.copy(player.position);
     jack.rotation.set(0, player.yaw, 0);
     jack.scale.setScalar(1.48);
@@ -1646,9 +2248,9 @@
     return best;
   }
 
-  function buildingBounds(mesh) {
+  function buildingBounds(mesh, allowDecorative) {
     if (!mesh || !mesh.geometry || !mesh.geometry.parameters) return null;
-    if (mesh.userData && mesh.userData.decorative) return null;
+    if (!allowDecorative && mesh.userData && mesh.userData.decorative) return null;
     var params = mesh.geometry.parameters;
     if (params.width == null) return null;
     var sx = Math.abs(mesh.scale.x == null ? 1 : mesh.scale.x);
@@ -1688,6 +2290,61 @@
     return tmin < 0 ? 0 : tmin;
   }
 
+  function outdoorRoomBox(room) {
+    return {
+      minX: room.minX - 0.28,
+      maxX: room.maxX + 0.28,
+      minY: 0,
+      maxY: (room.ceilingY || 3.4) + 0.55,
+      minZ: room.minZ - 0.28,
+      maxZ: room.maxZ + 0.28
+    };
+  }
+
+  function cameraInsideBuilding(x, y, z) {
+    var i;
+    var signs = city.stopSigns || [];
+    for (i = 0; i < signs.length; i++) {
+      var sdx = x - signs[i].x;
+      var sdz = z - signs[i].z;
+      if (sdx * sdx + sdz * sdz < 0.72 * 0.72 && y > 1.65 && y < 3.05) return true;
+    }
+    for (i = 0; i < city.buildings.length; i++) {
+      var mesh = city.buildings[i];
+      var bounds = buildingBounds(mesh, mesh && mesh.userData && mesh.userData.kind === 'building');
+      if (!bounds) continue;
+      var pad = bounds.maxY > 10 ? 2.7 : 0.85;
+      if (x > bounds.minX - pad && x < bounds.maxX + pad &&
+          y > bounds.minY - 0.2 && y < bounds.maxY + 0.2 &&
+          z > bounds.minZ - pad && z < bounds.maxZ + pad) return true;
+    }
+    var extras = window.Drop1Look && window.Drop1Look.solids ? window.Drop1Look.solids() : [];
+    for (i = 0; i < extras.length; i++) {
+      var box = extras[i];
+      var extraPad = box.maxY > 10 ? 2.7 : 1.15;
+      if (x > box.minX - extraPad && x < box.maxX + extraPad &&
+          y > box.minY - 0.08 && y < box.maxY + 0.08 &&
+          z > box.minZ - extraPad && z < box.maxZ + extraPad) return true;
+    }
+    var here = currentRoom();
+    var rooms = world.rooms || [];
+    for (i = 0; i < rooms.length; i++) {
+      if (here && rooms[i] === here) continue;
+      var roomBox = outdoorRoomBox(rooms[i]);
+      if (x > roomBox.minX && x < roomBox.maxX &&
+          y > roomBox.minY && y < roomBox.maxY &&
+          z > roomBox.minZ && z < roomBox.maxZ) return true;
+    }
+    var cars = window.CityLife && window.CityLife.carList ? window.CityLife.carList() : [];
+    for (i = 0; i < cars.length; i++) {
+      if (activeCar && cars[i].id === activeCar.id) continue;
+      var cdx = x - cars[i].x;
+      var cdz = z - cars[i].z;
+      if (cdx * cdx + cdz * cdz < 2.3 * 2.3 && y < 2.1) return true;
+    }
+    return false;
+  }
+
   function clampCamera(eye, pos) {
     var dx = pos.x - eye.x;
     var dy = pos.y - eye.y;
@@ -1698,15 +2355,135 @@
     var best = null;
     var i;
     for (i = 0; i < city.buildings.length; i++) {
-      var bounds = buildingBounds(city.buildings[i]);
+      var mesh = city.buildings[i];
+      var bounds = buildingBounds(mesh, mesh && mesh.userData && mesh.userData.kind === 'building');
       if (!bounds) continue;
       var hit = rayBox(eye.x, eye.y, eye.z, dx, dy, dz, bounds, len);
-      if (hit == null) continue;
+      if (hit == null || hit <= 0.05) continue;
       if (best == null || hit < best) best = hit;
     }
+    var extras = window.Drop1Look && window.Drop1Look.solids ? window.Drop1Look.solids() : [];
+    for (i = 0; i < extras.length; i++) {
+      var extraHit = rayBox(eye.x, eye.y, eye.z, dx, dy, dz, extras[i], len);
+      if (extraHit == null || extraHit <= 0.05) continue;
+      if (best == null || extraHit < best) best = extraHit;
+    }
+    var here = currentRoom();
+    var rooms = world.rooms || [];
+    for (i = 0; i < rooms.length; i++) {
+      if (here && rooms[i] === here) continue;
+      var roomHit = rayBox(eye.x, eye.y, eye.z, dx, dy, dz, outdoorRoomBox(rooms[i]), len);
+      if (roomHit == null || roomHit <= 0.05) continue;
+      if (best == null || roomHit < best) best = roomHit;
+    }
+    var cars = window.CityLife && window.CityLife.carList ? window.CityLife.carList() : [];
+    for (i = 0; i < cars.length; i++) {
+      if (activeCar && cars[i].id === activeCar.id) continue;
+      var carBox = {
+        minX: cars[i].x - 1.25, maxX: cars[i].x + 1.25,
+        minY: 0, maxY: 1.7,
+        minZ: cars[i].z - 2.4, maxZ: cars[i].z + 2.4
+      };
+      var carHit = rayBox(eye.x, eye.y, eye.z, dx, dy, dz, carBox, len);
+      if (carHit == null || carHit <= 0.05) continue;
+      if (best == null || carHit < best) best = carHit;
+    }
     if (best == null || best > len - 0.02) return;
-    var dist = Math.max(0.35, best - 0.45);
+    var dist = Math.max(0.85, Math.min(len, best - 1.7));
     pos.set(eye.x + dx * dist, eye.y + dy * dist, eye.z + dz * dist);
+  }
+
+  function cameraTooClose(eye, pos) {
+    var dx = pos.x - eye.x;
+    var dz = pos.z - eye.z;
+    return dx * dx + dz * dz < 2.4 * 2.4;
+  }
+
+  function placeHighCamera(pos) {
+    var fx = Math.sin(player.yaw);
+    var fz = Math.cos(player.yaw);
+    var tries = [
+      [player.position.x - fx * 3.2, 4.8, player.position.z - fz * 3.2],
+      [player.position.x - fz * 3.2, 4.8, player.position.z + fx * 3.2],
+      [player.position.x + fz * 3.2, 4.8, player.position.z - fx * 3.2],
+      [player.position.x - fx * 3.6, 8.8, player.position.z - fz * 3.6],
+      [player.position.x - fz * 3.6, 8.8, player.position.z + fx * 3.6],
+      [player.position.x + fz * 3.6, 8.8, player.position.z - fx * 3.6],
+      [player.position.x - fx * 2.6, 3.4, player.position.z - fz * 2.6],
+      [player.position.x, 4.8, player.position.z]
+    ];
+    var i;
+    for (i = 0; i < tries.length; i++) {
+      pos.set(tries[i][0], tries[i][1], tries[i][2]);
+      if (!cameraInsideBuilding(pos.x, pos.y, pos.z)) return;
+    }
+    pos.set(player.position.x - fx * 2.4, 4.8, player.position.z - fz * 2.4);
+  }
+
+  function findClearCamera(eye, pos) {
+    var radii = [4.4, 3.4, 2.6];
+    var ri;
+    var i;
+    var probe = findClearCamera._p || (findClearCamera._p = new T.Vector3());
+    var axis = [
+      [1, 0], [-1, 0], [0, 1], [0, -1]
+    ];
+    for (ri = 0; ri < radii.length; ri++) {
+      for (i = 0; i < 12; i++) {
+        var ox;
+        var oz;
+        if (i < 8) {
+          var ang = player.yaw + Math.PI + i * (Math.PI / 4);
+          ox = Math.sin(ang) * radii[ri];
+          oz = Math.cos(ang) * radii[ri];
+        } else {
+          ox = axis[i - 8][0] * radii[ri];
+          oz = axis[i - 8][1] * radii[ri];
+        }
+        probe.set(
+          player.position.x + ox,
+          player.position.y + 2.85,
+          player.position.z + oz
+        );
+        if (cameraInsideBuilding(probe.x, probe.y, probe.z)) continue;
+        clampCamera(eye, probe);
+        if (!cameraInsideBuilding(probe.x, probe.y, probe.z) && !cameraTooClose(eye, probe)) {
+          pos.copy(probe);
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function shopCamPose(shop, pos, lookAt) {
+    var face = shop.face || 1;
+    var room = shop.room;
+    var doorZ = face > 0 ? room.maxZ - 0.85 : room.minZ + 0.85;
+    var camX = shop.clerk.x + 1.15;
+    if (camX > room.maxX - 0.55) camX = room.maxX - 0.55;
+    if (camX < room.minX + 0.55) camX = room.minX + 0.55;
+    pos.set(camX, Math.min((room.ceilingY || 3.2) - 0.35, 2.18), doorZ);
+    lookAt.set(shop.clerk.x, 1.42, shop.clerk.z);
+  }
+
+  function robberyNow() {
+    if (mounted || activeCar || !window.StoreRobbery || !window.StoreRobbery.nearest) return null;
+    return window.StoreRobbery.nearest(player.position.x, player.position.z, 5);
+  }
+
+  function serviceShopNow(room) {
+    if (!world.shops || activeCar || mounted) return null;
+    var i;
+    for (i = 0; i < world.shops.length; i++) {
+      var sh = world.shops[i];
+      if (sh.id !== 'clothes' && sh.id !== 'barber' && sh.id !== 'diner') continue;
+      if (room && sh.room === room) return sh;
+      var dx = player.position.x - sh.x;
+      var dz = player.position.z - sh.z;
+      if (dx * dx + dz * dz < 16) return sh;
+    }
+    return null;
   }
 
   function fadeWalls(list) {
@@ -1747,6 +2524,18 @@
     }
     if (torso) torso.rotation.set(0, 0, 0);
     if (head) head.rotation.set(0, 0, 0);
+    if (mounted && activeCar) {
+      if (hip && hip.userData.rest) hip.position.y = hip.userData.rest.py - 0.16;
+      if (torso) torso.rotation.x = 0.12;
+      if (head) head.rotation.x = -0.04;
+      if (armL) armL.rotation.set(-0.85, 0.2, 0.35);
+      if (armR) armR.rotation.set(-0.85, -0.2, -0.35);
+      if (legL) legL.rotation.set(-1.35, 0.12, 0.08);
+      if (legR) legR.rotation.set(-1.35, -0.12, -0.08);
+      jack.rotation.z = 0;
+      jack.scale.set(0.56, 0.44, 0.56);
+      return;
+    }
     if (mounted) {
       if (hip && hip.userData.rest) hip.position.y = hip.userData.rest.py - 0.08;
       if (torso) torso.rotation.x = 0.42;
@@ -1892,6 +2681,8 @@
   }
   function grantGun(id) {
     if (ownedGuns.hasOwnProperty(id)) ownedGuns[id] = true;
+    if (id === 'carbine') ownedGuns.rifle = true;
+    if (id === 'rpg' || id === 'minigun' || id === 'lmg') ownedGuns[id] = true;
     if (id === 'rifle') {
       ownedGuns.smg = true;
       ownedGuns.sniper = true;
@@ -1945,6 +2736,8 @@
     popup((deal.refilled ? 'Refilled ' : 'Bought ') + w.name, '#3ddc6a');
   }
   function slotOwned(index) {
+    if (index === 0) return true;
+    if (index < 1 || index > 7) return false;
     var id = SLOT_GUN[index];
     if (!id || id === 'fists') return true;
     if (storeWeapon(categoryForSlot(index))) return true;
@@ -1959,6 +2752,16 @@
   }
   function selectWeaponSlot(index) {
     if (index < 0 || index > 7 || !slotOwned(index)) return;
+    if (index === 3 && weaponSlot === 3) {
+      var heavies = heaviesOwned();
+      if (heavies.length > 1) {
+        var at = heavies.indexOf(equipped);
+        var next = heavies[(at + 1) % heavies.length];
+        if (window.GunStore && window.GunStore.weapon(next)) window.GunStore.equip(next);
+        equipGun(next);
+        return;
+      }
+    }
     weaponSlot = index;
     throwMode = false;
     equipGun(gunForSlot(index));
@@ -1966,8 +2769,8 @@
   function heaviesOwned() {
     var list = [];
     if (ownedGuns.lmg) list.push('lmg');
-    if (window.GunStore && window.GunStore.owned('rpg')) list.push('rpg');
-    if (window.GunStore && window.GunStore.owned('minigun')) list.push('minigun');
+    if (ownedGuns.rpg || (window.GunStore && window.GunStore.owned('rpg'))) list.push('rpg');
+    if (ownedGuns.minigun || (window.GunStore && window.GunStore.owned('minigun'))) list.push('minigun');
     return list;
   }
   function selectCategory(id) {
@@ -1990,10 +2793,13 @@
     selectWeaponSlot(index[id]);
   }
   function cycleWeapon(dir) {
-    var i = weaponSlot;
+    var i = slotForGun(equipped);
+    if (i < 1 || i > 7) i = 1;
     var n;
-    for (n = 0; n < 8; n++) {
-      i = (i + (dir > 0 ? 1 : -1) + 8) % 8;
+    for (n = 0; n < 7; n++) {
+      i += dir > 0 ? 1 : -1;
+      if (i > 7) i = 1;
+      if (i < 1) i = 7;
       if (slotOwned(i)) { selectWeaponSlot(i); return; }
     }
   }
@@ -2078,9 +2884,21 @@
     var key;
     for (key in heldGuns) if (heldGuns.hasOwnProperty(key)) heldGuns[key].visible = key === equipped;
   }
+  function slotForGun(id) {
+    if (!id || id === 'fists') return 1;
+    if (id === 'shotgun' || id === 'pump-shotgun') return 2;
+    if (id === 'lmg' || id === 'rpg' || id === 'minigun') return 3;
+    if (id === 'sniper') return 4;
+    if (id === 'pistol' || id === 'combat-pistol') return 5;
+    if (id === 'smg' || id === 'micro-smg') return 6;
+    if (id === 'rifle' || id === 'carbine') return 7;
+    return 0;
+  }
   function equipGun(id) {
     if (id !== 'fists' && !GUN_SPEC[id]) return;
     equipped = id;
+    weaponSlot = slotForGun(id);
+    throwMode = false;
     syncGunUi();
   }
   function tryEquip(id) {
@@ -2093,10 +2911,25 @@
   function placeHeldGun() {
     if (!heldGuns || !heldGuns[equipped]) return;
     var gun = heldGuns[equipped];
+    if (activeCar || firstPerson) {
+      gun.visible = false;
+      return;
+    }
+    gun.visible = true;
+    var arm = jack && jack.getObjectByName('armR');
+    if (arm) {
+      if (gun.parent !== arm) arm.add(gun);
+      gun.position.set(0.02, -0.48, 0.16);
+      gun.rotation.set(Math.PI / 2, 0, 0);
+      gun.scale.setScalar(1 / 1.48);
+      return;
+    }
+    if (gun.parent !== scene) scene.add(gun);
     var rx = Math.cos(player.yaw);
     var rz = -Math.sin(player.yaw);
     var fx = Math.sin(player.yaw);
     var fz = Math.cos(player.yaw);
+    gun.scale.setScalar(1);
     gun.position.set(
       player.position.x + fx * 0.7 + rx * 0.42,
       player.position.y + 1.2,
@@ -2139,6 +2972,7 @@
     var oy = shot ? shot.y : player.position.y + 1.3;
     var oz = shot ? shot.z : player.position.z;
     var origin = { x: ox, y: oy, z: oz, yaw: yaw };
+    muzzleFlash(ox, oy, oz, yaw);
     if (id === 'rpg') {
       var rfx = Math.sin(yaw);
       var rfz = Math.cos(yaw);
@@ -2175,17 +3009,7 @@
     var i;
     if (guns) {
       for (i = 0; i < guns.length; i++) {
-        var gun = guns[i];
-        if (ownedGuns[gun.id] || !gun.mesh) continue;
-        var dx = player.position.x - gun.x;
-        var dz = player.position.z - gun.z;
-        if (dx * dx + dz * dz < 42) {
-          grantGun(gun.id);
-          gun.mesh.visible = false;
-          equipGun(gun.id);
-          popup(GUN_SPEC[gun.id].name, '#3ddc6a');
-          blip(480, 0.08, 'square');
-        }
+        if (guns[i].mesh) guns[i].mesh.visible = true;
       }
     }
     var spec = GUN_SPEC[equipped];
@@ -2218,6 +3042,7 @@
   }
 
   function currentStreet(x, z) {
+    if (x > 108 && x < 142 && z > -30 && z < -4) return 'Grove Street';
     var best = 'Lumen St';
     var bestD = 1e9;
     var i;
@@ -2240,8 +3065,14 @@
     var dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
     if (headingEl) headingEl.textContent = dirs[Math.round(deg / 45) % 8];
     if (streetEl) streetEl.textContent = placeLabel();
-    if (speedoEl) speedoEl.hidden = !mounted;
+    if (speedoEl) speedoEl.hidden = !activeCar;
     if (speedNumEl) speedNumEl.textContent = String(Math.round(Math.abs(rideSpeed) * 2.15));
+    var nitroChip = document.getElementById('nitroChip');
+    var nitroFill = document.getElementById('nitroFill');
+    if (nitroChip) nitroChip.hidden = !activeCar;
+    if (nitroFill && window.Drop1Play && window.Drop1Play.nitroLevel) {
+      nitroFill.style.width = Math.round(window.Drop1Play.nitroLevel()) + '%';
+    }
   }
 
   function mapFocus() {
@@ -2372,10 +3203,13 @@
     var i;
     for (i = 0; i < list.length; i++) {
       var s = list[i];
+      if (s.kind === 'crew' && s.mate && s.mate.following) continue;
+      if (s.kind === 'crew' && s.mate && window.GtaCharacters && s.mate.id === window.GtaCharacters.active()) continue;
       var dx = player.position.x - s.x;
       var dz = player.position.z - s.z;
       var d = dx * dx + dz * dz;
-      if (d < bestD) { bestD = d; best = s; }
+      var reach = (s.kind === 'diner' || s.kind === 'pizza' || s.kind === 'barber' || s.kind === 'clothes') ? 12.25 : 2.9;
+      if (d < reach && (best == null || d < bestD)) { bestD = d; best = s; }
     }
     return best;
   }
@@ -2387,12 +3221,33 @@
     });
   }
 
-  function tryFit() {
-    var hex = FIT_COLORS[fitI % FIT_COLORS.length];
-    fitI += 1;
+  var HAIR_STYLES = [
+    { name: 'Buzz cut', sy: 0.55, color: 0x140e0c },
+    { name: 'High fade', sy: 0.72, color: 0x1a120e },
+    { name: 'Afro', sy: 1.15, color: 0x140e0c },
+    { name: 'Braids', sy: 0.9, color: 0x2a1a12 }
+  ];
+  var hairI = 0;
+  function applyHair(n) {
+    hairI = ((n % HAIR_STYLES.length) + HAIR_STYLES.length) % HAIR_STYLES.length;
+    if (!jack) return;
+    var hair = jack.getObjectByName('hair');
+    if (!hair) return;
+    var style = HAIR_STYLES[hairI];
+    hair.scale.set(style.sy > 1 ? 1.25 : 1, style.sy, style.sy > 1 ? 1.25 : 1);
+    if (hair.material && hair.material.color) {
+      if (!hair.userData.ownHair) {
+        hair.material = hair.material.clone();
+        hair.userData.ownHair = 1;
+      }
+      hair.material.color.setHex(style.color);
+    }
+  }
+  function applyOutfit(hex) {
     if (!jack) return;
     jack.traverse(function (obj) {
       if (!obj.isMesh || !obj.material || !obj.material.color) return;
+      if (obj.name === 'hair') return;
       var c = obj.material.color;
       if (c.r > c.g && c.g > c.b && c.r < 0.7 && c.b < 0.45 && (c.r - c.b) > 0.08) return;
       if (!obj.userData.fitMat) {
@@ -2401,14 +3256,136 @@
       }
       obj.material.color.setHex(hex);
     });
+  }
+  function tryFit() {
+    var hex = FIT_COLORS[fitI % FIT_COLORS.length];
+    fitI += 1;
+    applyOutfit(hex);
     popup('New outfit', '#f3d36b');
     window.CityLife.noteOutfit(fitI);
   }
+  var shopChoices = [];
+  var shopSel = 0;
+  var shopPadLock = 0;
+  var FIT_NAMES = ['Blood red', 'Harbor blue', 'White tank', 'Grove green', 'Gold chain', 'Violet night'];
+  function shopPickOpen() {
+    var el = document.getElementById('shopPick');
+    return !!(el && !el.hidden);
+  }
+  function closeShopPick() {
+    var el = document.getElementById('shopPick');
+    if (el) el.hidden = true;
+    shopChoices = [];
+  }
+  function paintShopPreview(hex, hairScale) {
+    var canvas = document.getElementById('shopPreview');
+    if (!canvas) return;
+    var g = canvas.getContext('2d');
+    var shirt = '#' + ('000000' + (hex >>> 0).toString(16)).slice(-6);
+    var hairH = 18 * (hairScale || 0.55);
+    g.clearRect(0, 0, 148, 188);
+    g.fillStyle = '#1c2430';
+    g.fillRect(0, 0, 148, 188);
+    g.fillStyle = '#5a3828';
+    g.beginPath();
+    g.arc(74, 52, 22, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#140e0c';
+    g.beginPath();
+    g.ellipse(74, 40, 24, hairH, 0, Math.PI, 0);
+    g.fill();
+    g.fillStyle = shirt;
+    g.fillRect(46, 78, 56, 52);
+    g.fillStyle = '#1a3c86';
+    g.fillRect(50, 128, 20, 42);
+    g.fillRect(78, 128, 20, 42);
+    g.fillStyle = '#5a3828';
+    g.fillRect(28, 82, 16, 40);
+    g.fillRect(104, 82, 16, 40);
+    g.fillStyle = '#f4f1ea';
+    g.font = '800 13px Trebuchet MS, sans-serif';
+    g.textAlign = 'center';
+    g.fillText('JJ', 74, 182);
+  }
+  function markShopSel() {
+    var actions = document.getElementById('shopPickActions');
+    if (!actions) return;
+    var buttons = actions.querySelectorAll('button');
+    var i;
+    for (i = 0; i < buttons.length; i++) buttons[i].classList.toggle('on', i === shopSel);
+    if (buttons[shopSel]) buttons[shopSel].focus();
+    var choice = shopChoices[shopSel];
+    if (choice) paintShopPreview(choice.hex != null ? choice.hex : FIT_COLORS[Math.max(0, fitI - 1) % FIT_COLORS.length], choice.hair != null ? choice.hair : HAIR_STYLES[hairI].sy);
+  }
+  function moveShopSel(dir) {
+    if (!shopChoices.length) return;
+    shopSel = (shopSel + dir + shopChoices.length) % shopChoices.length;
+    markShopSel();
+  }
+  function confirmShopSel() {
+    var choice = shopChoices[shopSel];
+    if (!choice) return;
+    choice.pick();
+    closeShopPick();
+  }
+  function openShopPick(title, note, choices) {
+    var root = document.getElementById('shopPick');
+    var actions = document.getElementById('shopPickActions');
+    if (!root || !actions) return;
+    shopChoices = choices || [];
+    shopSel = 0;
+    document.getElementById('shopPickTitle').textContent = title;
+    document.getElementById('shopPickNote').textContent = note;
+    actions.innerHTML = '';
+    var i;
+    for (i = 0; i < shopChoices.length; i++) {
+      (function (choice, idx) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = choice.label;
+        btn.addEventListener('click', function () {
+          shopSel = idx;
+          confirmShopSel();
+        });
+        btn.addEventListener('focus', function () {
+          shopSel = idx;
+          markShopSel();
+        });
+        actions.appendChild(btn);
+      })(shopChoices[i], i);
+    }
+    root.hidden = false;
+    markShopSel();
+  }
+  function stepShopPad() {
+    if (!shopPickOpen()) return;
+    var pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    var pad = pads && pads[0];
+    if (!pad) return;
+    var now = Date.now();
+    if (now - shopPadLock < 180) return;
+    var ax = pad.axes && pad.axes[0] || 0;
+    var ay = pad.axes && pad.axes[1] || 0;
+    if (pad.buttons[15] && pad.buttons[15].pressed || ax > 0.55 || pad.buttons[13] && pad.buttons[13].pressed || ay > 0.55) {
+      shopPadLock = now;
+      moveShopSel(1);
+    } else if (pad.buttons[14] && pad.buttons[14].pressed || ax < -0.55 || pad.buttons[12] && pad.buttons[12].pressed || ay < -0.55) {
+      shopPadLock = now;
+      moveShopSel(-1);
+    } else if (pad.buttons[0] && pad.buttons[0].pressed) {
+      shopPadLock = now;
+      confirmShopSel();
+    } else if (pad.buttons[1] && pad.buttons[1].pressed) {
+      shopPadLock = now;
+      closeShopPick();
+    }
+  }
 
   function useStation(st) {
-    if (!st || useCd > 0) return;
-    useCd = 0.45;
+    if (!st) return false;
     var kind = st.kind;
+    if (useCd > 0 && kind !== 'barber' && kind !== 'clothes' && kind !== 'diner' && kind !== 'pizza') return false;
+    useCd = 0.45;
     if (kind === 'snack' || kind === 'laundry' || kind === 'cafe' || kind === 'liquor' || kind === 'arcade') {
       buff.sprint = kind === 'snack' ? 10 : 8;
       popup(kind === 'arcade' ? 'High score — sprint' : 'Sprint boost', '#7dffe1');
@@ -2419,8 +3396,11 @@
       playerHp = Math.min(maxHp, playerHp + 60);
       popup('+60', '#3ddc6a');
     } else if (kind === 'diner' || kind === 'pizza') {
-      playerHp = Math.min(maxHp, playerHp + 80);
-      popup('Meal — healed', '#3ddc6a');
+      if (!window.CityLife.trySpend(12)) popup('Meal costs $12', '#ff6644');
+      else {
+        playerHp = Math.min(maxHp, playerHp + 80);
+        popup('Meal — healed', '#3ddc6a');
+      }
     } else if (kind === 'pawn') {
       playerHp = Math.min(maxHp, playerHp + 25);
       popup('Pawned a trinket', '#f0c94a');
@@ -2428,16 +3408,40 @@
       playerHp = maxHp;
       clearWanted();
       window.CityLife.sleepSave(lifeApi());
-      popup(kind === 'rest' ? 'Rested — saved' : 'Rested', '#3ddc6a');
+      if (window.CityLife.saveNow) window.CityLife.saveNow({ x: player.position.x, z: player.position.z, yaw: player.yaw });
     } else if (kind === 'bank') {
       popup('The vault is on a timer', '#f3d36b');
     } else if (kind === 'barber') {
-      popup('Fresh cut', '#f3d36b');
+      openShopPick('Barber — $20', 'Arrows or the stick move. Enter or A buys the cut.', HAIR_STYLES.map(function (style, idx) {
+        return {
+          label: style.name,
+          hair: style.sy,
+          hex: FIT_COLORS[Math.max(0, fitI - 1) % FIT_COLORS.length],
+          pick: function () {
+            if (!window.CityLife.trySpend(20)) { popup('Cut costs $20', '#ff6644'); return; }
+            applyHair(idx);
+            if (window.CityLife.noteHair) window.CityLife.noteHair(idx);
+            popup(style.name, '#f3d36b');
+          }
+        };
+      }));
     } else if (kind === 'clothes') {
-      if (!window.CityLife.trySpend(75)) popup('Clothes cost $75', '#ff6644');
-      else tryFit();
+      openShopPick('Clothes — $75', 'Arrows or the stick move. Enter or A buys the outfit.', FIT_COLORS.map(function (hex, idx) {
+        return {
+          label: FIT_NAMES[idx] || ('Look ' + (idx + 1)),
+          hex: hex,
+          hair: HAIR_STYLES[hairI].sy,
+          pick: function () {
+            if (!window.CityLife.trySpend(75)) { popup('Clothes cost $75', '#ff6644'); return; }
+            fitI = idx + 1;
+            applyOutfit(hex);
+            window.CityLife.noteOutfit(fitI);
+            popup(FIT_NAMES[idx] || 'New outfit', '#f3d36b');
+          }
+        };
+      }));
     } else if (kind === 'wardrobe') {
-      tryFit();
+      popup('Wardrobe is for clothes. Press C.', '#f3d36b');
     } else if (kind === 'paint') {
       paintI = (paintI + 1) % PAINTS.length;
       eachBikePart('paint', function (obj) { obj.material.color.setHex(PAINTS[paintI]); });
@@ -2453,7 +3457,7 @@
       popup(on ? 'Turbo fitted' : 'Turbo off', '#f3d36b');
     } else if (kind === 'crew') {
       var mate = st.mate;
-      if (!mate) return;
+      if (!mate) return false;
       if (!mate.following) {
         mate.following = true;
         popup(mate.lines[mate.lineI], '#8fd18a');
@@ -2474,6 +3478,7 @@
       });
       popup(hex ? 'Underglow on' : 'Underglow off', '#7dffe1');
     }
+    return true;
   }
 
   function updatePrompt() {
@@ -2484,62 +3489,248 @@
     var tip = window.CityLife.servicePrompt(player.position, activeCar);
     var openCar = !mounted && window.CityLife.nearestOpen(player.position);
     var atGun = window.StoreWorld && (window.StoreWorld.menuOpen() || window.StoreWorld.atDoor(player.position.x, player.position.z));
+    var dropTip = window.Drop1Play && window.Drop1Play.prompt(player.position.x, player.position.z);
     var useBtn = document.getElementById('btnUse');
     if (useBtn) {
-      useBtn.hidden = !(touchDevice && (station || tip || openCar || activeCar || atGun));
-      if (station || tip || openCar || activeCar || atGun) useBtn.textContent = 'USE';
+      useBtn.hidden = !(touchDevice && (station || tip || openCar || activeCar || atGun || dropTip));
+      if (station || tip || openCar || activeCar || atGun || dropTip) useBtn.textContent = 'USE';
     }
     var radioBtn = document.getElementById('btnRadio');
     if (radioBtn) radioBtn.hidden = !(touchDevice && activeCar);
-    if (mounted && activeCar) promptEl.textContent = window.CityLife.radioName() + (tip ? ' · ' + tip : ' · F exits · Q radio');
-    else if (mounted) promptEl.textContent = 'W accelerates. S brakes. A and D steer. F gets off.';
-    else if (openCar) promptEl.textContent = 'Press F to get in';
+    if (mounted && activeCar) promptEl.textContent = window.CityLife.radioName() + (tip ? ' · ' + tip : (touchDevice ? ' · EXIT · RADIO' : ' · F exits · Q radio'));
+    else if (mounted) promptEl.textContent = '';
+    else if (openCar) promptEl.textContent = touchDevice ? 'Tap RIDE to get in' : 'Press F to get in';
     else if (station) promptEl.textContent = (touchDevice ? 'Tap USE — ' : 'Press E — ') + station.label;
     else if (tip) promptEl.textContent = tip;
     else if (atGun && window.GunStore && window.GunStore.menu()) promptEl.textContent = window.GunStore.prompt();
     else if (atGun) promptEl.textContent = touchDevice ? 'Tap USE to buy a gun' : 'Press E to buy a gun';
     else if (robberyPrompt) promptEl.textContent = robberyPrompt;
-    else if (dx * dx + dz * dz < 22) promptEl.textContent = 'Press F to ride.';
-    else promptEl.textContent = placeLabel();
+    else if (dx * dx + dz * dz < 22) promptEl.textContent = touchDevice ? 'Tap RIDE to hop on the BMX.' : 'Press F to ride.';
+    else {
+      promptEl.textContent = dropTip || '';
+    }
+    promptEl.hidden = !promptEl.textContent;
+  }
+
+  function placeFollowCamera(dist, camY) {
+    var fx = Math.sin(player.yaw);
+    var fz = Math.cos(player.yaw);
+    var tries = [
+      [-fx, -fz, dist],
+      [-fx, -fz, dist * 0.72],
+      [-fx, -fz, dist * 0.55],
+      [-fz, fx, dist],
+      [fz, -fx, dist],
+      [-fx, -fz, dist + 2.8],
+      [fx, fz, dist]
+    ];
+    var i;
+    for (i = 0; i < tries.length; i++) {
+      camPos.set(
+        player.position.x + tries[i][0] * tries[i][2],
+        camY,
+        player.position.z + tries[i][1] * tries[i][2]
+      );
+      if (!cameraInsideBuilding(camPos.x, camPos.y, camPos.z)) break;
+    }
+    if (cameraInsideBuilding(camPos.x, camPos.y, camPos.z)) {
+      camPos.set(player.position.x - fx * dist, Math.max(camY + 2.2, 5.1), player.position.z - fz * dist);
+    }
+    if (cameraInsideBuilding(camPos.x, camPos.y, camPos.z)) {
+      camPos.set(player.position.x, Math.max(camY + 4.4, 7.2), player.position.z);
+    }
+    var eye = placeFollowCamera._e || (placeFollowCamera._e = new T.Vector3());
+    eye.set(player.position.x, player.position.y + 1.45, player.position.z);
+    clampCamera(eye, camPos);
+    if (cameraInsideBuilding(camPos.x, camPos.y, camPos.z) || cameraTooClose(eye, camPos)) {
+      camPos.set(player.position.x - fz * 3.6, Math.max(camY, 3.1), player.position.z + fx * 3.6);
+    }
+    if (cameraInsideBuilding(camPos.x, camPos.y, camPos.z) || cameraTooClose(eye, camPos)) {
+      camPos.set(player.position.x + fz * 3.6, Math.max(camY, 3.1), player.position.z - fx * 3.6);
+    }
+    if (cameraInsideBuilding(camPos.x, camPos.y, camPos.z) || cameraTooClose(eye, camPos)) {
+      camPos.set(player.position.x - fx * 4.4, Math.max(camY, 3.2), player.position.z - fz * 4.4);
+    }
+    if (cameraInsideBuilding(camPos.x, camPos.y, camPos.z)) {
+      camPos.set(player.position.x, Math.max(camY + 5.2, 8.4), player.position.z);
+    }
+    if (cameraInsideBuilding(camPos.x, camPos.y, camPos.z) || cameraTooClose(eye, camPos)) {
+      placeHighCamera(camPos);
+    }
+    clampCamera(eye, camPos);
+    if (cameraInsideBuilding(camPos.x, camPos.y, camPos.z) || cameraTooClose(eye, camPos)) {
+      placeHighCamera(camPos);
+      clampCamera(eye, camPos);
+    }
+    if (cameraInsideBuilding(camPos.x, camPos.y, camPos.z) || cameraTooClose(eye, camPos)) {
+      findClearCamera(eye, camPos);
+    }
+  }
+
+  function snapPlayCamera() {
+    var room = currentRoom();
+    var dist = mounted ? (activeCar ? 7.6 : 5.7) : (room ? 2.6 : 5.6);
+    if (document.body.classList.contains('portrait') && mounted && !activeCar) dist += 2.6;
+    var fx = Math.sin(player.yaw);
+    var fz = Math.cos(player.yaw);
+    var camY = player.position.y + (mounted ? (activeCar ? 3.4 : 2.55) : (room ? 2.15 : 2.8));
+    var shopNow = serviceShopNow(room);
+    var gunCam = window.StoreWorld && window.StoreWorld.camera();
+    if (gunCam) {
+      camPos.set(gunCam.x, gunCam.y, gunCam.z);
+      camLook.set(gunCam.lookX, gunCam.lookY, gunCam.lookZ);
+    } else if (shopNow && shopNow.room) {
+      shopCamPose(shopNow, camPos, camLook);
+    } else if (!room) placeFollowCamera(dist, camY);
+    else {
+      camPos.set(player.position.x - fx * dist, camY, player.position.z - fz * dist);
+      if (camPos.x < room.minX + 0.55) camPos.x = room.minX + 0.55;
+      if (camPos.x > room.maxX - 0.55) camPos.x = room.maxX - 0.55;
+      if (camPos.z < room.minZ + 0.55) camPos.z = room.minZ + 0.55;
+      if (camPos.z > room.maxZ - 0.55) camPos.z = room.maxZ - 0.55;
+      if (room.ceilingY && camPos.y > room.ceilingY - 0.3) camPos.y = room.ceilingY - 0.3;
+      camLook.set(player.position.x + fx * 2.2, player.position.y + 2.05, player.position.z + fz * 2.2);
+    }
+    if (!gunCam && !shopNow) camLook.set(player.position.x + fx * 2.2, player.position.y + 2.05, player.position.z + fz * 2.2);
+    var robNow = robberyNow();
+    if (!gunCam && !shopNow && robNow) camLook.set(robNow.registerX, 1.38, robNow.registerZ);
+    if (!gunCam && !shopNow && camPos.y > 7) camLook.set(player.position.x, player.position.y + 1.1, player.position.z);
+    camera.position.copy(camPos);
+    camera.lookAt(camLook);
   }
 
   function updateCamera(dt) {
     if (!playing) {
       var s = world.showcase;
-    camera.position.set(s.x, 1.2, s.z + 3.5);
-    camera.lookAt(s.x, 1.45, s.z);
+      camera.position.set(s.x - 16, 6.2, s.z + 14);
+      camera.lookAt(s.x + 8, 1.4, s.z);
       return;
     }
     var room = currentRoom();
     var indoors = !!room;
-    var dist = mounted ? 7.6 : (indoors ? 3.25 : 5.6);
+    var dist = mounted ? (activeCar ? 6.8 : 5.7) : (indoors ? 3.25 : 5.6);
+    if (document.body.classList.contains('portrait') && mounted && !activeCar) dist += 2.6;
     var fx = Math.sin(player.yaw);
     var fz = Math.cos(player.yaw);
     var desired = updateCamera._d || (updateCamera._d = new T.Vector3());
     var look = updateCamera._l || (updateCamera._l = new T.Vector3());
     var eye = updateCamera._e || (updateCamera._e = new T.Vector3());
     eye.set(player.position.x, player.position.y + 1.45, player.position.z);
-    desired.set(player.position.x - fx * dist, player.position.y + (mounted ? 3.4 : (indoors ? 1.65 : 2.8)), player.position.z - fz * dist);
-    look.set(player.position.x + fx * 2.2, player.position.y + 1.3, player.position.z + fz * 2.2);
-    clampCamera(eye, desired);
-    if (indoors && room.ceilingY) {
-      var inset = 0.42;
+    desired.set(player.position.x - fx * dist, player.position.y + (mounted ? (activeCar ? 3.15 : 2.55) : (indoors ? 1.65 : 2.8)), player.position.z - fz * dist);
+    look.set(player.position.x + fx * 2.2, player.position.y + 2.05, player.position.z + fz * 2.2);
+    var robLook = robberyNow();
+    if (robLook) look.set(robLook.registerX, 1.38, robLook.registerZ);
+    if (!indoors && cameraInsideBuilding(desired.x, desired.y, desired.z)) {
+      desired.set(player.position.x - fx * dist, player.position.y + 5.1, player.position.z - fz * dist);
+    }
+    if (!indoors && cameraInsideBuilding(desired.x, desired.y, desired.z)) {
+      desired.set(player.position.x - fx * dist * 0.55, player.position.y + 4.4, player.position.z - fz * dist * 0.55);
+    }
+    if (!indoors && cameraInsideBuilding(desired.x, desired.y, desired.z)) {
+      desired.set(player.position.x - fz * dist, player.position.y + 2.8, player.position.z + fx * dist);
+    }
+    if (!indoors && cameraInsideBuilding(desired.x, desired.y, desired.z)) {
+      desired.set(player.position.x + fz * dist, player.position.y + 2.8, player.position.z - fx * dist);
+    }
+    if (!indoors && cameraInsideBuilding(desired.x, desired.y, desired.z)) {
+      desired.set(player.position.x + fx * dist, player.position.y + 2.8, player.position.z + fz * dist);
+    }
+    if (!indoors) clampCamera(eye, desired);
+    if (!indoors && (cameraInsideBuilding(desired.x, desired.y, desired.z) || cameraTooClose(eye, desired))) {
+      desired.set(player.position.x - fz * 3.8, player.position.y + 3.1, player.position.z + fx * 3.8);
+    }
+    if (!indoors && (cameraInsideBuilding(desired.x, desired.y, desired.z) || cameraTooClose(eye, desired))) {
+      desired.set(player.position.x + fz * 3.8, player.position.y + 3.1, player.position.z - fx * 3.8);
+    }
+    if (!indoors && (cameraInsideBuilding(desired.x, desired.y, desired.z) || cameraTooClose(eye, desired))) {
+      desired.set(player.position.x - fx * 4.4, player.position.y + 3.2, player.position.z - fz * 4.4);
+    }
+    if (!indoors && cameraInsideBuilding(desired.x, desired.y, desired.z)) {
+      desired.set(player.position.x, Math.max(desired.y + 4.8, 8.2), player.position.z);
+    }
+    if (!indoors && (cameraInsideBuilding(desired.x, desired.y, desired.z) || cameraTooClose(eye, desired))) {
+      var camTries = [
+        [fx * 4.6, fz * 4.6],
+        [-fx * 4.6, -fz * 4.6],
+        [fz * 4.6, -fx * 4.6],
+        [-fz * 4.6, fx * 4.6],
+        [(fx + fz) * 3.4, (fz - fx) * 3.4],
+        [(fx - fz) * 3.4, (fz + fx) * 3.4]
+      ];
+      var ti;
+      for (ti = 0; ti < camTries.length; ti++) {
+        desired.set(player.position.x + camTries[ti][0], player.position.y + 3.4, player.position.z + camTries[ti][1]);
+        if (!cameraInsideBuilding(desired.x, desired.y, desired.z) && !cameraTooClose(eye, desired)) break;
+      }
+    }
+    if (!indoors && cameraInsideBuilding(desired.x, desired.y, desired.z)) {
+      placeHighCamera(desired);
+    }
+    if (!indoors) clampCamera(eye, desired);
+    if (!indoors && (cameraInsideBuilding(desired.x, desired.y, desired.z) || cameraTooClose(eye, desired))) {
+      placeHighCamera(desired);
+      clampCamera(eye, desired);
+    }
+    if (!indoors && (cameraInsideBuilding(desired.x, desired.y, desired.z) || cameraTooClose(eye, desired))) {
+      findClearCamera(eye, desired);
+    }
+    if (!indoors && desired.y > 7) look.set(player.position.x, player.position.y + 1.1, player.position.z);
+    if (desired.y < 0.6) desired.y = 0.6;
+    var shopRoom = serviceShopNow(room);
+    if (indoors && room.ceilingY && !shopRoom) {
+      var inset = 0.55;
       var top = room.ceilingY - 0.3;
-      if (desired.y > top) desired.y = top;
+      desired.y = Math.min(top, player.position.y + 2.15);
       if (desired.x < room.minX + inset) desired.x = room.minX + inset;
       if (desired.x > room.maxX - inset) desired.x = room.maxX - inset;
       if (desired.z < room.minZ + inset) desired.z = room.minZ + inset;
       if (desired.z > room.maxZ - inset) desired.z = room.maxZ - inset;
+      if (cameraTooClose(eye, desired)) {
+        desired.set(room.minX + 0.7, Math.min(top, player.position.y + 2.55), room.minZ + 0.7);
+        if (cameraTooClose(eye, desired)) desired.set(room.maxX - 0.7, Math.min(top, player.position.y + 2.55), room.maxZ - 0.7);
+      }
       if (camPos.y > top) camPos.y = top;
     }
+    if (shopRoom && shopRoom.room) {
+      shopCamPose(shopRoom, desired, look);
+    }
     var shopCam = window.StoreWorld && window.StoreWorld.camera();
+    var shopView = !!(shopCam || (shopRoom && shopRoom.room));
     if (shopCam) {
       desired.set(shopCam.x, shopCam.y, shopCam.z);
       look.set(shopCam.lookX, shopCam.lookY, shopCam.lookZ);
+      camPos.copy(desired);
+      camLook.copy(look);
+    } else if (shopRoom) {
+      camPos.copy(desired);
+      camLook.copy(look);
     }
     var k = 1 - Math.pow(0.001, dt);
-    camPos.lerp(desired, k);
+    if (!indoors && !shopView && cameraInsideBuilding(camPos.x, camPos.y, camPos.z) && !cameraInsideBuilding(desired.x, desired.y, desired.z)) {
+      camPos.copy(desired);
+    } else if (!shopView) {
+      camPos.lerp(desired, k);
+    }
     camLook.lerp(look, k);
+    if (!indoors && !shopView) clampCamera(eye, camPos);
+    if (!indoors && !shopView && (cameraInsideBuilding(camPos.x, camPos.y, camPos.z) || cameraTooClose(eye, camPos))) {
+      camPos.copy(desired);
+      clampCamera(eye, camPos);
+      if (cameraInsideBuilding(camPos.x, camPos.y, camPos.z) || cameraTooClose(eye, camPos)) {
+        placeHighCamera(camPos);
+        clampCamera(eye, camPos);
+      }
+      if (cameraInsideBuilding(camPos.x, camPos.y, camPos.z) || cameraTooClose(eye, camPos)) {
+        findClearCamera(eye, camPos);
+      }
+    }
+    if (!indoors && !shopView && cameraInsideBuilding(camPos.x, camPos.y, camPos.z)) {
+      findClearCamera(eye, camPos);
+    }
+    if (!indoors && !shopView && cameraInsideBuilding(camPos.x, camPos.y, camPos.z)) {
+      camPos.set(player.position.x, 9.4, player.position.z);
+      camLook.set(player.position.x + fx * 3.4, player.position.y + 1.2, player.position.z + fz * 3.4);
+    }
     camera.position.copy(camPos);
     camera.lookAt(camLook);
     if (firstPerson && playing && !shopCam && !(window.GtaCharacters && window.GtaCharacters.switching())) {
@@ -2713,6 +3904,82 @@
     }
     return true;
   }
+  function muzzleFlash(x, y, z, yaw) {
+    var flash = new T.Mesh(
+      new T.SphereGeometry(0.16, 8, 6),
+      new T.MeshBasicMaterial({ color: 0xfff1a0 })
+    );
+    flash.position.set(x + Math.sin(yaw) * 0.7, y, z + Math.cos(yaw) * 0.7);
+    flash.userData.life = 0.06;
+    scene.add(flash);
+    gunTraces.push(flash);
+  }
+  function sparkAt(x, y, z) {
+    var i;
+    for (i = 0; i < 5; i++) {
+      var spark = new T.Mesh(
+        new T.BoxGeometry(0.06, 0.06, 0.18),
+        new T.MeshBasicMaterial({ color: i % 2 ? 0xffe08a : 0xfff6d0 })
+      );
+      spark.position.set(x + (Math.random() - 0.5) * 0.4, y + Math.random() * 0.3, z + (Math.random() - 0.5) * 0.4);
+      spark.userData.life = 0.12;
+      scene.add(spark);
+      gunTraces.push(spark);
+    }
+  }
+  function punchBoom(x, z) {
+    addShot(x, 0.6, z, x, 3.2, z, 0xff5522);
+    var ball = new T.Mesh(
+      new T.SphereGeometry(3.4, 12, 10),
+      new T.MeshBasicMaterial({ color: 0xff7a22, transparent: true, opacity: 0.92 })
+    );
+    ball.position.set(x, 1.6, z);
+    ball.userData.life = 0.85;
+    scene.add(ball);
+    gunTraces.push(ball);
+    var puff;
+    for (puff = 0; puff < 5; puff++) {
+      var lobe = new T.Mesh(
+        new T.SphereGeometry(1.15 + (puff % 3) * 0.35, 8, 6),
+        new T.MeshBasicMaterial({ color: puff % 2 ? 0xffb347 : 0xff5522, transparent: true, opacity: 0.88 })
+      );
+      lobe.position.set(x + Math.cos(puff * 1.3) * 1.4, 1.1 + (puff % 3) * 0.55, z + Math.sin(puff * 1.3) * 1.4);
+      lobe.userData.life = 0.62;
+      scene.add(lobe);
+      gunTraces.push(lobe);
+    }
+    var ring = new T.Mesh(
+      new T.TorusGeometry(1.4, 0.18, 8, 20),
+      new T.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.95 })
+    );
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(x, 0.35, z);
+    ring.userData.life = 0.85;
+    scene.add(ring);
+    gunTraces.push(ring);
+    var core = new T.Mesh(
+      new T.SphereGeometry(1.3, 10, 8),
+      new T.MeshBasicMaterial({ color: 0xfff1a0, transparent: true, opacity: 0.95 })
+    );
+    core.position.set(x, 1.5, z);
+    core.userData.life = 0.22;
+    scene.add(core);
+    gunTraces.push(core);
+    sparkAt(x, 1.1, z);
+    sparkAt(x + 0.6, 1.6, z - 0.4);
+    sparkAt(x - 0.5, 1.8, z + 0.5);
+    var d;
+    for (d = 0; d < 8; d++) {
+      var chunk = new T.Mesh(
+        new T.BoxGeometry(0.22, 0.16, 0.28),
+        new T.MeshBasicMaterial({ color: d % 2 ? 0x3a2a22 : 0xffb347 })
+      );
+      chunk.position.set(x + Math.cos(d) * 1.1, 0.7 + (d % 3) * 0.35, z + Math.sin(d) * 1.1);
+      chunk.userData.life = 0.55;
+      scene.add(chunk);
+      gunTraces.push(chunk);
+    }
+  }
   function addShot(x, y, z, tx, ty, tz, color) {
     var dx = tx - x;
     var dy = ty - y;
@@ -2738,8 +4005,10 @@
     if (playerHp <= 0) {
       playerHp = 0;
       wasted = true;
+      document.body.classList.add('wasted-now');
       var overlay = document.getElementById('wastedOverlay');
       if (overlay) overlay.hidden = false;
+      if (window.Drop1Play && window.Drop1Play.endWar) window.Drop1Play.endWar(lifeApi(), 'Turf war ended');
     }
   }
   function chase(unit, speed, dt, radius) {
@@ -2767,7 +4036,7 @@
     }
     showUnits();
     var seen = false;
-    var dmg = wanted >= 4 ? 18 : (wanted >= 2 ? 11 : 7);
+    var dmg = wanted >= 4 ? 22 : (wanted >= 2 ? 14 : 9);
     var rate = wanted >= 4 ? 0.45 : 1.05;
     var i;
     function act(list, speed, radius) {
@@ -2788,7 +4057,7 @@
         }
       }
     }
-    act(copPool, wanted >= 4 ? 8.5 : 6.2, 0.45);
+    act(copPool, wanted >= 4 ? 9.4 : 7.1, 0.45);
     act(cruiserPool, wanted >= 4 ? 16 : 12, 1.15);
     if (seen) lostSight = 0;
     else lostSight += dt;
@@ -2842,31 +4111,89 @@
     }
     shootList(copPool);
     shootList(cruiserPool);
-    if (window.CityLife.damageFromShot(alongSide)) hit = true;
+    var dmg = equipped === 'minigun' ? 5 : (equipped === 'shotgun' || equipped === 'pump-shotgun' ? 34 : (equipped === 'sniper' ? 42 : 22));
+    if (window.CityLife.damageFromShot(alongSide, dmg)) {
+      hit = true;
+      sparkAt(ox + fx * Math.min(range, 8), oy, oz + fz * Math.min(range, 8));
+    }
+    if (window.Drop1Play && window.Drop1Play.hurtWar) {
+      var wi;
+      var wf = window.Drop1Play.warFoes();
+      var bestWar = null;
+      var bestWarD = 1e9;
+      for (wi = 0; wi < wf.length; wi++) {
+        if (!alongSide(wf[wi].x, wf[wi].z)) continue;
+        var wdx = wf[wi].x - ox;
+        var wdz = wf[wi].z - oz;
+        var wd = wdx * wdx + wdz * wdz;
+        if (wd < bestWarD) {
+          bestWarD = wd;
+          bestWar = wf[wi];
+        }
+      }
+      if (bestWar) {
+        window.Drop1Play.hurtWar(bestWar.x, bestWar.z, dmg);
+        hit = true;
+      }
+    }
+    var carsNear = window.CityLife.carList ? window.CityLife.carList() : [];
+    var ci;
+    for (ci = 0; ci < carsNear.length; ci++) {
+      if (activeCar && carsNear[ci].id === activeCar.id) continue;
+      if (alongSide(carsNear[ci].x, carsNear[ci].z) && window.CityLife.carById) {
+        var hitCar = window.CityLife.carById(carsNear[ci].id);
+        if (hitCar) window.CityLife.hurtCar(hitCar, equipped === 'rpg' ? 80 : 8, lifeApi());
+      }
+    }
     return hit;
   }
   function respawnJJ() {
     wasted = false;
+    document.body.classList.remove('wasted-now');
     var overlay = document.getElementById('wastedOverlay');
     if (overlay) overlay.hidden = true;
     playerHp = maxHp;
     clearWanted();
     showUnits();
-    if (mounted) toggleBike();
+    coverPose = null;
+    coverLook = 0;
+    if (activeCar) exitCar();
+    else if (mounted) dismount();
+    mounted = false;
+    activeCar = null;
+    rideSpeed = 0;
+    rideLat = 0;
     player.position.set(spawn.x, spawn.y, spawn.z);
     player.velocity.set(0, 0, 0);
     player.yaw = spawn.yaw;
     player.grounded = true;
-    rideSpeed = 0;
+    if (jack.parent !== scene) {
+      if (jack.parent) jack.parent.remove(jack);
+      scene.add(jack);
+    }
     jack.position.copy(player.position);
-    jack.rotation.y = spawn.yaw;
+    jack.rotation.set(0, spawn.yaw, 0);
+    jack.scale.setScalar(1.48);
     if (world.bike) world.bike.position.copy(world.bikePark || player.position);
+    snapPlayCamera();
   }
+  document.getElementById('shopPickClose').addEventListener('click', function () { closeShopPick(); });
   document.getElementById('respawnBtn').addEventListener('click', function () { respawnJJ(); });
   document.getElementById('missionRetry').addEventListener('click', function () { window.CityLife.closeFail(); });
   document.getElementById('newGameBtn').addEventListener('click', function () {
+    document.getElementById('newGameAsk').hidden = false;
+  });
+  document.getElementById('newGameYes').addEventListener('click', function () {
+    document.getElementById('newGameAsk').hidden = true;
     window.CityLife.reset();
+    if (window.Drop1Play && window.Drop1Play.reset) window.Drop1Play.reset();
+    try { localStorage.removeItem('crimeCityDrop1'); } catch (err) {}
+    playing = false;
+    document.body.classList.remove('playing');
     beginPlay();
+  });
+  document.getElementById('newGameNo').addEventListener('click', function () {
+    document.getElementById('newGameAsk').hidden = true;
   });
 
   function nearestCop(from, range) {
@@ -2894,7 +4221,61 @@
     var i;
     for (i = 0; i < crew.length; i++) {
       var mate = crew[i];
+      mate.group.visible = true;
+      var seated = !!(activeCar && mate.following && mate.group.parent === activeCar.group);
       var g = mate.group;
+      if (seated) {
+        mate.cd -= dt;
+        if (mate.following && !wasted && mate.cd <= 0) {
+          var copRide = wanted > 0 ? nearestCop(g.getWorldPosition(stepCrew._p || (stepCrew._p = new T.Vector3())), 18) : null;
+          var foesRide = (window.Drop1Play && window.Drop1Play.war && window.Drop1Play.war()) ? [] : (window.CityLife.foes ? window.CityLife.foes() : []);
+          var foeRide = null;
+          var wp = g.getWorldPosition(stepCrew._p || (stepCrew._p = new T.Vector3()));
+          var bestRide = 18 * 18;
+          var fr;
+          for (fr = 0; fr < foesRide.length; fr++) {
+            var frx = foesRide[fr].x - wp.x;
+            var frz = foesRide[fr].z - wp.z;
+            var frd = frx * frx + frz * frz;
+            if (frd < bestRide) {
+              bestRide = frd;
+              foeRide = foesRide[fr];
+            }
+          }
+          if (window.Drop1Play && window.Drop1Play.warFoes) {
+            var warRide = window.Drop1Play.warFoes();
+            var wr;
+            for (wr = 0; wr < warRide.length; wr++) {
+              var wrx = warRide[wr].x - wp.x;
+              var wrz = warRide[wr].z - wp.z;
+              var wrd = wrx * wrx + wrz * wrz;
+              if (wrd < bestRide) {
+                bestRide = wrd;
+                foeRide = { x: warRide[wr].x, z: warRide[wr].z, war: true };
+              }
+            }
+          }
+          if (foeRide) {
+            mate.cd = 0.7;
+            addShot(wp.x, 1.35, wp.z, foeRide.x, 1.2, foeRide.z, 0x9dff6a);
+            if (foeRide.war && window.Drop1Play.hurtWar) window.Drop1Play.hurtWar(foeRide.x, foeRide.z, 18);
+            else window.CityLife.damageFromShot(function (ex, ez) {
+              var ddx = ex - foeRide.x;
+              var ddz = ez - foeRide.z;
+              return ddx * ddx + ddz * ddz < 4;
+            }, 16);
+          } else if (copRide) {
+            mate.cd = 0.9;
+            addShot(wp.x, 1.35, wp.z, copRide.mesh.position.x, 1.2, copRide.mesh.position.z, 0x9dff6a);
+            copRide.hp -= 16;
+            if (copRide.hp <= 0) {
+              copRide.shown = false;
+              copRide.mesh.visible = false;
+            }
+          }
+        }
+        continue;
+      }
       mate.phase += dt * 2.2;
       var sway = Math.sin(mate.phase);
       if (mate.armL) mate.armL.rotation.x = sway * 0.2;
@@ -2903,19 +4284,37 @@
       var tz = mate.homeZ;
       var face = Math.PI / 2;
       if (mate.following && !currentRoom()) {
-        var back = 2.3 + i * 0.15;
-        var side = (i - 1.5) * 0.85;
-        var fx = Math.sin(player.yaw);
-        var fz = Math.cos(player.yaw);
-        tx = player.position.x - fx * back + Math.cos(player.yaw) * side;
-        tz = player.position.z - fz * back - Math.sin(player.yaw) * side;
+        var slot = followBeside(i, crew.length, player.position.x, player.position.z, player.yaw);
+        tx = slot.x;
+        tz = slot.z;
         face = player.yaw;
+        if (blocksCameraLine(tx, tz) || blocksCameraLine(g.position.x, g.position.z)) {
+          var ax = player.position.x - camera.position.x;
+          var az = player.position.z - camera.position.z;
+          var al = Math.sqrt(ax * ax + az * az) || 1;
+          var leftX = tx + (-az / al) * 3.8;
+          var leftZ = tz + (ax / al) * 3.8;
+          var rightX = tx - (-az / al) * 3.8;
+          var rightZ = tz - (ax / al) * 3.8;
+          var dl = (leftX - g.position.x) * (leftX - g.position.x) + (leftZ - g.position.z) * (leftZ - g.position.z);
+          var dr = (rightX - g.position.x) * (rightX - g.position.x) + (rightZ - g.position.z) * (rightZ - g.position.z);
+          if (dl <= dr) { tx = leftX; tz = leftZ; }
+          else { tx = rightX; tz = rightZ; }
+        }
       }
       var dx = tx - g.position.x;
       var dz = tz - g.position.z;
       var len = Math.sqrt(dx * dx + dz * dz) || 0;
+      if (mate.following && len > 28) {
+        g.position.set(tx, 0.22, tz);
+        window.CityCollide.collide(g.position, 0.4, solidBuildings());
+        g.position.y = 0.22;
+        dx = 0;
+        dz = 0;
+        len = 0;
+      }
       if (len > 0.35) {
-        var step = Math.min(len, (mate.following ? 8 : 6) * dt);
+        var step = Math.min(len, (mate.following ? (len > 18 ? 16 : 8) : 6) * dt);
         g.position.x += dx / len * step;
         g.position.z += dz / len * step;
         g.position.y = 0.35;
@@ -2940,11 +4339,44 @@
       }
       var pdx = player.position.x - g.position.x;
       var pdz = player.position.z - g.position.z;
-      if (mate.tag) mate.tag.visible = playing && (pdx * pdx + pdz * pdz) < 64;
+      if (mate.tag) {
+        var cdx = camera.position.x - g.position.x;
+        var cdz = camera.position.z - g.position.z;
+        mate.tag.visible = playing && !mate.following && (pdx * pdx + pdz * pdz) < 64 && (cdx * cdx + cdz * cdz) > 9;
+      }
+      mate.group.visible = true;
       mate.cd -= dt;
-      if (mate.following && wanted > 0 && !wasted && mate.cd <= 0) {
-        var cop = nearestCop(g.position, 16);
-        if (cop) {
+      if (mate.following && !wasted && mate.cd <= 0) {
+        var cop = wanted > 0 ? nearestCop(g.position, 16) : null;
+        var foes = (window.Drop1Play && window.Drop1Play.war && window.Drop1Play.war()) ? [] : (window.CityLife.foes ? window.CityLife.foes() : []);
+        var foe = null;
+        var fi;
+        var bestF = 18 * 18;
+        for (fi = 0; fi < foes.length; fi++) {
+          var fdx = foes[fi].x - g.position.x;
+          var fdz = foes[fi].z - g.position.z;
+          var fd = fdx * fdx + fdz * fdz;
+          if (fd < bestF) { bestF = fd; foe = foes[fi]; }
+        }
+        if (window.Drop1Play && window.Drop1Play.warFoes) {
+          var wf = window.Drop1Play.warFoes();
+          for (fi = 0; fi < wf.length; fi++) {
+            var wdx = wf[fi].x - g.position.x;
+            var wdz = wf[fi].z - g.position.z;
+            var wd = wdx * wdx + wdz * wdz;
+            if (wd < bestF) { bestF = wd; foe = wf[fi]; foe.war = true; }
+          }
+        }
+        if (foe) {
+          mate.cd = 0.7;
+          addShot(g.position.x, 1.35, g.position.z, foe.x, 1.2, foe.z, 0x9dff6a);
+          if (foe.war && window.Drop1Play.hurtWar) window.Drop1Play.hurtWar(foe.x, foe.z, 18);
+          else window.CityLife.damageFromShot(function (ex, ez) {
+            var ddx = ex - foe.x;
+            var ddz = ez - foe.z;
+            return ddx * ddx + ddz * ddz < 4;
+          }, 16);
+        } else if (cop) {
           mate.cd = 0.9;
           addShot(g.position.x, 1.35, g.position.z, cop.mesh.position.x, 1.2, cop.mesh.position.z, 0x9dff6a);
           cop.hp -= 16 + window.CityLife.rank() * 8;
@@ -3023,11 +4455,17 @@
     return !!(action && action.touch && bag[action.touch]);
   }
   function holdTrack(id, on, dt) {
-    var rec = holdClock[id] || { t: 0, was: false };
+    var rec = holdClock[id] || { t: 0, was: false, at: 0 };
     var tap = false;
-    if (on) rec.t += dt;
-    else if (rec.was && rec.t > 0 && rec.t < 0.22) tap = true;
-    if (!on) rec.t = 0;
+    var now = performance.now();
+    if (on) {
+      if (!rec.was) rec.at = now;
+      rec.t = (now - rec.at) / 1000;
+    } else if (rec.was && rec.t > 0 && rec.t < 0.22) tap = true;
+    if (!on) {
+      rec.t = 0;
+      rec.at = 0;
+    }
     rec.was = !!on;
     holdClock[id] = rec;
     return { held: !!(on && rec.t >= 0.16), tap: tap };
@@ -3048,8 +4486,10 @@
     var snap = padSnap(pad);
     var move = codeAxis(foot('move'), bag);
     var steer = codeAxis(car('steer'), bag);
-    var gas = codeDown(car('throttle'), bag) ? 1 : 0;
-    var brake = codeDown(car('brake'), bag) ? 1 : 0;
+    var gas = (codeDown(car('throttle'), bag) || touchOn(car('throttle'), heldTouch) || (driving && snap.now[7])) ? 1 : 0;
+    var brake = (codeDown(car('brake'), bag) || touchOn(car('brake'), heldTouch) || (driving && snap.now[6] && !snap.now[4])) ? 1 : 0;
+    if (heldTouch['gta-steer-left']) steer.x = -1;
+    if (heldTouch['gta-steer-right']) steer.x = 1;
     var lookX = padAxis(pad, 2);
     var lookY = padAxis(pad, 3);
     var out = {
@@ -3081,6 +4521,7 @@
       horn: false,
       duck: false,
       handbrake: false,
+      nitro: false,
       hop: false,
       use: false,
       pause: !!snap.edge[9],
@@ -3094,9 +4535,9 @@
       out.pointer = { x: window.innerWidth / 2 + lookX * 220, y: window.innerHeight / 2 + lookY * 220 };
     }
     var n;
-    for (n = 1; n <= 8; n++) if (hitBag['Digit' + n]) out.slot = n;
+    for (n = 1; n <= 8; n++) if (hitBag['Digit' + n] || edgeTouch['gta-weapon-' + n]) out.slot = n;
     var aimFoot = !!(mouseBag.aim || snap.now[6] || touchOn(foot('aim'), heldTouch));
-    out.charWheel = codeDown(foot('characterWheel'), bag) || !!snap.now[13] || touchOn(foot('characterWheel'), heldTouch);
+    out.charWheel = false;
     out.camera = codeDown(foot('camera'), hitBag) || !!snap.edge[8] || touchOn(foot('camera'), edgeTouch);
     out.ability = codeDown(foot('ability'), bag) || !!(snap.now[10] && snap.now[11]) || touchOn(foot('ability'), heldTouch);
     out.enter = codeDown(driving ? car('enterExit') : foot('enterExit'), hitBag) || !!snap.edge[3] ||
@@ -3119,25 +4560,30 @@
       var nade = codeDown(foot('grenade'), bag) || touchOn(foot('grenade'), heldTouch) || !!(snap.now[6] && snap.now[14]);
       var nadeRec = holdClock.nade || { was: false };
       out.grenadeHold = nade;
-      out.grenade = nadeRec.was && !nade;
+      out.grenade = !!hitBag.KeyG || !!edgeTouch['gta-grenade'];
       nadeRec.was = nade;
       holdClock.nade = nadeRec;
       var flashPad = aimFoot && snap.edge[15];
       out.flashlight = codeDown(foot('flashlight'), hitBag) || touchOn(foot('flashlight'), edgeTouch) || flashPad;
       out.weaponNext = (!flashPad && !!snap.edge[15]) || touchOn(foot('weaponNext'), edgeTouch);
       out.weaponPrev = !(aimFoot && snap.now[14]) && (!!snap.edge[14] || touchOn(foot('weaponPrev'), edgeTouch));
-      out.use = !!hitBag.KeyE || !!edgeTouch['gta-use'];
+      out.use = !!hitBag.KeyE || !!edgeTouch['gta-use'] || !!edgeTouch.use;
     } else {
       var padA = holdTrack('padA', !!snap.now[0], dt);
       out.duck = codeDown(car('duck'), bag) || touchOn(car('duck'), heldTouch) || padA.held;
       out.hop = holdTrack('hopKey', codeDown(car('lowriderHop'), bag), dt).tap || touchOn(car('lowriderHop'), edgeTouch) || padA.tap;
       out.handbrake = codeDown(car('handbrake'), bag) || !!(snap.now[5] && !snap.now[4]) || touchOn(car('handbrake'), heldTouch);
+      out.nitro = codeDown(car('nitro'), bag) || !!snap.now[11] || touchOn(car('nitro'), heldTouch);
       out.horn = codeDown(car('horn'), bag) || !!snap.now[10] || touchOn(car('horn'), heldTouch);
       out.radioWheel = codeDown(car('radioWheel'), bag) || !!snap.now[14] || touchOn(car('radioWheel'), heldTouch);
       out.aim = !!(mouseBag.aim || snap.now[4] || touchOn(car('aim'), heldTouch));
       out.fire = !!((mouseBag.left && mouseBag.aim) || (snap.now[4] && snap.now[5]) || touchOn(car('fire'), heldTouch));
       out.weaponNext = !!snap.edge[2] || touchOn(car('weaponNext'), edgeTouch);
       out.weaponPrev = touchOn(car('weaponPrev'), edgeTouch);
+      out.sprint = codeDown(foot('sprint'), bag) || !!snap.now[0] || touchOn(foot('sprint'), heldTouch);
+      if (ctx.mode === 'bike') {
+        out.jump = codeDown(foot('jump'), hitBag) || !!snap.edge[2] || touchOn(foot('jump'), edgeTouch);
+      }
     }
     if (out.charWheel) out.weaponWheel = false;
     return out;
@@ -3150,15 +4596,16 @@
     var skip = { 'gta-move': 1, 'gta-look': 1 };
     var short = {
       sprint: 'RUN', jump: 'JUMP', crouch: 'CROUCH', cover: 'COVER', ability: 'ABILITY',
-      characterWheel: 'CREW', camera: 'VIEW', aim: 'AIM', fire: 'FIRE', reload: 'RELOAD',
+      camera: 'VIEW', aim: 'AIM', fire: 'FIRE', reload: 'RELOAD',
       weaponWheel: 'GUNS', weaponNext: 'NEXT', weaponPrev: 'PREV', grenade: 'NADE',
       flashlight: 'LIGHT', enterExit: 'RIDE', throttle: 'GAS', brake: 'BRAKE',
-      handbrake: 'HOLD', duck: 'DUCK', horn: 'HORN', radioWheel: 'RADIO', lowriderHop: 'HOP'
+      handbrake: 'HOLD', duck: 'DUCK', horn: 'HORN', radioWheel: 'RADIO', lowriderHop: 'HOP', nitro: 'NITRO'
     };
     function add(list, cls, context) {
       var i;
       for (i = 0; i < list.length; i++) {
         var item = list[i];
+        if (item.action === 'characterWheel') continue;
         if (skip[item.id] || document.getElementById(item.id)) {
           if (document.getElementById(item.id)) document.getElementById(item.id).classList.add(cls);
           continue;
@@ -3172,11 +4619,32 @@
         var label = short[item.action] || (action && action.label) || item.action;
         if (item.id === 'gta-exit') label = 'EXIT';
         btn.textContent = label;
+        var keep = {
+          jump: 1, enterExit: 1, aim: 1, fire: 1, throttle: 1, brake: 1, lowriderHop: 1, nitro: 1
+        };
+        if (item.id === 'gta-aim-car' || item.id === 'gta-fire-car') btn.classList.add('extra-touch');
+        else if (!keep[item.action] && item.id !== 'gta-exit' && item.id !== 'gta-use') btn.classList.add('extra-touch');
         box.appendChild(btn);
       }
     }
     add(map.touchIds('onFoot'), 'foot-only', 'onFoot');
     add(map.touchIds('inCar'), 'car-only', 'inCar');
+    if (!document.getElementById('gta-steer-left')) {
+      var leftBtn = document.createElement('button');
+      leftBtn.type = 'button';
+      leftBtn.id = 'gta-steer-left';
+      leftBtn.className = 'tbtn car-only';
+      leftBtn.setAttribute('data-touch', 'gta-steer-left');
+      leftBtn.textContent = 'LEFT';
+      box.appendChild(leftBtn);
+      var rightBtn = document.createElement('button');
+      rightBtn.type = 'button';
+      rightBtn.id = 'gta-steer-right';
+      rightBtn.className = 'tbtn car-only';
+      rightBtn.setAttribute('data-touch', 'gta-steer-right');
+      rightBtn.textContent = 'RIGHT';
+      box.appendChild(rightBtn);
+    }
     if (!document.getElementById('gta-use')) {
       var use = document.createElement('button');
       use.type = 'button';
@@ -3186,27 +4654,51 @@
       use.textContent = 'USE';
       box.appendChild(use);
     }
+    var more = document.getElementById('touchMore');
+    if (more && !more.getAttribute('data-bound')) {
+      more.setAttribute('data-bound', '1');
+      var moreLock = 0;
+      function toggleMore(ev) {
+        if (ev) ev.preventDefault();
+        var now = Date.now();
+        if (now - moreLock < 400) return;
+        moreLock = now;
+        document.body.classList.toggle('touch-more');
+        more.textContent = document.body.classList.contains('touch-more') ? 'LESS' : 'MORE';
+      }
+      more.addEventListener('click', toggleMore);
+      more.addEventListener('touchend', toggleMore);
+    }
   }
   var radioWas = false;
   var radioPick = 0;
-  function stepRadio(act) {
+  var radioHold = 0;
+  function stepRadio(act, dt) {
     var root = document.getElementById('gtaRadio');
     var card = document.getElementById('gtaRadioCard');
     if (!root || !card) return;
     var names = window.CityLife.stationNames ? window.CityLife.stationNames() : [];
     if (act.radioWheel && activeCar && names.length) {
-      var ang = Math.atan2((act.pointer.y || 0) - window.innerHeight / 2, (act.pointer.x || 0) - window.innerWidth / 2);
-      var turns = (ang + Math.PI / 2) / (Math.PI * 2);
-      turns = turns - Math.floor(turns);
-      radioPick = Math.floor(turns * names.length) % names.length;
-      card.textContent = names[radioPick];
-      root.hidden = false;
+      radioHold += dt || 0.016;
+      if (radioHold >= 0.28) {
+        var ang = Math.atan2((act.pointer.y || 0) - window.innerHeight / 2, (act.pointer.x || 0) - window.innerWidth / 2);
+        var turns = (ang + Math.PI / 2) / (Math.PI * 2);
+        turns = turns - Math.floor(turns);
+        radioPick = Math.floor(turns * names.length) % names.length;
+        card.textContent = names[radioPick];
+        root.hidden = false;
+      }
       radioWas = true;
     } else if (radioWas) {
       root.hidden = true;
       radioWas = false;
-      if (names[radioPick] && window.CityLife.tune) popup(window.CityLife.tune(names[radioPick]), '#7dffe1');
-    } else root.hidden = true;
+      if (radioHold < 0.28 && window.CityLife.nextRadio) popup(window.CityLife.nextRadio(), '#7dffe1');
+      else if (names[radioPick] && window.CityLife.tune) popup(window.CityLife.tune(names[radioPick]), '#7dffe1');
+      radioHold = 0;
+    } else {
+      root.hidden = true;
+      radioHold = 0;
+    }
   }
   function syncGtaHud() {
     var route = [];
@@ -3355,6 +4847,7 @@
     player.yaw = spot.yaw || player.yaw;
     player.velocity.set(0, 0, 0);
     rideSpeed = 0;
+    rideLat = 0;
     jack.position.copy(player.position);
     jack.rotation.set(0, player.yaw, 0);
     tintHero(id);
@@ -3396,6 +4889,7 @@
       return;
     }
     if (wasted) {
+      window.CityLife.step(dt, lifeApi());
       if (gp.jump || gp.use || hit('Enter')) respawnJJ();
       if (hpTextEl) hpTextEl.textContent = String(playerHp);
       if (hpFillEl) hpFillEl.style.width = ((playerHp / maxHp) * 100) + '%';
@@ -3423,11 +4917,11 @@
     });
     lastAct = act;
     if (act.pause) setPaused(!paused);
-    if (act.weaponWheel && !mounted && !(window.StoreWorld && window.StoreWorld.menuOpen())) {
+    if (act.weaponWheel && !activeCar && !(window.StoreWorld && window.StoreWorld.menuOpen())) {
       if (!window.GtaHud.wheelOpen()) window.GtaHud.openWheel();
       window.GtaHud.point(act.pointer.x, act.pointer.y);
     } else if (window.GtaHud.wheelOpen()) window.GtaHud.confirm();
-    var wheels = window.GtaHud.slowMo() || act.charWheel || act.radioWheel || window.GtaCharacters.isOpen();
+    var wheels = window.GtaHud.slowMo() || act.radioWheel || window.GtaCharacters.isOpen();
     var scale = window.GtaCharacters.mods().timeScale || 1;
     if (wheels) scale = Math.min(scale, 0.3);
     if (!window.GtaCharacters.switching()) dt = realDt * scale;
@@ -3441,6 +4935,11 @@
       popup(flash.on ? 'Flashlight on' : 'Flashlight off', '#f3d36b');
     }
     if (act.enter) enterExit();
+    if (act.jump && mounted && !activeCar && window.Drop1Play) window.Drop1Play.bunnyHop();
+    if (window.Drop1Play && window.Drop1Play.holdNitro) {
+      window.Drop1Play.holdNitro(!!(activeCar && act.nitro));
+      if (window.Drop1Play.tickNitro) window.Drop1Play.tickNitro(realDt);
+    }
     if (act.cover && !mounted) {
       if (coverPose) { coverPose = null; coverLook = 0; }
       else {
@@ -3523,18 +5022,36 @@
       var throttle = moveSm.z;
       var accel = 0;
       var boost = activeCar ? 1 : ((world.bike.userData && world.bike.userData.turbo) || 1);
-      var TOP = (activeCar ? window.CityLife.topSpeed(activeCar) : 42) * boost;
+      var TOP = (activeCar ? window.CityLife.topSpeed(activeCar) : 28) * boost;
+      var nitroNow = !!(activeCar && window.Drop1Play && window.Drop1Play.nitroOn());
+      if (nitroNow) TOP *= 1.28;
       if (throttle > 0.12) accel = 17 * boost * throttle * (1 - Math.max(0, rideSpeed) / (TOP * 1.2));
-      else if (throttle < -0.12) accel = -36;
+      else if (throttle < -0.12) accel = -62;
       else accel = rideSpeed > 0 ? -(6.2 + rideSpeed * 0.2) : (rideSpeed < 0 ? 6.2 : 0);
+      if (nitroNow) accel += 26;
       rideSpeed += accel * dt;
-      if (act.handbrake) rideSpeed -= rideSpeed * Math.min(1, dt * 4.5);
+      if (act.handbrake) rideSpeed -= rideSpeed * Math.min(1, dt * 2.4);
       if (rideSpeed > TOP) rideSpeed = TOP;
       if (rideSpeed < -9) rideSpeed = -9;
       fx = Math.sin(player.yaw);
       fz = Math.cos(player.yaw);
-      player.velocity.x = fx * rideSpeed;
-      player.velocity.z = fz * rideSpeed;
+      var rx = Math.cos(player.yaw);
+      var rz = -Math.sin(player.yaw);
+      if (activeCar) {
+        var grip = act.handbrake ? 0.22 : 9.2;
+        if (act.handbrake && Math.abs(steerSm) > 0.05 && Math.abs(rideSpeed) > 2.4) {
+          rideLat += steerSm * rideSpeed * 9.6 * dt;
+        }
+        rideLat += (0 - rideLat) * Math.min(1, grip * dt);
+        if (rideLat > 16) rideLat = 16;
+        if (rideLat < -16) rideLat = -16;
+        player.velocity.x = fx * rideSpeed + rx * rideLat;
+        player.velocity.z = fz * rideSpeed + rz * rideLat;
+      } else {
+        rideLat = 0;
+        player.velocity.x = fx * rideSpeed;
+        player.velocity.z = fz * rideSpeed;
+      }
       player.velocity.y = 0;
       var expectX = player.position.x + player.velocity.x * dt;
       var expectZ = player.position.z + player.velocity.z * dt;
@@ -3543,7 +5060,10 @@
       player.position.y = world.floor.y;
       window.CityCollide.collide(player.position, activeCar ? 1.25 : 1.05, solidBuildings());
       var slammed = Math.abs(player.position.x - expectX) + Math.abs(player.position.z - expectZ) > 0.12;
-      if (slammed) rideSpeed *= 0.4;
+      if (slammed) {
+        rideSpeed *= 0.4;
+        rideLat *= 0.3;
+      }
       if (slammed && activeCar) carHit = true;
       player.grounded = true;
       var rig = activeCar ? activeCar.group : world.bike;
@@ -3554,6 +5074,7 @@
         if (act.hop) activeCar.hop = 0.7;
         activeCar.hop = Math.max(0, (activeCar.hop || 0) - dt);
       }
+      if (!activeCar && window.Drop1Play) hop = window.Drop1Play.hopY();
       rig.position.set(player.position.x, player.position.y + hop, player.position.z);
       rig.rotation.set(0, player.yaw, activeCar ? 0 : bikeLean);
       if (!activeCar) spinWheels(dt);
@@ -3682,6 +5203,34 @@
           break;
         }
       }
+      var punchYaw = player.yaw;
+      var pfx = Math.sin(punchYaw);
+      var pfz = Math.cos(punchYaw);
+      function punchHit(ex, ez) {
+        var dx = ex - player.position.x;
+        var dz = ez - player.position.z;
+        var dist2 = dx * dx + dz * dz;
+        var ahead = dx * pfx + dz * pfz;
+        return dist2 < reach * reach && ahead > -0.35;
+      }
+      if (window.CityLife && window.CityLife.damageFromShot) window.CityLife.damageFromShot(punchHit, 28);
+      if (window.Drop1Play && window.Drop1Play.hurtWar) {
+        var warNear = window.Drop1Play.warFoes();
+        var wi;
+        var punchBest = null;
+        var punchBestD = 1e9;
+        for (wi = 0; wi < warNear.length; wi++) {
+          if (!punchHit(warNear[wi].x, warNear[wi].z)) continue;
+          var pdx = warNear[wi].x - player.position.x;
+          var pdz = warNear[wi].z - player.position.z;
+          var pd = pdx * pdx + pdz * pdz;
+          if (pd < punchBestD) {
+            punchBestD = pd;
+            punchBest = warNear[wi];
+          }
+        }
+        if (punchBest) window.Drop1Play.hurtWar(punchBest.x, punchBest.z, 28);
+      }
     }
     if (activeCar && pressed.KeyE) {
       var keptCar = window.CityLife.serviceUse(player.position, activeCar, lifeApi());
@@ -3693,7 +5242,12 @@
       if (shopUse) takeDeal(window.StoreWorld.confirm(player.position.x, player.position.z));
       else {
         var did = window.CityLife.serviceUse(player.position, null, lifeApi());
-        if (!did) useStation(nearestStation());
+        var dropTip = window.Drop1Play && window.Drop1Play.prompt(player.position.x, player.position.z);
+        if (!did && dropTip && /Spray|Recruit/.test(dropTip)) did = window.Drop1Play.use(player.position.x, player.position.z, { popup: popup });
+        if (!did && nearestStation()) {
+          did = !!useStation(nearestStation());
+        }
+        if (!did && !nearestStation() && window.Drop1Play) did = window.Drop1Play.use(player.position.x, player.position.z, { popup: popup });
       }
     }
     buff.sprint = Math.max(0, buff.sprint - dt);
@@ -3714,6 +5268,10 @@
     poseHero(dt, Math.abs(moveX) + Math.abs(moveZ) > 0.05, !player.grounded && !mounted);
     fadeWalls(world.safeWalls);
     if (world.shop) fadeWalls(world.shop.walls);
+    if (world.rooms) {
+      var ri;
+      for (ri = 0; ri < world.rooms.length; ri++) if (world.rooms[ri].walls) fadeWalls(world.rooms[ri].walls);
+    }
     var ti;
     var traffic = world.traffic || [];
     for (ti = 0; ti < traffic.length; ti++) {
@@ -3748,18 +5306,14 @@
     updatePrompt();
     stepGrenades(dt);
     stepLamp();
-    if (act.charWheel) {
-      if (!window.GtaCharacters.isOpen() && !window.GtaCharacters.switching()) window.GtaCharacters.open();
-      aimCrew(act.pointer);
-    } else if (charHeld) window.GtaCharacters.confirm();
-    charHeld = !!act.charWheel;
+    charHeld = false;
     window.GtaCharacters.hold(!!act.ability);
     document.body.classList.toggle('on-foot', !mounted);
     document.body.classList.toggle('in-car', !!activeCar);
     document.body.classList.toggle('on-bike', mounted && !activeCar);
     document.body.classList.toggle('lowrider', !!(activeCar && activeCar.type === 'lowrider'));
     if (throwMode && mouse.leftEdge) throwGrenade();
-    stepRadio(act);
+    stepRadio(act, dt);
     window.GtaHud.show();
     syncGtaHud();
     updateCamera(dt);
@@ -3776,9 +5330,19 @@
       camPos.set(crewFrame.camera.position.x, crewFrame.camera.position.y, crewFrame.camera.position.z);
       camLook.set(crewFrame.camera.lookAt.x, crewFrame.camera.lookAt.y, crewFrame.camera.lookAt.z);
     }
+    if (crewFrame && crewFrame.arrived) snapPlayCamera();
+    var inServiceShop = false;
+    if (world.shops && currentRoom()) {
+      var shopHide;
+      for (shopHide = 0; shopHide < world.shops.length; shopHide++) {
+        var shopItem = world.shops[shopHide];
+        if (shopItem.room === currentRoom() && (shopItem.id === 'clothes' || shopItem.id === 'barber' || shopItem.id === 'diner')) inServiceShop = true;
+      }
+    }
     jack.visible = !(firstPerson && !window.GtaCharacters.switching());
     if (crouchOn && !mounted) jack.scale.set(1.48, 1.05, 1.48);
     else if (!mounted) jack.scale.setScalar(1.48);
+    else if (activeCar) jack.scale.set(0.56, 0.44, 0.56);
     if (helpEl) helpEl.hidden = playing;
     jumpBuffer = Math.max(0, jumpBuffer - dt);
     justStarted = false;
@@ -3827,7 +5391,7 @@
   function setPaused(next) {
     if (!playing) return;
     paused = !!next;
-    if (paused && window.CityLife.saveNow) window.CityLife.saveNow();
+    if (paused && window.CityLife.saveNow) window.CityLife.saveNow({ x: player.position.x, z: player.position.z, yaw: player.yaw });
     if (!paused) {
       mapOpen = false;
       document.getElementById('mapOverlay').hidden = true;
@@ -3872,6 +5436,127 @@
     radioRoot.appendChild(radioCard);
     document.body.appendChild(radioRoot);
   }
+  window.CrimeCity = {
+    state: function () { return window.CityLife.state(); },
+    player: function () { return { x: player.position.x, y: player.position.y, z: player.position.z, yaw: player.yaw, hp: playerHp, mounted: mounted, car: !!activeCar, gun: equipped, speed: rideSpeed, vx: player.velocity.x, vz: player.velocity.z }; },
+    car: function () { return activeCar; },
+    pose: function () { return { crouch: !!crouchOn, cover: !!coverPose, flash: !!(flash && flash.on), sprint: !!sprinting, wheel: !!(window.GtaHud && window.GtaHud.wheelOpen && window.GtaHud.wheelOpen()), camY: camera.position.y, hair: hairI, outfit: fitI, radio: window.CityLife.radioName ? window.CityLife.radioName() : '' }; },
+    cam: function () { return { x: camera.position.x, y: camera.position.y, z: camera.position.z }; },
+    warp: function (x, z, yaw) {
+      coverPose = null;
+      coverLook = 0;
+      if (activeCar) exitCar();
+      else if (mounted) dismount();
+      player.position.set(x, world.floor.y, z);
+      player.yaw = yaw || 0;
+      player.grounded = true;
+      player.velocity.set(0, 0, 0);
+      window.CityCollide.collide(player.position, 0.55, solidBuildings());
+      jack.position.copy(player.position);
+      jack.rotation.y = player.yaw;
+      snapPlayCamera();
+      snapFollowers();
+    },
+    face: function (yaw) {
+      player.yaw = yaw || 0;
+      if (jack.parent === scene) jack.rotation.y = player.yaw;
+      snapPlayCamera();
+    },
+    punch: function () {
+      mouse.aim = false;
+      mouse.left = true;
+      mouse.tap = true;
+    },
+    punchOff: function () {
+      mouse.left = false;
+      mouse.tap = false;
+    },
+    aimFire: function (on) {
+      mouse.aim = !!on;
+      mouse.left = !!on;
+    },
+    giveGun: function (id) {
+      grantGun(id);
+      if (window.GunStore && window.GunStore.grant) window.GunStore.grant(id === 'rifle' ? 'carbine' : id);
+      ownedGuns[id] = true;
+      if (!MAG_SIZE[id]) MAG_SIZE[id] = id === 'minigun' ? 200 : 30;
+      if (gunMag[id] == null) gunMag[id] = MAG_SIZE[id];
+      if (gunAmmo[id] == null) gunAmmo[id] = id === 'minigun' ? 400 : 90;
+      equipGun(id);
+    },
+    hurtBoss: function () {
+      return window.CityLife.damageFromShot(function () { return true; });
+    },
+    shootAt: function (x, z) {
+      return window.CityLife.damageFromShot(function (ex, ez) {
+        var dx = ex - x;
+        var dz = ez - z;
+        return dx * dx + dz * dz < 6.5;
+      });
+    },
+    bossHp: function () {
+      return window.CityLife.bossHp ? window.CityLife.bossHp() : null;
+    },
+    mission: function () { return window.CityLife.missionInfo ? window.CityLife.missionInfo() : null; },
+    foes: function () { return window.CityLife.foes ? window.CityLife.foes() : []; },
+    cops: function () {
+      var pool = copPool.concat(cruiserPool);
+      var out = [];
+      var i;
+      for (i = 0; i < pool.length; i++) {
+        if (!pool[i] || !pool[i].shown || pool[i].hp <= 0) continue;
+        out.push({
+          x: pool[i].mesh.position.x,
+          z: pool[i].mesh.position.z,
+          hp: pool[i].hp,
+          shown: true,
+          hurt: (function (unit) {
+            return function (n) {
+              unit.hp -= n || 16;
+              if (unit.hp <= 0) {
+                unit.shown = false;
+                unit.mesh.visible = false;
+              }
+            };
+          })(pool[i])
+        });
+      }
+      return out;
+    },
+    cars: function () { return window.CityLife.carList ? window.CityLife.carList() : []; },
+    enterNear: function () { return tryEnterCar(); },
+    warpCar: function (x, z, yaw) {
+      if (!activeCar) return false;
+      activeCar.group.position.x = x;
+      activeCar.group.position.z = z;
+      if (yaw != null) activeCar.group.rotation.y = yaw;
+      player.position.set(x, world.floor.y, z);
+      if (yaw != null) player.yaw = yaw;
+      snapPlayCamera();
+      return true;
+    },
+    heal: function () { playerHp = maxHp; armor = Math.max(armor, 50); },
+    hurt: function (n) { hurtPlayer(n || 40); },
+    nades: function () { return grenadeCount; },
+    stations: function () {
+      return (world.stations || []).map(function (st) {
+        return { kind: st.kind, x: st.x, z: st.z, label: st.label };
+      });
+    },
+    useNow: function () {
+      var shopUse = window.StoreWorld && (window.StoreWorld.menuOpen() || window.StoreWorld.atDoor(player.position.x, player.position.z));
+      if (shopUse) {
+        takeDeal(window.StoreWorld.confirm(player.position.x, player.position.z));
+        return true;
+      }
+      if (window.CityLife.serviceUse(player.position, null, lifeApi())) return true;
+      var dropTip = window.Drop1Play && window.Drop1Play.prompt(player.position.x, player.position.z);
+      if (dropTip && /Spray|Recruit/.test(dropTip) && window.Drop1Play.use(player.position.x, player.position.z, { popup: popup })) return dropTip;
+      if (nearestStation()) return useStation(nearestStation());
+      if (window.Drop1Play) return window.Drop1Play.use(player.position.x, player.position.z, { popup: popup });
+      return false;
+    }
+  };
   document.body.classList.add('gta-live');
   markHeroUi();
   layoutShowcase();
@@ -3884,6 +5569,36 @@
     requestAnimationFrame(frame);
     var dt = (now - last) / 1000;
     last = now;
+    document.body.classList.toggle('maker-open', !!makerOpen);
+    document.body.classList.toggle('playing', !!playing);
+    document.body.classList.toggle('wasted-now', !!wasted);
+    window.__crimeDriving = !!(mounted && activeCar);
+    if (window.Drop1Look) window.Drop1Look.step(Math.min(dt, 0.05), player.position);
+    stepShopPad();
+    if (window.Drop1Play && playing && !paused) {
+      window.Drop1Play.step(Math.min(dt, 0.05), {
+        x: player.position.x,
+        z: player.position.z,
+        yaw: player.yaw,
+        inCar: !!(mounted && activeCar),
+        fire: !!(lastAct && lastAct.fire),
+        shot: addShot,
+        hurt: hurtPlayer,
+        popup: popup,
+        wasted: !!wasted
+      });
+    }
+    if (playing && window.CityLife.saveNow && ((frame.autosave = (frame.autosave || 0) + dt) > 8)) {
+      frame.autosave = 0;
+      window.CityLife.saveNow({ x: player.position.x, z: player.position.z, yaw: player.yaw });
+    }
+    if (activeCar && activeCar.dead) {
+      exitCar();
+      mounted = false;
+      activeCar = null;
+      rideSpeed = 0;
+      rideLat = 0;
+    }
     if (makerOpen) {
       if (dt > 0.05) dt = 0.05;
       var rev = window.CityMaker.revision();

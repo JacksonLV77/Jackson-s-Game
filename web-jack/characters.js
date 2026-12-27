@@ -199,6 +199,7 @@
     skull.position.y = 0.15;
     head.add(skull);
     var buzz = sphere(0.152, HAIR, 'cloth');
+    buzz.name = 'hair';
     buzz.position.y = 0.2;
     buzz.scale.set(1, 0.55, 1);
     head.add(buzz);
