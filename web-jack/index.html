@@ -2314,16 +2314,15 @@
     var room = shop.room;
     var inset = 0.78;
     var side = (room.maxX - shop.clerk.x) >= (shop.clerk.x - room.minX) ? 1 : -1;
-    var diner = shop.id === 'diner';
-    var camX = diner ? shop.clerk.x + 0.35 : shop.clerk.x + side * 2.85;
-    var camZ = shop.clerk.z + face * (diner ? 3.05 : 3.35);
+    var camX = shop.clerk.x + side * 2.85;
+    var camZ = shop.clerk.z + face * 3.35;
     if (camX > room.maxX - inset) camX = room.maxX - inset;
     if (camX < room.minX + inset) camX = room.minX + inset;
     if (camZ > room.maxZ - inset) camZ = room.maxZ - inset;
     if (camZ < room.minZ + inset) camZ = room.minZ + inset;
     var dx = camX - player.position.x;
     var dz = camZ - player.position.z;
-    if (!diner && dx * dx + dz * dz < 6.2) {
+    if (dx * dx + dz * dz < 6.2) {
       camX = shop.clerk.x - side * 2.55;
       camZ = shop.clerk.z + face * 3.15;
       if (camX > room.maxX - inset) camX = room.maxX - inset;
