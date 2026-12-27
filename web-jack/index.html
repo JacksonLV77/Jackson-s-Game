@@ -2165,9 +2165,10 @@
       var mesh = city.buildings[i];
       var bounds = buildingBounds(mesh, mesh && mesh.userData && mesh.userData.kind === 'building');
       if (!bounds) continue;
-      if (x > bounds.minX - 0.85 && x < bounds.maxX + 0.85 &&
+      var pad = bounds.maxY > 10 ? 1.55 : 0.85;
+      if (x > bounds.minX - pad && x < bounds.maxX + pad &&
           y > bounds.minY - 0.2 && y < bounds.maxY + 0.2 &&
-          z > bounds.minZ - 0.85 && z < bounds.maxZ + 0.85) return true;
+          z > bounds.minZ - pad && z < bounds.maxZ + pad) return true;
     }
     var extras = window.Drop1Look && window.Drop1Look.solids ? window.Drop1Look.solids() : [];
     for (i = 0; i < extras.length; i++) {
@@ -2239,7 +2240,7 @@
       if (best == null || carHit < best) best = carHit;
     }
     if (best == null || best > len - 0.02) return;
-    var dist = Math.max(0.85, Math.min(len, best - 0.45));
+    var dist = Math.max(0.85, Math.min(len, best - 1.15));
     pos.set(eye.x + dx * dist, eye.y + dy * dist, eye.z + dz * dist);
   }
 
@@ -3281,6 +3282,7 @@
     var tries = [
       [-fx, -fz, dist],
       [-fx, -fz, dist * 0.72],
+      [-fx, -fz, dist * 0.55],
       [-fz, fx, dist],
       [fz, -fx, dist],
       [-fx, -fz, dist + 2.8],
@@ -3378,6 +3380,9 @@
     look.set(player.position.x + fx * 2.2, player.position.y + 2.05, player.position.z + fz * 2.2);
     if (!indoors && cameraInsideBuilding(desired.x, desired.y, desired.z)) {
       desired.set(player.position.x - fx * dist, player.position.y + 5.1, player.position.z - fz * dist);
+    }
+    if (!indoors && cameraInsideBuilding(desired.x, desired.y, desired.z)) {
+      desired.set(player.position.x - fx * dist * 0.55, player.position.y + 4.4, player.position.z - fz * dist * 0.55);
     }
     if (!indoors && cameraInsideBuilding(desired.x, desired.y, desired.z)) {
       desired.set(player.position.x - fz * dist, player.position.y + 2.8, player.position.z + fx * dist);

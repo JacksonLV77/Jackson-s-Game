@@ -486,8 +486,8 @@
     }
 
     var curb = (CELL - ROAD) / 2;
-    var frontWalk = 4.15;
-    var depth = 6.35;
+    var frontWalk = kind === 'downtown' ? 6.3 : 4.15;
+    var depth = kind === 'downtown' ? 5.05 : 6.35;
     var width = (CELL - ROAD) - 6.1;
     var zSouth = c.z - curb + frontWalk + depth / 2;
     var zNorth = c.z + curb - frontWalk - depth / 2;
@@ -514,7 +514,7 @@
   function lotLook(kind, ix, iz, i) {
     var n = hash(ix * 17 + iz * 13 + i * 5 + 2);
     if (kind === 'downtown') {
-      return { h: 26 + Math.floor(n * 6) * 7, color: 0x1c3144, dScale: 0.7 + n * 0.1, pieces: 3, crown: true };
+      return { h: 28 + Math.floor(n * 6) * 8, color: 0x1c3144, dScale: 0.62 + n * 0.08, pieces: 3, crown: true };
     }
     if (kind === 'industrial') {
       var garage = n > 0.62;
