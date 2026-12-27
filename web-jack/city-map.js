@@ -142,10 +142,13 @@
     var u = ((clientX - rect.left) / Math.max(1, rect.width)) * canvas.width;
     var v = ((clientY - rect.top) / Math.max(1, rect.height)) * canvas.height;
     var layout = fullLayout(canvas.width, canvas.height);
-    return {
-      x: bounds.maxX - (u - layout.ox) / layout.scale,
-      z: bounds.maxZ - (v - layout.oy) / layout.scale
-    };
+    var x = bounds.maxX - (u - layout.ox) / layout.scale;
+    var z = bounds.maxZ - (v - layout.oy) / layout.scale;
+    if (x < bounds.minX) x = bounds.minX;
+    if (x > bounds.maxX) x = bounds.maxX;
+    if (z < bounds.minZ) z = bounds.minZ;
+    if (z > bounds.maxZ) z = bounds.maxZ;
+    return { x: x, z: z };
   }
 
   function nearestOnSegment(px, pz, ax, az, bx, bz) {
@@ -718,18 +721,40 @@
     function project(x, z) { return fullPoint(layout, x, z); }
     drawRoute(g, pts, project, Math.max(4, layout.scale * 5));
     var i;
-    g.font = '700 ' + Math.round(Math.max(13, layout.scale * 11)) + 'px sans-serif';
+    if (window.Drop1Play && window.Drop1Play.mapTint) {
+      var di;
+      for (di = 0; di < blocks.length; di++) {
+        var tint = window.Drop1Play.mapTint(blocks[di].district);
+        if (!tint) continue;
+        var a2 = project(blocks[di].x - blocks[di].w / 2, blocks[di].z + blocks[di].d / 2);
+        var c2 = project(blocks[di].x + blocks[di].w / 2, blocks[di].z - blocks[di].d / 2);
+        g.fillStyle = tint;
+        g.fillRect(Math.min(a2.x, c2.x), Math.min(a2.y, c2.y), Math.abs(c2.x - a2.x), Math.abs(c2.y - a2.y));
+      }
+    }
+    g.font = '700 ' + Math.round(Math.max(12, layout.scale * 10)) + 'px sans-serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
+    var placed = [];
     for (i = 0; i < labels.length; i++) {
       var lp = project(labels[i].x, labels[i].z);
+      var bump = 0;
+      var hit;
+      do {
+        hit = false;
+        for (var p = 0; p < placed.length; p++) {
+          if (Math.abs(placed[p].x - lp.x) < 54 && Math.abs(placed[p].y - (lp.y + bump)) < 16) hit = true;
+        }
+        if (hit) bump += 14;
+      } while (hit && bump < 42);
+      placed.push({ x: lp.x, y: lp.y + bump });
       g.lineWidth = 4;
       g.strokeStyle = 'rgba(18, 22, 28, 0.85)';
-      g.strokeText(labels[i].name, lp.x, lp.y);
+      g.strokeText(labels[i].name, lp.x, lp.y + bump);
       g.fillStyle = '#f4f1ea';
-      g.fillText(labels[i].name, lp.x, lp.y);
+      g.fillText(labels[i].name, lp.x, lp.y + bump);
     }
-    drawIcons(g, icons, project, Math.max(8, layout.scale * 7), 0, now, true);
+    drawIcons(g, icons, project, Math.max(8, layout.scale * 7), 0, now, false);
     var c = project(cursor.x, cursor.z);
     g.strokeStyle = '#f4f1ea';
     g.lineWidth = 2;

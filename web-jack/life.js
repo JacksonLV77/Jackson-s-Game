@@ -12,12 +12,12 @@
   var useExtra = false;
   var extraSolids = [];
   var TYPES = {
-    sports: { top: 56, hp: 70, pay: 2200, price: 9000, name: 'Sports' },
-    lowrider: { top: 36, hp: 90, pay: 2800, price: 4500, name: 'Lowrider' },
-    truck: { top: 28, hp: 140, pay: 1800, price: 3500, name: 'Truck' },
-    van: { top: 30, hp: 110, pay: 1600, price: 2200, name: 'Van' },
-    junk: { top: 24, hp: 48, pay: 450, price: 800, name: 'Junk' },
-    super: { top: 64, hp: 85, pay: 8000, price: 0, name: 'Super' }
+    sports: { top: 56, hp: 160, pay: 2200, price: 14000, name: 'Sports' },
+    lowrider: { top: 36, hp: 190, pay: 2800, price: 7200, name: 'Lowrider' },
+    truck: { top: 28, hp: 240, pay: 1800, price: 5400, name: 'Truck' },
+    van: { top: 30, hp: 210, pay: 1600, price: 3800, name: 'Van' },
+    junk: { top: 24, hp: 120, pay: 450, price: 1400, name: 'Junk' },
+    super: { top: 64, hp: 180, pay: 8000, price: 0, name: 'Super' }
   };
   var OFFER = ['junk', 'van', 'truck', 'lowrider', 'sports'];
   var GUNS = [
@@ -35,6 +35,7 @@
   var marker = null;
   var objective = null;
   var mission = null;
+  var markerArmed = true;
   var offerI = 0;
   var gunI = 0;
   var radioI = 0;
@@ -48,7 +49,7 @@
   function blank() {
     return {
       v: 1,
-      money: 250,
+      money: 40,
       mission: 0,
       boss: false,
       guns: {},
@@ -58,7 +59,10 @@
       garage: [],
       cashTaken: {},
       turf: false,
-      outfit: 0
+      outfit: 0,
+      x: null,
+      z: null,
+      yaw: null
     };
   }
 
@@ -204,22 +208,23 @@
       new T.SphereGeometry(0.45, 10, 8),
       new T.MeshLambertMaterial({ color: color, emissive: color, emissiveIntensity: 0.7 })
     );
-    m.position.set(x, 0.7, z);
+    m.position.set(x, 1.15, z);
+    m.scale.setScalar(1.8);
     m.userData.decorative = true;
     scene.add(m);
     return m;
   }
 
   var MISSIONS = [
-    { kind: 'fight', giver: 'Damien', line: 'Purple is on the east side. Run them off.', count: 4, time: 50, pay: 1800, at: [7, 5] },
-    { kind: 'steal', giver: 'Lucky', line: 'That gold lowrider. Bring it back to Grove.', time: 55, pay: 2400, car: 'lowrider' },
-    { kind: 'race', giver: 'Driver', line: 'Clock is running. Hit every gate.', time: 42, pay: 2600 },
-    { kind: 'protect', giver: 'Small Smoke', line: 'They are coming up Grove. Keep them off the lawn.', count: 5, time: 40, pay: 2200 },
-    { kind: 'fight', giver: 'Damien', line: 'Vince sent a second crew. Finish them.', count: 6, time: 48, pay: 3200, at: [8, 4] },
-    { kind: 'steal', giver: 'Lucky', line: 'The red sports car. Do not scratch it much.', time: 48, pay: 3600, car: 'sports' },
-    { kind: 'race', giver: 'Driver', line: 'Long way home. Miss a gate and you eat the fine.', time: 36, pay: 4000 },
-    { kind: 'protect', giver: 'Small Smoke', line: 'Last wave before Vince. Hold the block.', count: 7, time: 38, pay: 4200 },
-    { kind: 'boss', giver: 'Damien', line: 'Violet Vince is on his turf. End it.', time: 70, pay: 20000, at: [6, 6] }
+    { kind: 'fight', giver: 'Damien', line: 'Purple is on the east side. Run them off.', count: 4, time: 55, pay: 900, at: [8, 4] },
+    { kind: 'steal', giver: 'Lucky', line: 'That gold lowrider. Bring it back to Grove.', time: 62, pay: 1100, car: 'lowrider' },
+    { kind: 'race', giver: 'Driver', line: 'Clock is running. Hit every gate.', time: 52, pay: 1200 },
+    { kind: 'protect', giver: 'Small Smoke', line: 'They are coming up Grove. Keep them off the lawn.', count: 5, time: 48, pay: 1000 },
+    { kind: 'fight', giver: 'Damien', line: 'Vince sent a second crew. Finish them.', count: 6, time: 56, pay: 1400, at: [8, 3] },
+    { kind: 'steal', giver: 'Lucky', line: 'The red sports car. Do not scratch it much.', time: 58, pay: 1600, car: 'sports' },
+    { kind: 'race', giver: 'Driver', line: 'Long way home. Miss a gate and you eat the fine.', time: 48, pay: 1800 },
+    { kind: 'protect', giver: 'Small Smoke', line: 'Last wave before Vince. Hold the block.', count: 7, time: 50, pay: 2000 },
+    { kind: 'boss', giver: 'Damien', line: 'Violet Vince is on his turf. End it.', time: 90, pay: 6000, at: [6, 6] }
   ];
 
   function missionDef() {
@@ -270,6 +275,7 @@
       ['van', 0xd8d2c4, 1, 3, 0],
       ['truck', 0x6e5344, 7, 3, 4],
       ['lowrider', 0xd4a017, 5, 2, 0],
+      ['lowrider', 0x6a2ca8, 6, 6, 4],
       ['sports', 0xc0392b, 6, 5, -4],
       ['sports', 0x1d4e89, 8, 5, 4]
     ];
@@ -313,7 +319,7 @@
   }
 
   function crackNearest(pos) {
-    var car = nearestCar(pos.x, pos.z, 6.5);
+    var car = nearestCar(pos.x, pos.z, 16);
     if (!car || car.cracked) return false;
     car.cracked = true;
     car.held = true;
@@ -321,8 +327,12 @@
   }
 
   function nearestOpen(pos) {
-    var car = nearestCar(pos.x, pos.z, 5.2);
-    if (!car || !car.cracked || car.dead) return null;
+    var car = nearestCar(pos.x, pos.z, 14);
+    if (!car || car.dead) return null;
+    if (!car.cracked) {
+      car.cracked = true;
+      car.held = true;
+    }
     return car;
   }
 
@@ -409,6 +419,7 @@
       }
     }
     mission = { def: def, time: def.time, kills: 0, gate: 0, carId: null };
+    markerArmed = false;
     marker.visible = false;
     if (api.popup) api.popup(def.giver + ': ' + def.line, '#f3d36b');
     if (def.kind === 'fight' || def.kind === 'boss') {
@@ -424,7 +435,7 @@
           gx = gpnt.x + (i - n / 2) * 1.4;
           gz = gpnt.z;
         }
-        spawnEnemy(unit, gx, gz, def.kind === 'boss' && i === 0 ? 240 : 70 + save.mission * 8);
+        spawnEnemy(unit, gx, gz, def.kind === 'boss' && i === 0 ? 420 : 95 + save.mission * 14);
       }
       if (def.kind === 'boss') enemies[0].boss = true;
     }
@@ -481,7 +492,7 @@
           px = customSpot.x + 18 + k * 2;
           pz = customSpot.z;
         }
-        spawnEnemy(enemies[k], px, pz, 60 + save.mission * 6);
+        spawnEnemy(enemies[k], px, pz, 88 + save.mission * 10);
       }
       mission.door = door;
     }
@@ -493,7 +504,8 @@
     var g = mission.gates[mission.gate];
     if (!g) return;
     if (!objective) objective = glowAt(g.x, g.z, 0x7dffe1);
-    objective.position.set(g.x, 0.9, g.z);
+    objective.position.set(g.x, 1.6, g.z);
+    objective.scale.setScalar(2.4);
     objective.visible = true;
   }
 
@@ -512,6 +524,8 @@
     if (overlay) overlay.hidden = false;
     setChip('Mission failed');
     if (api && api.popup) api.popup('Mission failed', '#ff6644');
+    writeSave();
+    markerArmed = false;
   }
 
   function win(api) {
@@ -519,13 +533,16 @@
     var pay = def.pay + save.crewRank * 150;
     save.money += pay;
     if (api && api.popup) api.popup(def.giver + ': clean. +$' + pay, '#3ddc6a');
+    writeSave();
     mission = null;
+    markerArmed = false;
     hideEnemies();
     if (objective) objective.visible = false;
     if (def.kind === 'boss') {
       save.boss = true;
       save.turf = true;
       save.money += 8000;
+      writeSave();
       save.garage.push({ type: 'super', color: 0x6a2ca8 });
       showTurf();
       party = true;
@@ -571,7 +588,7 @@
       var dx = tx - unit.group.position.x;
       var dz = tz - unit.group.position.z;
       var len = Math.sqrt(dx * dx + dz * dz) || 1;
-      var speed = unit.boss ? 7.5 : 6.2;
+      var speed = unit.boss ? 8.4 : 7.1;
       if (len > 2.2) {
         unit.group.position.x += dx / len * speed * dt;
         unit.group.position.z += dz / len * speed * dt;
@@ -581,9 +598,12 @@
       unit.group.rotation.y = Math.atan2(dx, dz);
       unit.cd -= dt;
       if (unit.cd <= 0 && len < 20 && api.shot) {
-        unit.cd = unit.boss ? 0.45 : 0.85;
+        unit.cd = unit.boss ? 0.38 : 0.7;
         api.shot(unit.group.position.x, 1.4, unit.group.position.z, api.player.position.x, api.player.position.y + 1.1, api.player.position.z, 0xc45cff);
-        if (len < 18) api.hurt(unit.boss ? 14 : 8);
+        var reach = mission && mission.def.kind === 'protect'
+          ? dist2(unit.group.position.x, unit.group.position.z, api.player.position.x, api.player.position.z)
+          : len * len;
+        if (reach < 18 * 18) api.hurt(unit.boss ? 18 : 11);
       }
     }
   }
@@ -607,7 +627,7 @@
       if (mission.kills >= def.count) win(api);
     }
     if (def.kind === 'boss') {
-      if (enemies[0].shown && enemies[0].hp <= 0) win(api);
+      if (enemies[0].hp <= 0) win(api);
     }
     if (def.kind === 'steal' && api.car && api.car.id === mission.carId) {
       var home = (layout && layout.safehouse) ? layout.safehouse : lane(3, 1, 0);
@@ -622,7 +642,14 @@
       }
     }
     var chip = document.getElementById('missionText');
-    if (chip && mission) chip.textContent = def.giver + ' ' + Math.ceil(mission.time) + 's';
+    if (chip && mission) {
+      var extra = '';
+      if (def.kind === 'fight' || def.kind === 'protect') extra = ' · ' + mission.kills + '/' + def.count;
+      else if (def.kind === 'boss') extra = enemies[0].hp > 0 ? ' · Vince up' : ' · Vince down';
+      else if (def.kind === 'race' && mission.gates) extra = ' · gate ' + Math.min(mission.gate + 1, mission.gates.length) + '/' + mission.gates.length;
+      else if (def.kind === 'steal') extra = ' · bring the car home';
+      chip.textContent = def.giver + ' ' + Math.ceil(mission.time) + 's' + extra + ' — ' + def.line;
+    }
   }
 
   function step(dt, api) {
@@ -631,7 +658,9 @@
     if (marker && marker.visible) {
       marker.scale.setScalar(pulse);
       var def = missionDef();
-      if (def && dist2(api.player.position.x, api.player.position.z, marker.position.x, marker.position.z) < 5.8) startMission(api);
+      var onMark = def && dist2(api.player.position.x, api.player.position.z, marker.position.x, marker.position.z) < 5.8;
+      if (!onMark) markerArmed = true;
+      if (onMark && markerArmed) startMission(api);
     }
     if (objective && objective.visible) objective.scale.setScalar(pulse);
     var i;
@@ -649,7 +678,7 @@
       }
     }
     if (api.car && api.hitWall && !api.car.hitCd) {
-      hurtCar(api.car, 14, api);
+      hurtCar(api.car, 5, api);
       api.car.hitCd = 0.4;
     }
     if (api.car && api.car.hitCd) api.car.hitCd = Math.max(0, api.car.hitCd - dt);
@@ -762,7 +791,7 @@
     if (spot.id === 'beachhouse') return save.houses.beach ? 'E — Sleep and save' : 'E — Buy the beach house $6000';
     if (spot.id === 'loft') return save.houses.loft ? 'E — Sleep and save' : 'E — Buy the loft $14000';
     if (spot.id === 'guns') return 'E — ' + GUNS[gunI].name + ' $' + GUNS[gunI].price;
-    if (spot.id === 'crew') return 'E — Crew gear $1000 (rank ' + save.crewRank + ')';
+    if (spot.id === 'crew') return 'E — Crew gear $1800 (rank ' + save.crewRank + ')';
     return '';
   }
 
@@ -922,7 +951,7 @@
         if (api.popup) api.popup('Crew is already strapped', '#f3d36b');
         return true;
       }
-      if (!pay(1000)) {
+      if (!pay(1800)) {
         if (api.popup) api.popup('Short on cash', '#ff6644');
         return true;
       }
@@ -965,6 +994,7 @@
     if (!save.garage) save.garage = [];
     if (!save.cashTaken) save.cashTaken = {};
     if (!save.outfit) save.outfit = 0;
+    if (save.x == null) save.x = null;
     syncCash();
     placeMarker();
     if (save.turf) showTurf();
@@ -1006,10 +1036,10 @@
   }
 
   var STATIONS = [
-    { name: 'Grove FM', kind: 'hop' },
-    { name: 'Dock Rock', kind: 'rock' },
-    { name: 'Palm Funk', kind: 'funk' },
-    { name: 'Late Talk', kind: 'talk' }
+    { name: 'Grove FM 98.4', kind: 'hop' },
+    { name: 'Radio Los Santos', kind: 'funk' },
+    { name: 'Playback FM', kind: 'rock' },
+    { name: 'K-Rose', kind: 'talk' }
   ];
 
   function nextRadio() {
@@ -1091,6 +1121,7 @@
   function closeFail() {
     var overlay = document.getElementById('missionOverlay');
     if (overlay) overlay.hidden = true;
+    markerArmed = false;
   }
 
   function solidList() {
@@ -1231,7 +1262,22 @@
       if (!save.ammo) save.ammo = {};
       save.ammo[id] = { mag: mag, reserve: reserve };
     },
-    saveNow: function () { writeSave(); },
+    saveNow: function (pos) {
+      if (pos) {
+        save.x = pos.x;
+        save.z = pos.z;
+        save.yaw = pos.yaw;
+      }
+      writeSave();
+    },
+    savedSpot: function () {
+      if (save.x == null || save.z == null) return null;
+      return { x: save.x, z: save.z, yaw: save.yaw || 0 };
+    },
+    missionInfo: function () {
+      if (!mission) return null;
+      return { kind: mission.def.kind, kills: mission.kills, time: mission.time, giver: mission.def.giver, line: mission.def.line };
+    },
     payIn: function (n) {
       save.money += n;
       syncCash();
@@ -1284,6 +1330,9 @@
       }
       var garage = lane(3, 1, 7);
       return { mission: pin, garage: { x: garage.x, z: garage.z }, houses: houses };
+    },
+    bossHp: function () {
+      return enemies[0] ? { hp: enemies[0].hp, shown: enemies[0].shown, boss: enemies[0].boss } : null;
     },
     state: function () {
       return {

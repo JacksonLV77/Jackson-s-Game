@@ -136,11 +136,12 @@
     var maxZ = ORIGIN_Z + ROWS * CELL + 10;
     var bounds = { minX: minX, maxX: maxX, minZ: minZ, maxZ: maxZ };
 
-    scene.background = new T.Color(0x8eb4c9);
-    scene.fog = new T.Fog(0xb7c9d4, 160, 680);
-    scene.add(new T.HemisphereLight(0xd5e6f2, 0x8a8175, 0.72));
-    var sun = new T.DirectionalLight(0xfff1d6, 0.95);
-    sun.position.set(40, 90, 24);
+    scene.background = new T.Color(0xf0a060);
+    scene.fog = new T.Fog(0xe0a070, 140, 640);
+    scene.add(new T.HemisphereLight(0xffd2a0, 0x8a5a3a, 0.62));
+    var sun = new T.DirectionalLight(0xffb060, 1.15);
+    sun.position.set(-30, 42, 55);
+    sun.castShadow = true;
     scene.add(sun);
 
     var ground = new T.Mesh(
@@ -205,7 +206,7 @@
       shops: bag.shops,
       bike: bike,
       bikePark: house.park.clone(),
-      showcase: { x: roadX(3), z: roadZ(1) },
+      showcase: { x: blockCenter(3, 1).x - 14.5, z: blockCenter(3, 1).z },
       markers: bag.markers.concat([
         { x: house.spawn.x, z: house.spawn.z, color: '#8fd18a', name: 'GROVE' },
         { x: blockCenter(4, 1).x + 4, z: blockCenter(4, 1).z, color: '#f3d36b', name: 'GUNS' }
@@ -394,7 +395,7 @@
   function lotLook(kind, ix, iz, i) {
     var n = hash(ix * 17 + iz * 13 + i * 5 + 2);
     if (kind === 'downtown') {
-      return { h: 9 + Math.floor(n * 5) * 3, color: WALL_COLORS[Math.floor(n * WALL_COLORS.length)], dScale: 0.82 + n * 0.16, pieces: 3, crown: true };
+      return { h: 14 + Math.floor(n * 6) * 4, color: WALL_COLORS[Math.floor(n * WALL_COLORS.length)], dScale: 0.82 + n * 0.16, pieces: 3, crown: true };
     }
     if (kind === 'industrial') {
       var garage = n > 0.62;
@@ -1226,7 +1227,7 @@
     var stepY = 0.32;
     var porchTop = 0.4;
     return {
-      spawn: { x: porchX0 - 1.7, y: 0.42, z: doorZ, yaw: Math.PI / 2 },
+      spawn: { x: c.x - 14.5, y: 0.22, z: c.z, yaw: Math.PI / 2 },
       floor: {
         minX: westX - 0.08,
         maxX: eastX - 0.28,
@@ -1252,8 +1253,8 @@
         { x: bedX, z: bedZc, kind: 'rest', label: 'Rest on the bed' },
         { x: eastX - 0.85, z: southZ + 3.15, kind: 'wardrobe', label: 'Open the wardrobe' }
       ],
-      park: new T.Vector3(midX - 0.3, 0.22, northZ + 2.45),
-      parkYaw: -Math.PI / 2
+      park: new T.Vector3(c.x - 14.5, 0.22, c.z),
+      parkYaw: Math.PI / 2
     };
   }
 
@@ -1376,7 +1377,7 @@
 
   function buildBike(scene, park) {
     var bike = new T.Group();
-    bike.name = 'motorcycle';
+    bike.name = 'bmx';
 
     function part(w, h, d, color, x, y, z) {
       var m = box(w, h, d, color);
@@ -1402,7 +1403,7 @@
       var g = new T.Group();
       g.name = name;
       var tire = new T.Mesh(
-        new T.CylinderGeometry(0.5, 0.5, 0.2, 16),
+        new T.CylinderGeometry(0.34, 0.34, 0.12, 16),
         new T.MeshLambertMaterial({ color: 0x161616 })
       );
       tire.rotation.z = Math.PI / 2;
@@ -1426,11 +1427,11 @@
       return g;
     }
 
-    wheel(1.05, 'wheelF');
-    wheel(-0.95, 'wheelR');
-    part(0.46, 0.38, 0.62, 0x2a2d32, 0, 0.62, 0.05);
-    part(0.14, 0.1, 1.9, 0x1a1c20, 0, 0.72, 0.05);
-    var tank = part(0.4, 0.32, 0.7, 0xb4232a, 0, 0.98, 0.48);
+    wheel(0.72, 'wheelF');
+    wheel(-0.68, 'wheelR');
+    part(0.12, 0.08, 1.15, 0x1f8a4c, 0, 0.62, 0.02);
+    part(0.08, 0.08, 1.35, 0x1a1c20, 0, 0.7, 0.02);
+    var tank = part(0.18, 0.12, 0.42, 0x1f8a4c, 0, 0.78, 0.18);
     tank.material = tank.material.clone();
     tank.userData.paint = 1;
     var neon = new T.Mesh(
@@ -1893,11 +1894,16 @@
   }
 
   function addCulDeSac(scene, c) {
-    var pad = new T.Mesh(new T.CircleGeometry(7.2, 18), sharedMat(0x3a3e44));
+    var pad = new T.Mesh(new T.CircleGeometry(9.2, 32), sharedMat(0x2f3338));
     pad.rotation.x = -Math.PI / 2;
-    pad.position.set(c.x - 14.5, 0.045, c.z);
+    pad.position.set(c.x - 14.5, 0.05, c.z);
     pad.userData.decorative = true;
     scene.add(pad);
+    var curb = new T.Mesh(new T.TorusGeometry(9.2, 0.28, 6, 32), sharedMat(0xe6d3a4));
+    curb.rotation.x = Math.PI / 2;
+    curb.position.set(c.x - 14.5, 0.16, c.z);
+    curb.userData.decorative = true;
+    scene.add(curb);
   }
 
   function addPalms(scene) {

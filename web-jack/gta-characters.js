@@ -548,7 +548,10 @@
       var ch = chars[activeId];
       hudEl.style.borderColor = ch.color;
       hudEl.className = abilityOn ? 'hot' : '';
-      if (hudNameEl) hudNameEl.textContent = ch.abilityName + ' ' + Math.round(ch.meter * 100) + '%';
+      var drivingNow = !!(window.Drop1Play && window.Drop1Play.driving && window.Drop1Play.driving());
+      var label = ch.abilityName;
+      if (ch.id === 'jj' && !drivingNow) label = 'Ability ready in a car';
+      if (hudNameEl) hudNameEl.textContent = label + ' ' + Math.round(ch.meter * 100) + '%';
       if (hudFillEl) {
         hudFillEl.style.width = (ch.meter * 100) + '%';
         hudFillEl.style.background = ch.color;
