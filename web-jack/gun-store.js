@@ -774,6 +774,12 @@
     aim: aim,
     reaction: reaction,
     owned: owned,
+    grant: function (id) {
+      var w = findWeapon(id);
+      if (!w) return false;
+      fillWeapon(w);
+      return true;
+    },
     ammo: ammo,
     noteAmmo: noteAmmo,
     slots: slots,

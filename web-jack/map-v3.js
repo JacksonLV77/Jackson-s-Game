@@ -153,6 +153,7 @@
     ground.userData.kind = 'ground';
     ground.receiveShadow = true;
     scene.add(ground);
+    addLaneLines(scene, bounds);
 
     var bag = { buildings: buildings, roofs: roofs, floors: [], rooms: [], stations: [], markers: [], fillers: [], roofBits: [], n: 0, crew: [], shops: [] };
     var blocks = [];
@@ -225,6 +226,76 @@
     };
   }
 
+  function addLaneLines(scene, bounds) {
+    var yellow = new T.MeshBasicMaterial({ color: 0xffe14a });
+    var white = new T.MeshBasicMaterial({ color: 0xf4f1ea });
+    var wear = new T.MeshBasicMaterial({ color: 0x2a2c30 });
+    var i;
+    var k;
+    for (i = 0; i <= COLS; i++) {
+      for (k = 0; k < 48; k++) {
+        var z = bounds.minZ + 6 + k * 7.2;
+        if (z > bounds.maxZ - 4) continue;
+        var dash = new T.Mesh(new T.BoxGeometry(0.32, 0.035, 3.4), yellow);
+        dash.position.set(roadX(i), 0.055, z);
+        dash.userData.decorative = true;
+        scene.add(dash);
+      }
+      var edgeL = new T.Mesh(new T.BoxGeometry(0.16, 0.03, bounds.maxZ - bounds.minZ - 4), white);
+      edgeL.position.set(roadX(i) - ROAD * 0.42, 0.05, (bounds.minZ + bounds.maxZ) / 2);
+      edgeL.userData.decorative = true;
+      scene.add(edgeL);
+      var edgeR = edgeL.clone();
+      edgeR.position.x = roadX(i) + ROAD * 0.42;
+      scene.add(edgeR);
+    }
+    for (i = 0; i <= ROWS; i++) {
+      for (k = 0; k < 48; k++) {
+        var x = bounds.minX + 6 + k * 7.2;
+        if (x > bounds.maxX - 4) continue;
+        var dashH = new T.Mesh(new T.BoxGeometry(3.4, 0.035, 0.32), yellow);
+        dashH.position.set(x, 0.055, roadZ(i));
+        dashH.userData.decorative = true;
+        scene.add(dashH);
+      }
+      var edgeT = new T.Mesh(new T.BoxGeometry(bounds.maxX - bounds.minX - 4, 0.03, 0.16), white);
+      edgeT.position.set((bounds.minX + bounds.maxX) / 2, 0.05, roadZ(i) + ROAD * 0.42);
+      edgeT.userData.decorative = true;
+      scene.add(edgeT);
+      var edgeB = edgeT.clone();
+      edgeB.position.z = roadZ(i) - ROAD * 0.42;
+      scene.add(edgeB);
+    }
+    for (k = 0; k < 36; k++) {
+      var patch = new T.Mesh(new T.BoxGeometry(1.6 + (k % 3) * 0.4, 0.02, 0.7), wear);
+      patch.position.set(bounds.minX + 20 + (k * 17) % (bounds.maxX - bounds.minX - 40), 0.045, bounds.minZ + 18 + (k * 23) % (bounds.maxZ - bounds.minZ - 36));
+      patch.userData.decorative = true;
+      scene.add(patch);
+    }
+    var walkMat = new T.MeshLambertMaterial({ color: 0xcfc6b0 });
+    var walkW = 2.15;
+    for (i = 0; i <= COLS; i++) {
+      var walkL = new T.Mesh(new T.BoxGeometry(walkW, 0.12, bounds.maxZ - bounds.minZ - 2), walkMat);
+      walkL.position.set(roadX(i) - ROAD * 0.5 - walkW * 0.5, 0.08, (bounds.minZ + bounds.maxZ) / 2);
+      walkL.userData.decorative = true;
+      walkL.receiveShadow = true;
+      scene.add(walkL);
+      var walkR = walkL.clone();
+      walkR.position.x = roadX(i) + ROAD * 0.5 + walkW * 0.5;
+      scene.add(walkR);
+    }
+    for (i = 0; i <= ROWS; i++) {
+      var walkT = new T.Mesh(new T.BoxGeometry(bounds.maxX - bounds.minX - 2, 0.12, walkW), walkMat);
+      walkT.position.set((bounds.minX + bounds.maxX) / 2, 0.08, roadZ(i) + ROAD * 0.5 + walkW * 0.5);
+      walkT.userData.decorative = true;
+      walkT.receiveShadow = true;
+      scene.add(walkT);
+      var walkB = walkT.clone();
+      walkB.position.z = roadZ(i) - ROAD * 0.5 - walkW * 0.5;
+      scene.add(walkB);
+    }
+  }
+
   function roadTexture(bounds) {
     var S = 1024;
     var canvas = document.createElement('canvas');
@@ -233,6 +304,19 @@
     var g = canvas.getContext('2d');
     g.fillStyle = '#3a3e44';
     g.fillRect(0, 0, S, S);
+    var wear;
+    for (wear = 0; wear < 4200; wear++) {
+      var wn = ((Math.sin(wear * 17.3) * 9999) % 1 + 1) % 1;
+      g.fillStyle = wn > 0.55 ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.28)';
+      g.fillRect((wn * 900 + wear * 13) % S, (wn * 400 + wear * 19) % S, 7, 3);
+    }
+    for (wear = 0; wear < 180; wear++) {
+      var cxw = ((Math.sin(wear * 9.1) * 9999) % 1 + 1) % 1;
+      g.fillStyle = 'rgba(18,18,20,0.35)';
+      g.beginPath();
+      g.ellipse((cxw * 980 + wear * 17) % S, (cxw * 640 + wear * 29) % S, 18, 7, 0, 0, Math.PI * 2);
+      g.fill();
+    }
 
     function px(x, z) {
       return {
@@ -252,13 +336,44 @@
         var a = px(c.x - half, c.z + half);
         var b = px(c.x + half, c.z - half);
         g.fillRect(a.x, a.y, b.x - a.x, b.y - a.y);
+        g.strokeStyle = '#cfc6b0';
+        g.lineWidth = 7;
+        g.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y);
       }
     }
 
-    g.strokeStyle = '#d8d2c4';
+    g.strokeStyle = '#f4f1ea';
     g.lineWidth = 3;
-    g.setLineDash([14, 16]);
+    g.setLineDash([]);
     var i;
+    var edge = ROAD * 0.42;
+    for (i = 0; i <= COLS; i++) {
+      var topL = px(roadX(i) - edge, bounds.maxZ);
+      var botL = px(roadX(i) - edge, bounds.minZ);
+      var topR = px(roadX(i) + edge, bounds.maxZ);
+      var botR = px(roadX(i) + edge, bounds.minZ);
+      g.beginPath();
+      g.moveTo(topL.x, topL.y);
+      g.lineTo(botL.x, botL.y);
+      g.moveTo(topR.x, topR.y);
+      g.lineTo(botR.x, botR.y);
+      g.stroke();
+    }
+    for (i = 0; i <= ROWS; i++) {
+      var leftT = px(bounds.minX, roadZ(i) + edge);
+      var rightT = px(bounds.maxX, roadZ(i) + edge);
+      var leftB = px(bounds.minX, roadZ(i) - edge);
+      var rightB = px(bounds.maxX, roadZ(i) - edge);
+      g.beginPath();
+      g.moveTo(leftT.x, leftT.y);
+      g.lineTo(rightT.x, rightT.y);
+      g.moveTo(leftB.x, leftB.y);
+      g.lineTo(rightB.x, rightB.y);
+      g.stroke();
+    }
+    g.strokeStyle = '#ffe14a';
+    g.lineWidth = 5;
+    g.setLineDash([22, 14]);
     for (i = 0; i <= COLS; i++) {
       var top = px(roadX(i), bounds.maxZ);
       var bot = px(roadX(i), bounds.minZ);
@@ -331,9 +446,10 @@
     mesh.position.set(x, h / 2, z);
     mesh.visible = false;
     mesh.userData.kind = 'building';
+    if (bag.glassCity) mesh.userData.glass = 1;
     scene.add(mesh);
     bag.buildings.push(mesh);
-    bag.fillers.push({ x: x, y: h / 2, z: z, w: w, h: h, d: d, color: color });
+    bag.fillers.push({ x: x, y: h / 2, z: z, w: w, h: h, d: d, color: color, glass: !!bag.glassCity });
   }
 
   function addBlock(scene, bag, ix, iz) {
@@ -346,6 +462,7 @@
     walk.userData.decorative = true;
     scene.add(walk);
     var rec = { x: c.x, z: c.z, w: span, d: span, district: kind };
+    bag.glassCity = kind === 'downtown';
     if (ix === 3 && iz === 1) return rec;
     if (ix === 4 && iz === 1) {
       addHouseBox(scene, bag, c.x, c.z - 8.2, 8.2, 4.5, 3.35, 0xd8c7a2, true);
@@ -396,7 +513,7 @@
   function lotLook(kind, ix, iz, i) {
     var n = hash(ix * 17 + iz * 13 + i * 5 + 2);
     if (kind === 'downtown') {
-      return { h: 14 + Math.floor(n * 6) * 4, color: WALL_COLORS[Math.floor(n * WALL_COLORS.length)], dScale: 0.82 + n * 0.16, pieces: 3, crown: true };
+      return { h: 22 + Math.floor(n * 6) * 5, color: 0x9ec4d8, dScale: 0.82 + n * 0.16, pieces: 3, crown: true };
     }
     if (kind === 'industrial') {
       var garage = n > 0.62;
@@ -542,6 +659,7 @@
       var mesh = box(ww, hh, dd, color);
       mesh.position.set(px, py, pz);
       mesh.userData.kind = 'building';
+      if (bag.glassCity) mesh.userData.glass = 1;
       scene.add(mesh);
       buildings.push(mesh);
       return mesh;
@@ -573,7 +691,12 @@
     var ceil = decor(w - 1.15, 0.08, d - 1.15, 0xf6f1e8, x, ceilY, z);
     ceil.material = ceil.material.clone();
     ceil.material.emissive = new T.Color(0xffe6c2);
-    ceil.material.emissiveIntensity = 0.28;
+    ceil.material.emissiveIntensity = 0.72;
+    if (kind.id === 'diner' || kind.id === 'barber' || kind.id === 'clothes' || kind.id === 'pizza') {
+      var shopLamp = new T.PointLight(0xffe2b8, 1.45, 12, 1.5);
+      shopLamp.position.set(x, 2.7, z);
+      scene.add(shopLamp);
+    }
     decor(w - 1.3, 2.5, 0.08, 0xe7d8c4, x, 1.45, backZ - face * 0.12);
 
     var sign = labelPlane(kind.sign, Math.min(w * 0.62, 7.2), 1.05, kind.bg, kind.fg);
@@ -632,7 +755,30 @@
       bag.stations.push({ x: x + 0.55, z: stand, kind: 'turbo', label: 'Fit a turbo' });
       bag.stations.push({ x: x + 1.7, z: stand, kind: 'neon', label: 'Neon underglow' });
     } else {
-      bag.stations.push({ x: x, z: stand, kind: kind.id, label: kind.sign });
+      bag.stations.push({
+        x: x,
+        z: stand,
+        kind: kind.id,
+        label: kind.id === 'diner' || kind.id === 'pizza' ? kind.sign + ' — meal $12' : (kind.id === 'barber' ? 'Barber — $20' : (kind.id === 'clothes' ? 'Clothes — $75' : kind.sign))
+      });
+    }
+    if (kind.id === 'diner' || kind.id === 'barber' || kind.id === 'clothes' || kind.id === 'pizza') {
+      var clerkLook = kind.id === 'barber' ? 0xf4f1ea : (kind.id === 'clothes' ? 0x2f6fad : 0xc0392b);
+      var clerkBody = window.GameCharacters && window.GameCharacters.buildJJ ? window.GameCharacters.buildJJ() : null;
+      if (clerkBody) {
+        clerkBody.scale.setScalar(1.42);
+        clerkBody.position.set(x, 0.3, back - face * 0.15);
+        clerkBody.rotation.y = face > 0 ? 0 : Math.PI;
+        clerkBody.traverse(function (obj) {
+          if (!obj.isMesh || !obj.material || !obj.material.color) return;
+          if (obj.material.color.getHex() === 0xf4f1ea) {
+            obj.material = obj.material.clone();
+            obj.material.color.setHex(clerkLook);
+          }
+          obj.userData.decorative = true;
+        });
+        scene.add(clerkBody);
+      }
     }
   }
 
@@ -1752,50 +1898,60 @@
   }
 
   function makeCrewMate(scene, def, x, z) {
-    var g = new T.Group();
-    var skin = 0x5a3828;
-    var wide = def.stocky ? 1.28 : 1;
-    function part(w, h, d, color, px, py, pz) {
-      var mesh = new T.Mesh(sharedGeo(w, h, d), sharedMat(color));
-      mesh.position.set(px, py, pz);
-      mesh.userData.decorative = true;
-      g.add(mesh);
-      return mesh;
+    var g = null;
+    var armL;
+    var armR;
+    var legL;
+    var legR;
+    if (window.GameCharacters && window.GameCharacters.buildJJ) {
+      g = window.GameCharacters.buildJJ();
+      g.scale.setScalar(def.stocky ? 1.68 : 1.48);
+      g.traverse(function (obj) {
+        if (!obj.isMesh || !obj.material || !obj.material.color) return;
+        var hex = obj.material.color.getHex();
+        if (hex === 0xf4f1ea) {
+          obj.material = obj.material.clone();
+          obj.material.color.setHex(def.shirt);
+        } else if (hex === 0x1a3c86) {
+          obj.material = obj.material.clone();
+          obj.material.color.setHex(def.pants);
+        }
+      });
+      armL = g.getObjectByName('armL');
+      armR = g.getObjectByName('armR');
+      legL = g.getObjectByName('legL');
+      legR = g.getObjectByName('legR');
+    } else {
+      g = new T.Group();
+      var skin = 0x5a3828;
+      var wide = def.stocky ? 1.28 : 1;
+      function part(w, h, d, color, px, py, pz) {
+        var mesh = new T.Mesh(sharedGeo(w, h, d), sharedMat(color));
+        mesh.position.set(px, py, pz);
+        mesh.userData.decorative = true;
+        g.add(mesh);
+        return mesh;
+      }
+      function limb(name, w, h, d, color, px, py) {
+        var pivot = new T.Group();
+        pivot.name = name;
+        pivot.position.set(px, py, 0);
+        var mesh = new T.Mesh(sharedGeo(w, h, d), sharedMat(color));
+        mesh.position.y = -h / 2;
+        mesh.userData.decorative = true;
+        pivot.add(mesh);
+        g.add(pivot);
+        return pivot;
+      }
+      part(0.5 * wide, 0.55, 0.28 * wide, def.shirt, 0, 1.28, 0);
+      if (def.stocky) part(0.46 * wide, 0.22, 0.3, def.shirt, 0, 1.05, 0.02);
+      part(0.28, 0.26, 0.26, skin, 0, 1.72, 0);
+      part(0.42 * wide, 0.2, 0.24, def.pants, 0, 0.96, 0);
+      legL = limb('legL', 0.16, 0.5, 0.16, def.pants, -0.12 * wide, 0.86);
+      legR = limb('legR', 0.16, 0.5, 0.16, def.pants, 0.12 * wide, 0.86);
+      armL = limb('armL', 0.13, 0.46, 0.13, def.shirt, -0.34 * wide, 1.42);
+      armR = limb('armR', 0.13, 0.46, 0.13, def.shirt, 0.34 * wide, 1.42);
     }
-    function limb(name, w, h, d, color, px, py) {
-      var pivot = new T.Group();
-      pivot.name = name;
-      pivot.position.set(px, py, 0);
-      var mesh = new T.Mesh(sharedGeo(w, h, d), sharedMat(color));
-      mesh.position.y = -h / 2;
-      mesh.userData.decorative = true;
-      pivot.add(mesh);
-      g.add(pivot);
-      return pivot;
-    }
-    part(0.5 * wide, 0.55, 0.28 * wide, def.shirt, 0, 1.28, 0);
-    if (def.stocky) part(0.46 * wide, 0.22, 0.3, def.shirt, 0, 1.05, 0.02);
-    part(0.28, 0.26, 0.26, skin, 0, 1.72, 0);
-    part(0.42 * wide, 0.2, 0.24, def.pants, 0, 0.96, 0);
-    var legL = limb('legL', 0.16, 0.5, 0.16, def.pants, -0.12 * wide, 0.86);
-    var legR = limb('legR', 0.16, 0.5, 0.16, def.pants, 0.12 * wide, 0.86);
-    var armL = limb('armL', 0.13, 0.46, 0.13, def.shirt, -0.34 * wide, 1.42);
-    var armR = limb('armR', 0.13, 0.46, 0.13, def.shirt, 0.34 * wide, 1.42);
-    if (def.hat === 'round') {
-      part(0.4, 0.12, 0.4, 0x1c2410, 0, 1.9, 0);
-      part(0.46, 0.06, 0.46, 0x1c2410, 0, 1.84, 0);
-    } else if (def.hat === 'cap') {
-      part(0.32, 0.1, 0.32, 0x1a1a1a, 0, 1.88, 0);
-      part(0.16, 0.05, 0.22, 0x1a1a1a, 0, 1.84, 0.2);
-    } else if (def.hat === 'bandana') {
-      part(0.3, 0.08, 0.3, 0xc0392b, 0, 1.84, 0);
-    }
-    if (def.shades) {
-      part(0.1, 0.06, 0.04, 0x111111, -0.08, 1.74, 0.14);
-      part(0.1, 0.06, 0.04, 0x111111, 0.08, 1.74, 0.14);
-      part(0.08, 0.03, 0.03, 0x111111, 0, 1.74, 0.14);
-    }
-    if (def.chain) part(0.16, 0.06, 0.06, 0xf0c94a, 0, 1.12, 0.14);
     var tag = nameSprite(def.name);
     g.add(tag);
     g.position.set(x, 0.22, z);
@@ -1836,8 +1992,8 @@
     g.fillText(text, 128, 32);
     var tex = new T.CanvasTexture(canvas);
     var sprite = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
-    sprite.position.y = 2.62;
-    sprite.scale.set(1.7, 0.42, 1);
+    sprite.position.y = 2.35;
+    sprite.scale.set(1.15, 0.28, 1);
     sprite.visible = false;
     return sprite;
   }
@@ -1866,6 +2022,9 @@
         mesh.setMatrixAt(i, dummy.matrix);
       }
       mesh.userData.decorative = true;
+      mesh.userData.kind = 'building';
+      if (sample.glass) mesh.userData.glass = 1;
+      mesh.castShadow = true;
       scene.add(mesh);
     }
   }
@@ -2105,22 +2264,67 @@
   function trafficCar(scene, color, kind) {
     var spec = {
       sports: [1.7, 0.4, 3.35, 0.55],
-      lowrider: [1.85, 0.36, 3.9, 0.48],
+      lowrider: [1.92, 0.32, 4.15, 0.42],
       truck: [2.15, 0.85, 4.6, 0.9],
       van: [2.0, 0.95, 4.2, 0.95],
       junk: [1.65, 0.55, 3.2, 0.62]
     }[kind] || [1.7, 0.5, 3.2, 0.7];
     var g = new T.Group();
-    var body = box(spec[0], spec[1], spec[2], color);
-    body.position.y = spec[3];
+    var paint = new T.MeshPhongMaterial({ color: color, shininess: 140, specular: 0xe8f2ff });
+    var body = new T.Mesh(new T.BoxGeometry(kind === 'lowrider' ? spec[0] * 0.9 : spec[0], kind === 'lowrider' ? 0.22 : spec[1], spec[2]), paint);
+    body.position.y = kind === 'lowrider' ? 0.28 : spec[3];
     body.userData.paint = true;
     g.add(body);
-    var cabin = box(spec[0] * 0.82, spec[1] * 0.85, spec[2] * 0.42, 0x1c2830);
-    cabin.position.set(0, spec[3] + spec[1] * 0.7, -0.1);
+    var cabin = new T.Mesh(
+      new T.BoxGeometry(spec[0] * 0.76, kind === 'lowrider' ? 0.64 : spec[1] * 0.85, spec[2] * (kind === 'lowrider' ? 0.4 : 0.38)),
+      new T.MeshPhongMaterial({ color: kind === 'lowrider' ? 0x7eb7d4 : 0x163044, shininess: 145, specular: 0xf4fbff, transparent: kind === 'lowrider', opacity: kind === 'lowrider' ? 0.72 : 1 })
+    );
+    cabin.position.set(0, spec[3] + (kind === 'lowrider' ? 0.7 : spec[1] * 0.72), kind === 'lowrider' ? -0.2 : -0.1);
     g.add(cabin);
-    var wheelGeo = new T.CylinderGeometry(0.34, 0.34, 0.2, 8);
+    if (kind === 'lowrider') {
+      var hood = new T.Mesh(new T.BoxGeometry(spec[0] * 0.9, 0.1, spec[2] * 0.42), paint);
+      hood.position.set(0, spec[3] + 0.12, spec[2] * 0.26);
+      hood.userData.paint = true;
+      g.add(hood);
+      var roof = new T.Mesh(new T.BoxGeometry(spec[0] * 0.78, 0.06, spec[2] * 0.38), new T.MeshPhongMaterial({ color: 0x9fd4ee, shininess: 160, specular: 0xffffff, transparent: true, opacity: 0.45 }));
+      roof.position.set(0, spec[3] + 1.04, -0.2);
+      roof.userData.paint = true;
+      g.add(roof);
+      var trunk = new T.Mesh(new T.BoxGeometry(spec[0] * 0.9, 0.14, spec[2] * 0.22), paint);
+      trunk.position.set(0, spec[3] + 0.22, -spec[2] * 0.36);
+      trunk.userData.paint = true;
+      g.add(trunk);
+      var glass = new T.Mesh(new T.BoxGeometry(spec[0] * 0.68, 0.32, 0.04), new T.MeshPhongMaterial({ color: 0x9fd4ee, shininess: 130, specular: 0xffffff, transparent: true, opacity: 0.7 }));
+      glass.position.set(0, spec[3] + 0.56, -0.18);
+      g.add(glass);
+      var bumper = new T.Mesh(new T.BoxGeometry(spec[0] * 1.02, 0.12, 0.18), new T.MeshPhongMaterial({ color: 0xd8dde4, shininess: 120 }));
+      bumper.position.set(0, 0.28, spec[2] * 0.5);
+      g.add(bumper);
+      var bumperR = bumper.clone();
+      bumperR.position.z = -spec[2] * 0.5;
+      g.add(bumperR);
+      var grille = new T.Mesh(new T.BoxGeometry(spec[0] * 0.4, 0.14, 0.06), new T.MeshPhongMaterial({ color: 0xdde3ea, shininess: 120 }));
+      grille.position.set(0, spec[3] + 0.02, spec[2] * 0.51);
+      g.add(grille);
+      var chrome = new T.MeshPhongMaterial({ color: 0xdde3ea, shininess: 130, specular: 0xffffff });
+      var trimL = new T.Mesh(new T.BoxGeometry(0.05, 0.06, spec[2] * 0.86), chrome);
+      trimL.position.set(-spec[0] * 0.52, spec[3] + 0.02, 0);
+      g.add(trimL);
+      var trimR = trimL.clone();
+      trimR.position.x = spec[0] * 0.52;
+      g.add(trimR);
+      var lampL = new T.Mesh(new T.BoxGeometry(0.22, 0.12, 0.08), new T.MeshLambertMaterial({ color: 0xfff1c2, emissive: 0xffe08a }));
+      lampL.position.set(-spec[0] * 0.32, spec[3], spec[2] * 0.5);
+      g.add(lampL);
+      var lampR = lampL.clone();
+      lampR.position.x = spec[0] * 0.32;
+      g.add(lampR);
+    }
+    var wheelR = kind === 'lowrider' ? 0.46 : 0.34;
+    var wheelGeo = new T.CylinderGeometry(wheelR, wheelR, 0.24, 14);
     var wheelMat = new T.MeshLambertMaterial({ color: 0x1a1a1a });
-    var wx = [-spec[0] * 0.5, spec[0] * 0.5];
+    var rimMat = new T.MeshPhongMaterial({ color: 0xf0d36a, shininess: 120, specular: 0xfff4c8 });
+    var wx = [-spec[0] * (kind === 'lowrider' ? 0.56 : 0.5), spec[0] * (kind === 'lowrider' ? 0.56 : 0.5)];
     var wz = [-spec[2] * 0.32, spec[2] * 0.32];
     var a;
     var b;
@@ -2128,11 +2332,29 @@
       for (b = 0; b < 2; b++) {
         var wheel = new T.Mesh(wheelGeo, wheelMat);
         wheel.rotation.z = Math.PI / 2;
-        wheel.position.set(wx[a], 0.34, wz[b]);
+        wheel.position.set(wx[a], wheelR, wz[b]);
         g.add(wheel);
+        var rim = new T.Mesh(new T.CylinderGeometry(wheelR * 0.55, wheelR * 0.55, 0.24, 10), rimMat);
+        rim.rotation.z = Math.PI / 2;
+        rim.position.copy(wheel.position);
+        g.add(rim);
+        if (kind === 'lowrider') {
+          var wall = new T.Mesh(new T.CylinderGeometry(wheelR * 0.96, wheelR * 0.96, 0.12, 16), new T.MeshLambertMaterial({ color: 0xf4f1ea }));
+          wall.rotation.z = Math.PI / 2;
+          wall.position.copy(wheel.position);
+          g.add(wall);
+          var spoke;
+          for (spoke = 0; spoke < 6; spoke++) {
+            var bar = new T.Mesh(new T.BoxGeometry(0.03, wheelR * 0.9, 0.03), rimMat);
+            bar.position.copy(wheel.position);
+            bar.rotation.z = Math.PI / 2;
+            bar.rotation.y = spoke * Math.PI / 6;
+            g.add(bar);
+          }
+        }
       }
     }
-    g.traverse(function (obj) { obj.userData.decorative = true; obj.castShadow = false; });
+    g.traverse(function (obj) { obj.userData.decorative = true; obj.castShadow = true; });
     scene.add(g);
     return g;
   }

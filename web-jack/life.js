@@ -60,6 +60,7 @@
       cashTaken: {},
       turf: false,
       outfit: 0,
+      hair: 0,
       x: null,
       z: null,
       yaw: null
@@ -95,23 +96,122 @@
     return mesh;
   }
 
+  function paintMat(color) {
+    return new T.MeshPhongMaterial({ color: color, shininess: 148, specular: 0xf2f7ff });
+  }
+
   function makeCar(type, color, x, z, yaw) {
     var spec = {
-      sports: [1.7, 0.4, 3.35, 0.55],
-      lowrider: [1.85, 0.36, 3.9, 0.48],
+      sports: [1.72, 0.38, 3.45, 0.5],
+      lowrider: [2.02, 0.40, 4.72, 0.40],
       truck: [2.15, 0.85, 4.6, 0.9],
       van: [2.0, 0.95, 4.2, 0.95],
       junk: [1.65, 0.55, 3.2, 0.62],
-      super: [1.9, 0.36, 3.7, 0.5]
+      super: [1.92, 0.32, 3.85, 0.46]
     }[type];
     var g = new T.Group();
-    var body = meshBox(spec[0], spec[1], spec[2], color, 0, spec[3], 0);
+    var bodyH = type === 'lowrider' ? 0.22 : spec[1];
+    var body = new T.Mesh(new T.BoxGeometry(spec[0] * (type === 'lowrider' ? 0.9 : 1), bodyH, spec[2] * (type === 'lowrider' ? 0.98 : 1)), paintMat(color));
+    body.position.set(0, type === 'lowrider' ? 0.28 : spec[3], 0);
     body.userData.paint = true;
+    body.userData.decorative = true;
     g.add(body);
-    g.add(meshBox(spec[0] * 0.8, spec[1] * 0.8, spec[2] * 0.4, 0x1c2830, 0, spec[3] + spec[1] * 0.65, -0.05));
-    var wheelGeo = new T.CylinderGeometry(0.34, 0.34, 0.2, 8);
-    var wheelMat = new T.MeshLambertMaterial({ color: 0x1a1a1a });
-    var wx = [-spec[0] * 0.5, spec[0] * 0.5];
+    var hood = new T.Mesh(new T.BoxGeometry(spec[0] * 0.86, spec[1] * (type === 'lowrider' ? 0.16 : 0.42), spec[2] * (type === 'lowrider' ? 0.5 : 0.3)), paintMat(color));
+    hood.position.set(0, spec[3] + spec[1] * (type === 'lowrider' ? 0.22 : 0.5), spec[2] * (type === 'lowrider' ? 0.28 : 0.3));
+    hood.userData.paint = true;
+    g.add(hood);
+    var cabin = new T.Mesh(
+      new T.BoxGeometry(spec[0] * (type === 'lowrider' ? 0.72 : 0.78), type === 'lowrider' ? 0.5 : spec[1] * 0.9, spec[2] * (type === 'lowrider' ? 0.34 : 0.4)),
+      new T.MeshPhongMaterial({ color: type === 'lowrider' ? 0x8ec8e0 : 0x15202a, shininess: 160, specular: 0xf4fbff, transparent: type === 'lowrider', opacity: type === 'lowrider' ? 0.55 : 1 })
+    );
+    cabin.position.set(0, spec[3] + (type === 'lowrider' ? 0.68 : spec[1] * 0.78), type === 'lowrider' ? -0.22 : -0.08);
+    g.add(cabin);
+    if (type === 'lowrider') {
+      var roof = new T.Mesh(
+        new T.BoxGeometry(spec[0] * 0.8, 0.06, spec[2] * 0.38),
+        new T.MeshPhongMaterial({ color: 0x9fd4ee, shininess: 170, specular: 0xffffff, transparent: true, opacity: 0.45 })
+      );
+      roof.position.set(0, spec[3] + 1.02, -0.22);
+      g.add(roof);
+      var pillarL = new T.Mesh(new T.BoxGeometry(0.08, 0.66, spec[2] * 0.42), paintMat(color));
+      pillarL.position.set(-spec[0] * 0.4, spec[3] + 0.72, -0.18);
+      pillarL.userData.paint = true;
+      g.add(pillarL);
+      var pillarR = pillarL.clone();
+      pillarR.position.x = spec[0] * 0.4;
+      g.add(pillarR);
+    }
+    if (type === 'lowrider' || type === 'sports' || type === 'super') {
+      var lampL = new T.Mesh(new T.BoxGeometry(0.22, 0.12, 0.08), new T.MeshLambertMaterial({ color: 0xfff1c2, emissive: 0xffe08a, emissiveIntensity: 0.45 }));
+      lampL.position.set(-spec[0] * 0.32, spec[3], spec[2] * 0.5);
+      g.add(lampL);
+      var lampR = lampL.clone();
+      lampR.position.x = spec[0] * 0.32;
+      g.add(lampR);
+    }
+    var chrome = new T.MeshPhongMaterial({ color: 0xdde3ea, shininess: 130, specular: 0xffffff });
+    var bumperF = new T.Mesh(new T.BoxGeometry(spec[0] * 1.04, 0.12, 0.16), chrome);
+    bumperF.position.set(0, 0.26, spec[2] * 0.5);
+    g.add(bumperF);
+    var bumperB = bumperF.clone();
+    bumperB.position.z = -spec[2] * 0.5;
+    g.add(bumperB);
+    if (type === 'lowrider') {
+      var skirt = new T.Mesh(new T.BoxGeometry(spec[0] * 1.04, 0.07, spec[2] * 0.78), paintMat(color));
+      skirt.position.set(0, 0.18, 0);
+      skirt.userData.paint = true;
+      g.add(skirt);
+      var trimL = new T.Mesh(new T.BoxGeometry(0.05, 0.06, spec[2] * 0.86), chrome);
+      trimL.position.set(-spec[0] * 0.52, spec[3] + 0.02, 0);
+      g.add(trimL);
+      var trimR = trimL.clone();
+      trimR.position.x = spec[0] * 0.52;
+      g.add(trimR);
+      var grille = new T.Mesh(new T.BoxGeometry(spec[0] * 0.42, 0.16, 0.06), chrome);
+      grille.position.set(0, spec[3] + 0.02, spec[2] * 0.51);
+      g.add(grille);
+      var tailL = new T.Mesh(new T.BoxGeometry(0.28, 0.1, 0.06), new T.MeshLambertMaterial({ color: 0xff3344, emissive: 0xaa1122, emissiveIntensity: 0.4 }));
+      tailL.position.set(-spec[0] * 0.32, spec[3], -spec[2] * 0.51);
+      g.add(tailL);
+      var tailR = tailL.clone();
+      tailR.position.x = spec[0] * 0.32;
+      g.add(tailR);
+      var glass = new T.Mesh(
+        new T.BoxGeometry(spec[0] * 0.68, 0.48, 0.04),
+        new T.MeshPhongMaterial({ color: 0x9fd4ee, shininess: 160, specular: 0xffffff, transparent: true, opacity: 0.62 })
+      );
+      glass.position.set(0, spec[3] + 0.74, -0.16);
+      g.add(glass);
+      var rearGlass = glass.clone();
+      rearGlass.position.z = -0.62;
+      g.add(rearGlass);
+      var sideGlassL = new T.Mesh(
+        new T.BoxGeometry(0.04, 0.44, spec[2] * 0.3),
+        new T.MeshPhongMaterial({ color: 0x9fd4ee, shininess: 150, specular: 0xffffff, transparent: true, opacity: 0.62 })
+      );
+      sideGlassL.position.set(-spec[0] * 0.38, spec[3] + 0.72, -0.38);
+      g.add(sideGlassL);
+      var sideGlassR = sideGlassL.clone();
+      sideGlassR.position.x = spec[0] * 0.4;
+      g.add(sideGlassR);
+      var trunk = new T.Mesh(new T.BoxGeometry(spec[0] * 0.92, 0.16, spec[2] * 0.24), paintMat(color));
+      trunk.position.set(0, spec[3] + 0.28, -spec[2] * 0.36);
+      trunk.userData.paint = true;
+      g.add(trunk);
+      var fenderL = new T.Mesh(new T.BoxGeometry(0.16, 0.18, spec[2] * 0.72), paintMat(color));
+      fenderL.position.set(-spec[0] * 0.52, spec[3] - 0.02, 0);
+      fenderL.userData.paint = true;
+      g.add(fenderL);
+      var fenderR = fenderL.clone();
+      fenderR.position.x = spec[0] * 0.52;
+      g.add(fenderR);
+    }
+    var wheelR = type === 'lowrider' ? 0.46 : 0.34;
+    var wheelGeo = new T.CylinderGeometry(wheelR, wheelR, 0.22, 14);
+    var wheelMat = new T.MeshLambertMaterial({ color: 0x161616 });
+    var wallMat = new T.MeshLambertMaterial({ color: 0xf4f1ea });
+    var rimMat = new T.MeshPhongMaterial({ color: type === 'lowrider' ? 0xf0d36a : 0xf0f3f6, shininess: 140, specular: 0xfff4c8 });
+    var wx = [-spec[0] * (type === 'lowrider' ? 0.56 : 0.5), spec[0] * (type === 'lowrider' ? 0.56 : 0.5)];
     var wz = [-spec[2] * 0.32, spec[2] * 0.32];
     var a;
     var b;
@@ -119,8 +219,28 @@
       for (b = 0; b < 2; b++) {
         var wheel = new T.Mesh(wheelGeo, wheelMat);
         wheel.rotation.z = Math.PI / 2;
-        wheel.position.set(wx[a], 0.34, wz[b]);
+        wheel.position.set(wx[a], wheelR, wz[b]);
         g.add(wheel);
+        if (type === 'lowrider') {
+          var wall = new T.Mesh(new T.CylinderGeometry(wheelR * 0.96, wheelR * 0.96, 0.12, 16), wallMat);
+          wall.rotation.z = Math.PI / 2;
+          wall.position.copy(wheel.position);
+          g.add(wall);
+        }
+        var rim = new T.Mesh(new T.CylinderGeometry(wheelR * 0.52, wheelR * 0.52, 0.24, 10), rimMat);
+        rim.rotation.z = Math.PI / 2;
+        rim.position.copy(wheel.position);
+        g.add(rim);
+        if (type === 'lowrider') {
+          var spoke;
+          for (spoke = 0; spoke < 6; spoke++) {
+            var bar = new T.Mesh(new T.BoxGeometry(0.03, wheelR * 0.9, 0.03), rimMat);
+            bar.position.copy(wheel.position);
+            bar.rotation.z = Math.PI / 2;
+            bar.rotation.y = spoke * Math.PI / 6;
+            g.add(bar);
+          }
+        }
       }
     }
     var smoke = meshBox(0.4, 0.4, 0.4, 0x666666, 0, spec[3] + 0.8, -spec[2] * 0.4);
@@ -133,7 +253,7 @@
     g.add(fire);
     g.position.set(x, 0.22, z);
     g.rotation.y = yaw || 0;
-    g.traverse(function (obj) { obj.userData.decorative = true; obj.castShadow = false; });
+    g.traverse(function (obj) { obj.userData.decorative = true; obj.castShadow = true; });
     scene.add(g);
     return {
       group: g,
@@ -204,15 +324,31 @@
   }
 
   function glowAt(x, z, color) {
+    var g = new T.Group();
     var m = new T.Mesh(
       new T.SphereGeometry(0.45, 10, 8),
-      new T.MeshLambertMaterial({ color: color, emissive: color, emissiveIntensity: 0.7 })
+      new T.MeshLambertMaterial({ color: color, emissive: color, emissiveIntensity: 1.15 })
     );
-    m.position.set(x, 1.15, z);
-    m.scale.setScalar(1.8);
-    m.userData.decorative = true;
-    scene.add(m);
-    return m;
+    m.position.set(0, 1.35, 0);
+    m.scale.setScalar(2.1);
+    g.add(m);
+    var ring = new T.Mesh(
+      new T.TorusGeometry(2.55, 0.28, 8, 28),
+      new T.MeshBasicMaterial({ color: color })
+    );
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 0.16;
+    g.add(ring);
+    var beam = new T.Mesh(
+      new T.CylinderGeometry(0.18, 0.34, 5.2, 10),
+      new T.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.72 })
+    );
+    beam.position.y = 2.3;
+    g.add(beam);
+    g.position.set(x, 0, z);
+    g.userData.decorative = true;
+    scene.add(g);
+    return g;
   }
 
   var MISSIONS = [
@@ -249,7 +385,7 @@
         }
         return;
       }
-      marker.position.set(custom.x, 0.85, custom.z);
+      marker.position.set(custom.x, 0, custom.z);
       marker.visible = !mission;
       return;
     }
@@ -262,7 +398,7 @@
     else if (def.kind === 'steal') spot = walk(def.car === 'sports' ? 6 : 5, def.car === 'sports' ? 5 : 2, 0);
     else if (def.kind === 'race') spot = walk(4, 4, 0);
     else if (def.at) spot = walk(def.at[0], def.at[1], 0);
-    marker.position.set(spot.x, 0.85, spot.z);
+    marker.position.set(spot.x, 0, spot.z);
     marker.visible = !mission;
   }
 
@@ -369,6 +505,17 @@
     car.hp -= n;
     if (car.smoke) car.smoke.visible = car.hp < car.maxHp * 0.55;
     if (car.fire) car.fire.visible = car.hp < car.maxHp * 0.28 && car.hp > 0;
+    if (car.group && car.hp < car.maxHp * 0.7) {
+      car.group.traverse(function (obj) {
+        if (obj.userData && obj.userData.paint && obj.material && obj.material.color) {
+          if (!obj.userData.ownMat) {
+            obj.material = obj.material.clone();
+            obj.userData.ownMat = 1;
+          }
+          obj.material.color.offsetHSL(0, -0.04, -0.03);
+        }
+      });
+    }
     if (car.hp <= 0) explode(car, api);
   }
 
@@ -392,6 +539,7 @@
   function spawnEnemy(unit, x, z, hp) {
     unit.hp = hp;
     unit.shown = true;
+    unit.boss = false;
     unit.group.visible = true;
     unit.group.position.set(x, 0.22, z);
     unit.cd = 0.6;
@@ -402,7 +550,7 @@
     car.cracked = true;
     car.held = true;
     if (!objective) objective = glowAt(0, 0, 0x3ddc6a);
-    objective.position.set(home.x, 0.8, home.z);
+    objective.position.set(home.x, 0, home.z);
     objective.visible = true;
   }
 
@@ -437,7 +585,7 @@
         }
         spawnEnemy(unit, gx, gz, def.kind === 'boss' && i === 0 ? 420 : 95 + save.mission * 14);
       }
-      if (def.kind === 'boss') enemies[0].boss = true;
+      enemies[0].boss = def.kind === 'boss';
     }
     if (def.kind === 'steal') {
       var list = allCars();
@@ -504,7 +652,7 @@
     var g = mission.gates[mission.gate];
     if (!g) return;
     if (!objective) objective = glowAt(g.x, g.z, 0x7dffe1);
-    objective.position.set(g.x, 1.6, g.z);
+    objective.position.set(g.x, 0, g.z);
     objective.scale.setScalar(2.4);
     objective.visible = true;
   }
@@ -698,14 +846,16 @@
     }
   }
 
-  function damageFromShot(test) {
+  function damageFromShot(test, dmg) {
     var hit = false;
     var i;
+    var amount = (dmg == null ? 28 : dmg) + save.crewRank * 4;
     for (i = 0; i < enemies.length; i++) {
       var unit = enemies[i];
       if (!unit.shown || unit.hp <= 0) continue;
       if (test(unit.group.position.x, unit.group.position.z)) {
-        unit.hp -= 28 + save.crewRank * 6;
+        var bossCap = dmg === 5 ? 4 : 9;
+        unit.hp -= unit.boss ? Math.min(amount, bossCap) : amount;
         hit = true;
         if (unit.hp <= 0) {
           unit.shown = false;
@@ -889,7 +1039,7 @@
       var drop = walk(2, 5, 0);
       side = { phase: 'pizza', x: drop.x, z: drop.z };
       if (!objective) objective = glowAt(drop.x, drop.z, 0xf0c94a);
-      objective.position.set(drop.x, 0.8, drop.z);
+      objective.position.set(drop.x, 0, drop.z);
       objective.visible = true;
       if (api.popup) api.popup('Pizza is hot. Move.', '#f0c94a');
       return true;
@@ -902,7 +1052,7 @@
       var dest = lane(8, 6, 0);
       side = { phase: 'taxi', x: dest.x, z: dest.z };
       if (!objective) objective = glowAt(dest.x, dest.z, 0x7dffe1);
-      objective.position.set(dest.x, 0.8, dest.z);
+      objective.position.set(dest.x, 0, dest.z);
       objective.visible = true;
       if (api.popup) api.popup('Fare hops in. Downtown.', '#7dffe1');
       return true;
@@ -993,6 +1143,7 @@
     if (!save.garage) save.garage = [];
     if (!save.cashTaken) save.cashTaken = {};
     if (!save.outfit) save.outfit = 0;
+    if (save.hair == null) save.hair = 0;
     if (save.x == null) save.x = null;
     syncCash();
     placeMarker();
@@ -1318,13 +1469,21 @@
       }
       return out;
     },
+    carById: function (id) {
+      var list = allCars();
+      var i;
+      for (i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+      return null;
+    },
     payIn: function (n) {
       save.money += n;
       syncCash();
       writeSave();
     },
     outfit: function () { return save.outfit || 0; },
-    noteOutfit: function (n) { save.outfit = n; },
+    noteOutfit: function (n) { save.outfit = n; writeSave(); },
+    hair: function () { return save.hair || 0; },
+    noteHair: function (n) { save.hair = n; writeSave(); },
     closeFail: closeFail,
     bindLayout: bindLayout,
     setSolids: setSolids,

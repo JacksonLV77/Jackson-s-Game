@@ -41,8 +41,8 @@
  *   corner     250     8s     90s     2 stars
  *   liquor     500    10s    120s     2
  *   gas        800    12s    150s     2
- *   jewelry   4000    18s    300s     4
- *   bank      9000    25s    420s     4
+ *   jewelry   1600    18s    300s     4
+ *   bank      2800    25s    420s     4
  * Bank and jewelry pay more, take longer, and draw more stars.
  *
  * bagFill(spotOrKind) -> seconds
@@ -127,8 +127,8 @@
     corner: { bagFill: 8, payout: 250, cooldown: 90, stars: 2 },
     liquor: { bagFill: 10, payout: 500, cooldown: 120, stars: 2 },
     gas: { bagFill: 12, payout: 800, cooldown: 150, stars: 2 },
-    jewelry: { bagFill: 18, payout: 4000, cooldown: 300, stars: 4 },
-    bank: { bagFill: 25, payout: 9000, cooldown: 420, stars: 4 }
+    jewelry: { bagFill: 18, payout: 1600, cooldown: 300, stars: 4 },
+    bank: { bagFill: 25, payout: 2800, cooldown: 420, stars: 4 }
   };
   var KIND_ORDER = ['corner', 'liquor', 'gas', 'bank', 'jewelry'];
 

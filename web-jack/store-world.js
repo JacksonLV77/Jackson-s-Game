@@ -152,6 +152,9 @@
       guns.push(mesh);
     }
     pegs[id] = guns;
+    var lamp = new T.PointLight(0xffe6c4, 1.5, 14, 1.4);
+    lamp.position.set(props.counter.x, 2.6, props.counter.z);
+    scene.add(lamp);
     var clerk = new T.Group();
     addBox(clerk, 0.5, 0.7, 0.28, props.clerk.skin, 0, 1.45, 0);
     addBox(clerk, 0.58, 0.7, 0.32, props.clerk.vest, 0, 0.85, 0);
@@ -364,13 +367,28 @@
     if (!props || !props.gunWall.pegs[menu.index]) return null;
     var peg = props.gunWall.pegs[menu.index];
     var clerk = props.clerk;
+    var store = window.GunStore.get(menu.storeId);
+    var yaw = store && store.anchor ? store.anchor.yaw : 0;
+    var fx = Math.sin(yaw);
+    var fz = Math.cos(yaw);
+    var cx = clerk ? clerk.x : props.counter.x;
+    var cz = clerk ? clerk.z : props.counter.z;
+    var camX = cx + fx * 3.05 + Math.cos(yaw) * 1.15;
+    var camZ = cz + fz * 3.05 - Math.sin(yaw) * 1.15;
+    var room = store && store.room;
+    if (room) {
+      if (camX < room.minX + 0.42) camX = room.minX + 0.42;
+      if (camX > room.maxX - 0.42) camX = room.maxX - 0.42;
+      if (camZ < room.minZ + 0.42) camZ = room.minZ + 0.42;
+      if (camZ > room.maxZ - 0.42) camZ = room.maxZ - 0.42;
+    }
     return {
-      x: clerk ? clerk.x : props.counter.x,
-      y: (props.counter.y || 1) + 1.55,
-      z: clerk ? clerk.z + 2.4 : props.counter.z,
-      lookX: clerk ? clerk.x : peg.x,
-      lookY: clerk ? clerk.y + 1.4 : peg.y,
-      lookZ: clerk ? clerk.z : peg.z
+      x: camX,
+      y: 2.68,
+      z: camZ,
+      lookX: cx,
+      lookY: 1.42,
+      lookZ: cz
     };
   }
 

@@ -713,6 +713,17 @@
       spanX * scale,
       spanZ * scale
     );
+    if (window.Drop1Play && window.Drop1Play.mapTint) {
+      var ri;
+      for (ri = 0; ri < blocks.length; ri++) {
+        var rtint = window.Drop1Play.mapTint(blocks[ri].district, blocks[ri]);
+        if (!rtint) continue;
+        var ra = project(blocks[ri].x - CELL / 2, blocks[ri].z + CELL / 2);
+        var rc = project(blocks[ri].x + CELL / 2, blocks[ri].z - CELL / 2);
+        g.fillStyle = rtint.replace('0.72', '0.38').replace('0.62', '0.32');
+        g.fillRect(Math.min(ra.x, rc.x), Math.min(ra.y, rc.y), Math.abs(rc.x - ra.x) + 1, Math.abs(rc.y - ra.y) + 1);
+      }
+    }
     drawRoute(g, pts, project, 4);
     drawIcons(g, icons, project, 7, radius - 12, now);
     var north = project(px, pz + 200);
@@ -765,7 +776,7 @@
     if (window.Drop1Play && window.Drop1Play.mapTint) {
       var di;
       for (di = 0; di < blocks.length; di++) {
-        var tint = window.Drop1Play.mapTint(blocks[di].district);
+        var tint = window.Drop1Play.mapTint(blocks[di].district, blocks[di]);
         if (!tint) continue;
         var a2 = project(blocks[di].x - CELL / 2, blocks[di].z + CELL / 2);
         var c2 = project(blocks[di].x + CELL / 2, blocks[di].z - CELL / 2);
