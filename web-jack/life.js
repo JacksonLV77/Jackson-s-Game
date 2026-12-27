@@ -153,6 +153,9 @@
       addCarPart(g, 0.28, 0.1, 0.07, lampMat, spec[0] * 0.3, bodyY + 0.04, spec[2] * 0.49, false);
       addCarPart(g, 0.3, 0.09, 0.06, tailMat, -spec[0] * 0.3, bodyY + 0.05, -spec[2] * 0.49, false);
       addCarPart(g, 0.3, 0.09, 0.06, tailMat, spec[0] * 0.3, bodyY + 0.05, -spec[2] * 0.49, false);
+      addCarPart(g, spec[0] * 0.72, 0.05, 0.18, chrome, 0, bodyY + 0.28, -spec[2] * 0.46, false);
+      addCarPart(g, 0.05, 0.16, 0.05, chrome, -spec[0] * 0.28, bodyY + 0.2, -spec[2] * 0.44, false);
+      addCarPart(g, 0.05, 0.16, 0.05, chrome, spec[0] * 0.28, bodyY + 0.2, -spec[2] * 0.44, false);
       addCarPart(g, spec[0] * 1.04, 0.06, spec[2] * 0.82, paint, 0, 0.18, 0, true);
       addCarPart(g, 0.04, 0.04, spec[2] * 0.88, chrome, -spec[0] * 0.48, bodyY + 0.02, 0, false);
       addCarPart(g, 0.04, 0.04, spec[2] * 0.88, chrome, spec[0] * 0.48, bodyY + 0.02, 0, false);

@@ -179,12 +179,12 @@
           var glass = windowGrid(clock > 0.72);
           glass.repeat.set(2, Math.max(2, Math.round(meshHeight(obj) / 6)));
           obj.material = new T.MeshPhongMaterial({
-            color: 0x2a5470,
+            color: 0x3a6a88,
             map: glass,
             shininess: 240,
             specular: 0xffffff,
-            emissive: 0x102838,
-            emissiveIntensity: clock > 0.72 ? 0.55 : 0.1
+            emissive: 0x1a3a50,
+            emissiveIntensity: clock > 0.72 ? 0.55 : 0.22
           });
           glassCityMats.push(obj.material);
         } else {
@@ -424,7 +424,7 @@
   function tower(x, z, w, d, h, color) {
     var win = windowGrid(clock > 0.72);
     win.repeat.set(Math.max(1, Math.round(w / 4)), Math.max(2, Math.round(h / 6)));
-    var glassMat = new T.MeshPhongMaterial({ color: 0x2a5470, map: win, shininess: 240, specular: 0xffffff, emissive: 0x102838, emissiveIntensity: clock > 0.72 ? 0.62 : 0.12, transparent: true, opacity: 0.96 });
+    var glassMat = new T.MeshPhongMaterial({ color: 0x3a6a88, map: win, shininess: 240, specular: 0xffffff, emissive: 0x1a3a50, emissiveIntensity: clock > 0.72 ? 0.62 : 0.24, transparent: true, opacity: 0.96 });
     towerMats.push(glassMat);
     var base = new T.Mesh(
       new T.BoxGeometry(w, h * 0.62, d),
@@ -499,7 +499,10 @@
       [OX + 6.5 * CELL - 5.8, OZ + 6.5 * CELL + 6.6, 6.6, 5.6, 72, 0x203448],
       [OX + 6.5 * CELL + 5.8, OZ + 6.5 * CELL + 6.6, 6.6, 5.6, 94, 0x1e3246],
       [OX + 7.5 * CELL, OZ + 6.5 * CELL + 6.4, 8.2, 6.2, 70, 0x152838],
-      [OX + 8.5 * CELL, OZ + 6.5 * CELL + 6.2, 7.8, 6.2, 58, 0x24384c]
+      [OX + 8.5 * CELL, OZ + 6.5 * CELL + 6.2, 7.8, 6.2, 58, 0x24384c],
+      [OX + 5.4 * CELL, OZ + 7.55 * CELL, 6.6, 5.6, 90, 0x2a4860],
+      [OX + 6.5 * CELL, OZ + 7.7 * CELL, 7.4, 6.0, 108, 0x234058],
+      [OX + 7.6 * CELL, OZ + 7.55 * CELL, 6.8, 5.6, 98, 0x2c4a62]
     ];
     for (i = 0; i < towers.length; i++) {
       var t = towers[i];
@@ -723,7 +726,7 @@
         if (towerMats[i].map && towerMats[i].map.repeat) nightWin.repeat.copy(towerMats[i].map.repeat);
         if (towerMats[i].map) towerMats[i].map.dispose();
         towerMats[i].map = nightWin;
-        towerMats[i].emissiveIntensity = night ? 0.85 : 0.16;
+        towerMats[i].emissiveIntensity = night ? 0.85 : 0.24;
         towerMats[i].needsUpdate = true;
       }
       for (i = 0; i < glassCityMats.length; i++) {
@@ -731,7 +734,7 @@
         if (glassCityMats[i].map && glassCityMats[i].map.repeat) cityWin.repeat.copy(glassCityMats[i].map.repeat);
         if (glassCityMats[i].map) glassCityMats[i].map.dispose();
         glassCityMats[i].map = cityWin;
-        glassCityMats[i].emissiveIntensity = night ? 0.55 : 0.14;
+        glassCityMats[i].emissiveIntensity = night ? 0.55 : 0.22;
         glassCityMats[i].needsUpdate = true;
       }
     }

@@ -1931,11 +1931,11 @@
 
   function followBeside(index, count, px, pz, yaw) {
     var ax = viewAxes(px, pz, yaw);
-    var side = (index - (count - 1) / 2) * 5.4;
-    if (Math.abs(side) < 5.0) side = side < 0 ? -5.0 : 5.0;
+    var side = (index - (count - 1) / 2) * 4.8;
+    if (Math.abs(side) < 4.4) side = side < 0 ? -4.4 : 4.4;
     return {
-      x: px + ax.sx * side - ax.fx * 1.85,
-      z: pz + ax.sz * side - ax.fz * 1.85
+      x: px + ax.sx * side + ax.fx * 0.45,
+      z: pz + ax.sz * side + ax.fz * 0.45
     };
   }
 
@@ -2145,12 +2145,12 @@
 
   function outdoorRoomBox(room) {
     return {
-      minX: room.minX - 0.7,
-      maxX: room.maxX + 0.7,
+      minX: room.minX - 0.28,
+      maxX: room.maxX + 0.28,
       minY: 0,
       maxY: (room.ceilingY || 3.4) + 0.55,
-      minZ: room.minZ - 0.7,
-      maxZ: room.maxZ + 0.7
+      minZ: room.minZ - 0.28,
+      maxZ: room.maxZ + 0.28
     };
   }
 
@@ -2212,13 +2212,13 @@
       var bounds = buildingBounds(mesh, mesh && mesh.userData && mesh.userData.kind === 'building');
       if (!bounds) continue;
       var hit = rayBox(eye.x, eye.y, eye.z, dx, dy, dz, bounds, len);
-      if (hit == null) continue;
+      if (hit == null || hit <= 0.05) continue;
       if (best == null || hit < best) best = hit;
     }
     var extras = window.Drop1Look && window.Drop1Look.solids ? window.Drop1Look.solids() : [];
     for (i = 0; i < extras.length; i++) {
       var extraHit = rayBox(eye.x, eye.y, eye.z, dx, dy, dz, extras[i], len);
-      if (extraHit == null) continue;
+      if (extraHit == null || extraHit <= 0.05) continue;
       if (best == null || extraHit < best) best = extraHit;
     }
     var here = currentRoom();
@@ -2226,7 +2226,7 @@
     for (i = 0; i < rooms.length; i++) {
       if (here && rooms[i] === here) continue;
       var roomHit = rayBox(eye.x, eye.y, eye.z, dx, dy, dz, outdoorRoomBox(rooms[i]), len);
-      if (roomHit == null) continue;
+      if (roomHit == null || roomHit <= 0.05) continue;
       if (best == null || roomHit < best) best = roomHit;
     }
     var cars = window.CityLife && window.CityLife.carList ? window.CityLife.carList() : [];
@@ -2238,7 +2238,7 @@
         minZ: cars[i].z - 2.4, maxZ: cars[i].z + 2.4
       };
       var carHit = rayBox(eye.x, eye.y, eye.z, dx, dy, dz, carBox, len);
-      if (carHit == null) continue;
+      if (carHit == null || carHit <= 0.05) continue;
       if (best == null || carHit < best) best = carHit;
     }
     if (best == null || best > len - 0.02) return;
@@ -2336,6 +2336,11 @@
       1.32,
       shop.clerk.z * 0.62 + player.position.z * 0.38
     );
+  }
+
+  function robberyNow() {
+    if (mounted || activeCar || !window.StoreRobbery || !window.StoreRobbery.nearest) return null;
+    return window.StoreRobbery.nearest(player.position.x, player.position.z, 5);
   }
 
   function serviceShopNow(room) {
@@ -3357,6 +3362,8 @@
       camLook.set(player.position.x + fx * 2.2, player.position.y + 2.05, player.position.z + fz * 2.2);
     }
     if (!gunCam && !shopNow) camLook.set(player.position.x + fx * 2.2, player.position.y + 2.05, player.position.z + fz * 2.2);
+    var robNow = robberyNow();
+    if (!gunCam && !shopNow && robNow) camLook.set(robNow.registerX, 1.38, robNow.registerZ);
     if (!gunCam && !shopNow && camPos.y > 7) camLook.set(player.position.x, player.position.y + 1.1, player.position.z);
     camera.position.copy(camPos);
     camera.lookAt(camLook);
@@ -3380,6 +3387,8 @@
     eye.set(player.position.x, player.position.y + 1.45, player.position.z);
     desired.set(player.position.x - fx * dist, player.position.y + (mounted ? (activeCar ? 3.15 : 2.55) : (indoors ? 1.65 : 2.8)), player.position.z - fz * dist);
     look.set(player.position.x + fx * 2.2, player.position.y + 2.05, player.position.z + fz * 2.2);
+    var robLook = robberyNow();
+    if (robLook) look.set(robLook.registerX, 1.38, robLook.registerZ);
     if (!indoors && cameraInsideBuilding(desired.x, desired.y, desired.z)) {
       desired.set(player.position.x - fx * dist, player.position.y + 5.1, player.position.z - fz * dist);
     }

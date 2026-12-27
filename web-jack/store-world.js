@@ -180,6 +180,9 @@
       clerk.position.set(spot.registerX, 0.22, spot.registerZ);
       clerk.rotation.y = spot.registerYaw;
       scene.add(clerk);
+      var clerkLamp = new T.PointLight(0xffe2b8, 1.55, 11, 1.45);
+      clerkLamp.position.set(spot.registerX, 2.55, spot.registerZ);
+      scene.add(clerkLamp);
       var customer = null;
       var watched = spot.kind === 'bank' || spot.kind === 'jewelry' || i % 2 === 0;
       if (watched) {

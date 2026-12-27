@@ -133,8 +133,8 @@
     var vx;
     var vz;
     var vlen;
-    var side = (index - (count - 1) / 2) * 5.4;
-    if (Math.abs(side) < 5.0) side = side < 0 ? -5.0 : 5.0;
+    var side = (index - (count - 1) / 2) * 4.8;
+    if (Math.abs(side) < 4.4) side = side < 0 ? -4.4 : 4.4;
     if (cam) {
       vx = px - cam.x;
       vz = pz - cam.z;
@@ -144,7 +144,7 @@
         fz = vz / vlen;
       }
     }
-    return { x: px + (-fz) * side - fx * 1.85, z: pz + fx * side - fz * 1.85 };
+    return { x: px + (-fz) * side + fx * 0.45, z: pz + fx * side + fz * 0.45 };
   }
 
   function blocksCameraLine(gx, gz, px, pz, cam) {

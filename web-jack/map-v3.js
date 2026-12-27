@@ -889,8 +889,8 @@
     var i;
     for (i = 0; i < COLS; i++) {
       var x = ORIGIN_X + (i + 0.5) * CELL;
-      lamps.push(lamp(scene, x, ORIGIN_Z + 6));
-      lamps.push(lamp(scene, x, ORIGIN_Z + ROWS * CELL - 6));
+      lamps.push(lamp(scene, x + 8.4, ORIGIN_Z + 6));
+      lamps.push(lamp(scene, x - 8.4, ORIGIN_Z + ROWS * CELL - 6));
     }
     for (i = 0; i < ROWS; i++) {
       var z = ORIGIN_Z + (i + 0.5) * CELL;
