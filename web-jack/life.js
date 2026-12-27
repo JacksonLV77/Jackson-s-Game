@@ -124,12 +124,12 @@
     var darkGlass = new T.MeshPhongMaterial({ color: 0x101820, shininess: 170, specular: 0xf4fbff });
     var low = type === 'lowrider';
     var tall = type === 'truck' || type === 'van';
-    var bodyH = low ? 0.16 : (tall ? spec[1] * 0.72 : 0.26);
-    var bodyY = low ? 0.26 : (tall ? spec[3] * 0.72 : 0.4);
+    var bodyH = low ? 0.22 : (tall ? spec[1] * 0.72 : 0.26);
+    var bodyY = low ? 0.28 : (tall ? spec[3] * 0.72 : 0.4);
     addCarPart(g, spec[0] * (low ? 0.86 : 0.94), bodyH, spec[2] * 0.92, paint, 0, bodyY, 0, true);
-    addCarPart(g, spec[0] * 0.9, low ? 0.08 : (tall ? 0.22 : 0.12), spec[2] * (low ? 0.4 : 0.28), paint, 0, bodyY + bodyH * 0.55, spec[2] * 0.28, true);
-    addCarPart(g, spec[0] * 0.88, low ? 0.12 : 0.16, spec[2] * 0.2, paint, 0, bodyY + bodyH * 0.7, -spec[2] * 0.34, true);
-    var cabinH = low ? 0.58 : (tall ? spec[1] * 0.95 : 0.46);
+    addCarPart(g, spec[0] * 0.9, low ? 0.1 : (tall ? 0.22 : 0.12), spec[2] * (low ? 0.46 : 0.28), paint, 0, bodyY + bodyH * 0.55, spec[2] * 0.26, true);
+    addCarPart(g, spec[0] * 0.88, low ? 0.14 : 0.16, spec[2] * 0.22, paint, 0, bodyY + bodyH * 0.7, -spec[2] * 0.34, true);
+    var cabinH = low ? 0.7 : (tall ? spec[1] * 0.95 : 0.46);
     var cabin = addCarPart(g, spec[0] * 0.74, cabinH, spec[2] * (low ? 0.34 : 0.36), glassMat, 0, bodyY + bodyH * 0.5 + cabinH * 0.5, low ? -0.28 : -0.12, false);
     cabin.material = tall ? darkGlass : glassMat;
     addCarPart(g, spec[0] * 0.78, 0.06, spec[2] * (low ? 0.36 : 0.38), paint, 0, bodyY + bodyH * 0.5 + cabinH + 0.03, low ? -0.28 : -0.12, true);
@@ -139,6 +139,7 @@
     addCarPart(g, spec[0] * 1.06, 0.1, 0.18, chrome, 0, 0.24, spec[2] * 0.5, false);
     addCarPart(g, spec[0] * 1.06, 0.1, 0.18, chrome, 0, 0.24, -spec[2] * 0.5, false);
     addCarPart(g, spec[0] * 0.4, 0.14, 0.06, chrome, 0, bodyY + 0.02, spec[2] * 0.48, false);
+    if (low) addCarPart(g, spec[0] * 0.62, 0.16, 0.08, chrome, 0, bodyY + 0.04, spec[2] * 0.5, false);
     var lampMat = new T.MeshLambertMaterial({ color: 0xfff1c2, emissive: 0xffe08a, emissiveIntensity: 0.5 });
     addCarPart(g, 0.24, 0.12, 0.08, lampMat, -spec[0] * 0.32, bodyY + 0.04, spec[2] * 0.48, false);
     addCarPart(g, 0.24, 0.12, 0.08, lampMat, spec[0] * 0.32, bodyY + 0.04, spec[2] * 0.48, false);

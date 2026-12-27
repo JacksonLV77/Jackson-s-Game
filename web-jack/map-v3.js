@@ -267,9 +267,9 @@
       edgeB.position.z = roadZ(i) - ROAD * 0.42;
       scene.add(edgeB);
     }
-    for (k = 0; k < 36; k++) {
-      var patch = new T.Mesh(new T.BoxGeometry(1.6 + (k % 3) * 0.4, 0.02, 0.7), wear);
-      patch.position.set(bounds.minX + 20 + (k * 17) % (bounds.maxX - bounds.minX - 40), 0.045, bounds.minZ + 18 + (k * 23) % (bounds.maxZ - bounds.minZ - 36));
+    for (k = 0; k < 72; k++) {
+      var patch = new T.Mesh(new T.BoxGeometry(2.2 + (k % 4) * 0.5, 0.025, 0.9 + (k % 3) * 0.25), wear);
+      patch.position.set(bounds.minX + 20 + (k * 17) % (bounds.maxX - bounds.minX - 40), 0.048, bounds.minZ + 18 + (k * 23) % (bounds.maxZ - bounds.minZ - 36));
       patch.userData.decorative = true;
       scene.add(patch);
     }
@@ -514,7 +514,7 @@
   function lotLook(kind, ix, iz, i) {
     var n = hash(ix * 17 + iz * 13 + i * 5 + 2);
     if (kind === 'downtown') {
-      return { h: 22 + Math.floor(n * 6) * 5, color: 0x9ec4d8, dScale: 0.82 + n * 0.16, pieces: 3, crown: true };
+      return { h: 26 + Math.floor(n * 6) * 6, color: 0x2c4a5e, dScale: 0.82 + n * 0.16, pieces: 3, crown: true };
     }
     if (kind === 'industrial') {
       var garage = n > 0.62;
@@ -2283,21 +2283,21 @@
     var darkGlass = new T.MeshPhongMaterial({ color: 0x101820, shininess: 160, specular: 0xf4fbff });
     var low = kind === 'lowrider';
     var tall = kind === 'truck' || kind === 'van';
-    var bodyH = low ? 0.16 : (tall ? spec[1] * 0.72 : 0.26);
-    var bodyY = low ? 0.26 : (tall ? spec[3] * 0.72 : 0.4);
+    var bodyH = low ? 0.22 : (tall ? spec[1] * 0.72 : 0.26);
+    var bodyY = low ? 0.28 : (tall ? spec[3] * 0.72 : 0.4);
     var body = new T.Mesh(new T.BoxGeometry(spec[0] * (low ? 0.86 : 0.94), bodyH, spec[2] * 0.92), paint);
     body.position.y = bodyY;
     body.userData.paint = true;
     g.add(body);
-    var hood = new T.Mesh(new T.BoxGeometry(spec[0] * 0.9, low ? 0.08 : 0.12, spec[2] * (low ? 0.4 : 0.28)), paint);
-    hood.position.set(0, bodyY + bodyH * 0.55, spec[2] * 0.28);
+    var hood = new T.Mesh(new T.BoxGeometry(spec[0] * 0.9, low ? 0.1 : 0.12, spec[2] * (low ? 0.46 : 0.28)), paint);
+    hood.position.set(0, bodyY + bodyH * 0.55, spec[2] * 0.26);
     hood.userData.paint = true;
     g.add(hood);
-    var trunk = new T.Mesh(new T.BoxGeometry(spec[0] * 0.88, low ? 0.12 : 0.16, spec[2] * 0.2), paint);
+    var trunk = new T.Mesh(new T.BoxGeometry(spec[0] * 0.88, low ? 0.14 : 0.16, spec[2] * 0.22), paint);
     trunk.position.set(0, bodyY + bodyH * 0.7, -spec[2] * 0.34);
     trunk.userData.paint = true;
     g.add(trunk);
-    var cabinH = low ? 0.58 : (tall ? spec[1] * 0.95 : 0.46);
+    var cabinH = low ? 0.7 : (tall ? spec[1] * 0.95 : 0.46);
     var cabin = new T.Mesh(new T.BoxGeometry(spec[0] * 0.74, cabinH, spec[2] * (low ? 0.34 : 0.36)), glass);
     cabin.position.set(0, bodyY + bodyH * 0.5 + cabinH * 0.5, low ? -0.28 : -0.12);
     g.add(cabin);
@@ -2314,6 +2314,11 @@
     var bumperR = bumper.clone();
     bumperR.position.z = -spec[2] * 0.5;
     g.add(bumperR);
+    if (low) {
+      var grille = new T.Mesh(new T.BoxGeometry(spec[0] * 0.62, 0.16, 0.08), chrome);
+      grille.position.set(0, bodyY + 0.04, spec[2] * 0.5);
+      g.add(grille);
+    }
     var lampL = new T.Mesh(new T.BoxGeometry(0.22, 0.12, 0.08), new T.MeshLambertMaterial({ color: 0xfff1c2, emissive: 0xffe08a }));
     lampL.position.set(-spec[0] * 0.32, bodyY + 0.04, spec[2] * 0.48);
     g.add(lampL);

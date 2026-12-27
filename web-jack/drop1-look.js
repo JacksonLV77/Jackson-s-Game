@@ -19,6 +19,7 @@
   var extras = [];
   var neonMats = [];
   var towerMats = [];
+  var glassCityMats = [];
   var towerNight = null;
   var solids = [];
   var OX = 18;
@@ -104,24 +105,24 @@
 
   function windowGrid(night) {
     return canvasTex(function (g, s) {
-      g.fillStyle = night ? '#1c2a40' : '#8ec8e4';
+      g.fillStyle = night ? '#0b1624' : '#16344a';
       g.fillRect(0, 0, s, s);
       var x;
       var y;
       for (y = 6; y < s - 6; y += 16) {
         for (x = 6; x < s - 6; x += 14) {
-          g.fillStyle = night || ((x + y) % 42 === 0) ? '#ffe7a8' : '#d7f1ff';
+          g.fillStyle = night || ((x + y) % 42 === 0) ? '#ffe7a8' : '#4f8eae';
           g.fillRect(x, y, 8, 10);
-          g.fillStyle = 'rgba(255,255,255,0.55)';
+          g.fillStyle = night ? 'rgba(255, 214, 140, 0.55)' : 'rgba(210, 236, 255, 0.72)';
           g.fillRect(x, y, 3, 10);
-          g.strokeStyle = 'rgba(20,40,60,0.55)';
+          g.strokeStyle = 'rgba(8, 18, 28, 0.7)';
           g.strokeRect(x, y, 8, 10);
         }
       }
-      g.fillStyle = 'rgba(255,255,255,0.38)';
-      g.fillRect(0, 0, 18, s);
-      g.fillStyle = 'rgba(180, 220, 255, 0.18)';
-      g.fillRect(s * 0.55, 0, 10, s);
+      g.fillStyle = 'rgba(186, 224, 255, 0.28)';
+      g.fillRect(0, 0, 14, s);
+      g.fillStyle = 'rgba(255, 186, 110, 0.16)';
+      g.fillRect(s * 0.58, 0, 8, s);
     }, 128);
   }
 
@@ -178,13 +179,14 @@
           var glass = windowGrid(clock > 0.72);
           glass.repeat.set(2, Math.max(2, Math.round(meshHeight(obj) / 6)));
           obj.material = new T.MeshPhongMaterial({
-            color: 0xe7f6ff,
+            color: 0x7aa8c0,
             map: glass,
-            shininess: 190,
+            shininess: 220,
             specular: 0xffffff,
-            emissive: 0x6aa0c4,
-            emissiveIntensity: 0.42
+            emissive: 0x16344a,
+            emissiveIntensity: clock > 0.72 ? 0.55 : 0.14
           });
+          glassCityMats.push(obj.material);
         } else {
           obj.material = obj.material.clone();
           obj.material.map = siding(hex);
@@ -422,7 +424,7 @@
   function tower(x, z, w, d, h, color) {
     var win = windowGrid(clock > 0.72);
     win.repeat.set(Math.max(1, Math.round(w / 4)), Math.max(2, Math.round(h / 6)));
-    var glassMat = new T.MeshPhongMaterial({ color: 0xe4f6ff, map: win, shininess: 200, specular: 0xffffff, emissive: 0x6eb0d4, emissiveIntensity: 0.48, transparent: true, opacity: 0.94 });
+    var glassMat = new T.MeshPhongMaterial({ color: 0x6a98b0, map: win, shininess: 230, specular: 0xffffff, emissive: 0x143044, emissiveIntensity: clock > 0.72 ? 0.62 : 0.16, transparent: true, opacity: 0.96 });
     towerMats.push(glassMat);
     var base = new T.Mesh(
       new T.BoxGeometry(w, h * 0.62, d),
@@ -699,8 +701,16 @@
         if (towerMats[i].map && towerMats[i].map.repeat) nightWin.repeat.copy(towerMats[i].map.repeat);
         if (towerMats[i].map) towerMats[i].map.dispose();
         towerMats[i].map = nightWin;
-        towerMats[i].emissiveIntensity = night ? 0.85 : 0.38;
+        towerMats[i].emissiveIntensity = night ? 0.85 : 0.16;
         towerMats[i].needsUpdate = true;
+      }
+      for (i = 0; i < glassCityMats.length; i++) {
+        var cityWin = windowGrid(night);
+        if (glassCityMats[i].map && glassCityMats[i].map.repeat) cityWin.repeat.copy(glassCityMats[i].map.repeat);
+        if (glassCityMats[i].map) glassCityMats[i].map.dispose();
+        glassCityMats[i].map = cityWin;
+        glassCityMats[i].emissiveIntensity = night ? 0.55 : 0.14;
+        glassCityMats[i].needsUpdate = true;
       }
     }
     var chip = document.getElementById('todChip');
