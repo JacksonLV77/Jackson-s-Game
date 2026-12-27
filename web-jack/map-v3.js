@@ -694,9 +694,12 @@
     ceil.material.emissive = new T.Color(0xffe6c2);
     ceil.material.emissiveIntensity = 0.72;
     if (kind.id === 'diner' || kind.id === 'barber' || kind.id === 'clothes' || kind.id === 'pizza') {
-      var shopLamp = new T.PointLight(0xffe2b8, 1.45, 12, 1.5);
+      var shopLamp = new T.PointLight(0xffe2b8, 2.6, 18, 1.35);
       shopLamp.position.set(x, 2.7, z);
       scene.add(shopLamp);
+      var doorLamp = new T.PointLight(0xfff1d2, 1.35, 10, 1.4);
+      doorLamp.position.set(x, 2.35, frontZ - face * 0.4);
+      scene.add(doorLamp);
     }
     decor(w - 1.3, 2.5, 0.08, 0xe7d8c4, x, 1.45, backZ - face * 0.12);
 

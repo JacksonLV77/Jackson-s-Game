@@ -481,9 +481,10 @@
     inset: 0;
     z-index: 48;
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: center;
-    background: rgba(12, 16, 22, 0.55);
+    padding: 0 12px 16px;
+    background: rgba(12, 16, 22, 0.08);
     pointer-events: auto;
   }
   #shopPick[hidden] { display: none !important; }
@@ -2312,30 +2313,10 @@
   function shopCamPose(shop, pos, lookAt) {
     var face = shop.face || 1;
     var room = shop.room;
-    var inset = 0.78;
-    var side = (room.maxX - shop.clerk.x) >= (shop.clerk.x - room.minX) ? 1 : -1;
-    var camX = shop.clerk.x + side * 2.85;
-    var camZ = shop.clerk.z + face * 3.35;
-    if (camX > room.maxX - inset) camX = room.maxX - inset;
-    if (camX < room.minX + inset) camX = room.minX + inset;
-    if (camZ > room.maxZ - inset) camZ = room.maxZ - inset;
-    if (camZ < room.minZ + inset) camZ = room.minZ + inset;
-    var dx = camX - player.position.x;
-    var dz = camZ - player.position.z;
-    if (dx * dx + dz * dz < 6.2) {
-      camX = shop.clerk.x - side * 2.55;
-      camZ = shop.clerk.z + face * 3.15;
-      if (camX > room.maxX - inset) camX = room.maxX - inset;
-      if (camX < room.minX + inset) camX = room.minX + inset;
-      if (camZ > room.maxZ - inset) camZ = room.maxZ - inset;
-      if (camZ < room.minZ + inset) camZ = room.minZ + inset;
-    }
-    pos.set(camX, 2.46, camZ);
-    lookAt.set(
-      shop.clerk.x * 0.62 + player.position.x * 0.38,
-      1.32,
-      shop.clerk.z * 0.62 + player.position.z * 0.38
-    );
+    var camX = shop.clerk.x;
+    var camZ = face > 0 ? room.maxZ + 6.3 : room.minZ - 6.3;
+    pos.set(camX, 2.82, camZ);
+    lookAt.set(shop.clerk.x, 1.52, shop.clerk.z);
   }
 
   function robberyNow() {
@@ -3464,6 +3445,7 @@
       shopCamPose(shopRoom, desired, look);
     }
     var shopCam = window.StoreWorld && window.StoreWorld.camera();
+    var shopView = !!(shopCam || (shopRoom && shopRoom.room));
     if (shopCam) {
       desired.set(shopCam.x, shopCam.y, shopCam.z);
       look.set(shopCam.lookX, shopCam.lookY, shopCam.lookZ);
@@ -3474,14 +3456,14 @@
       camLook.copy(look);
     }
     var k = 1 - Math.pow(0.001, dt);
-    if (!indoors && cameraInsideBuilding(camPos.x, camPos.y, camPos.z) && !cameraInsideBuilding(desired.x, desired.y, desired.z)) {
+    if (!indoors && !shopView && cameraInsideBuilding(camPos.x, camPos.y, camPos.z) && !cameraInsideBuilding(desired.x, desired.y, desired.z)) {
       camPos.copy(desired);
-    } else {
+    } else if (!shopView) {
       camPos.lerp(desired, k);
     }
     camLook.lerp(look, k);
-    if (!indoors) clampCamera(eye, camPos);
-    if (!indoors && (cameraInsideBuilding(camPos.x, camPos.y, camPos.z) || cameraTooClose(eye, camPos))) {
+    if (!indoors && !shopView) clampCamera(eye, camPos);
+    if (!indoors && !shopView && (cameraInsideBuilding(camPos.x, camPos.y, camPos.z) || cameraTooClose(eye, camPos))) {
       camPos.copy(desired);
       clampCamera(eye, camPos);
       if (cameraInsideBuilding(camPos.x, camPos.y, camPos.z) || cameraTooClose(eye, camPos)) {
@@ -3492,10 +3474,10 @@
         findClearCamera(eye, camPos);
       }
     }
-    if (!indoors && cameraInsideBuilding(camPos.x, camPos.y, camPos.z)) {
+    if (!indoors && !shopView && cameraInsideBuilding(camPos.x, camPos.y, camPos.z)) {
       findClearCamera(eye, camPos);
     }
-    if (!indoors && cameraInsideBuilding(camPos.x, camPos.y, camPos.z)) {
+    if (!indoors && !shopView && cameraInsideBuilding(camPos.x, camPos.y, camPos.z)) {
       camPos.set(player.position.x, 9.4, player.position.z);
       camLook.set(player.position.x + fx * 3.4, player.position.y + 1.2, player.position.z + fz * 3.4);
     }
