@@ -364,6 +364,27 @@
     return n;
   }
 
+  function nearShop(x, z) {
+    var i;
+    var list = (world && world.stations) || [];
+    for (i = 0; i < list.length; i++) {
+      var st = list[i];
+      if (st.kind !== 'diner' && st.kind !== 'pizza' && st.kind !== 'barber' && st.kind !== 'clothes') continue;
+      var dx = st.x - x;
+      var dz = st.z - z;
+      if (dx * dx + dz * dz < 49) return true;
+    }
+    var shops = (world && world.shops) || [];
+    for (i = 0; i < shops.length; i++) {
+      var shop = shops[i];
+      if (shop.id !== 'diner' && shop.id !== 'pizza' && shop.id !== 'barber' && shop.id !== 'clothes') continue;
+      var sx = shop.x - x;
+      var sz = shop.z - z;
+      if (sx * sx + sz * sz < 64) return true;
+    }
+    return false;
+  }
+
   function prompt(x, z) {
     var tag = nearestTag(x, z);
     if (tag && !tag.grove) return 'E — Spray over the purple tag  ' + sprayedCount() + '/' + tags.length;
@@ -371,7 +392,7 @@
     if (pal && !pal.following) return 'E — Recruit Grove homie';
     var block = blockAt(x, z);
     var busy = window.CityLife && window.CityLife.state && window.CityLife.state().active;
-    if (block && !owned[block.key] && !war && !busy) return 'E — Start a turf war on this block';
+    if (block && !owned[block.key] && !war && !busy && !nearShop(x, z)) return 'E — Start a turf war on this block';
     if (war) return 'Turf war  wave ' + war.wave + '/' + war.waves + '  ' + livingWar() + ' left';
     return '';
   }
@@ -449,7 +470,7 @@
       if (api && api.popup) api.popup('Homie rides with you.', '#8fd18a');
       return true;
     }
-    if (startWar(x, z, api)) {
+    if (!nearShop(x, z) && startWar(x, z, api)) {
       sprayCd = 0.5;
       return true;
     }

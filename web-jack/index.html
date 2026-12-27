@@ -3069,7 +3069,8 @@
       var dx = player.position.x - s.x;
       var dz = player.position.z - s.z;
       var d = dx * dx + dz * dz;
-      if (d < bestD) { bestD = d; best = s; }
+      var reach = (s.kind === 'diner' || s.kind === 'pizza' || s.kind === 'barber' || s.kind === 'clothes') ? 12.25 : 2.9;
+      if (d < reach && (best == null || d < bestD)) { bestD = d; best = s; }
     }
     return best;
   }
