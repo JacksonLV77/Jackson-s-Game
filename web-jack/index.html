@@ -1931,11 +1931,11 @@
 
   function followBeside(index, count, px, pz, yaw) {
     var ax = viewAxes(px, pz, yaw);
-    var side = (index - (count - 1) / 2) * 4.4;
-    if (Math.abs(side) < 2.1) side = side < 0 ? -4.4 : 4.4;
+    var side = (index - (count - 1) / 2) * 5.4;
+    if (Math.abs(side) < 5.0) side = side < 0 ? -5.0 : 5.0;
     return {
-      x: px + ax.sx * side + ax.fx * 1.55,
-      z: pz + ax.sz * side + ax.fz * 1.55
+      x: px + ax.sx * side - ax.fx * 1.85,
+      z: pz + ax.sz * side - ax.fz * 1.85
     };
   }
 
@@ -1956,7 +1956,7 @@
     if (t < 0.02 || t > 1.08) return false;
     dx = gx - (ax + abx * t);
     dz = gz - (az + abz * t);
-    return dx * dx + dz * dz < 2.55 * 2.55;
+    return dx * dx + dz * dz < 3.15 * 3.15;
   }
 
   function snapFollowers() {

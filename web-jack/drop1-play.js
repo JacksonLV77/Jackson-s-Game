@@ -133,8 +133,8 @@
     var vx;
     var vz;
     var vlen;
-    var side = (index - (count - 1) / 2) * 4.4;
-    if (Math.abs(side) < 2.1) side = side < 0 ? -4.4 : 4.4;
+    var side = (index - (count - 1) / 2) * 5.4;
+    if (Math.abs(side) < 5.0) side = side < 0 ? -5.0 : 5.0;
     if (cam) {
       vx = px - cam.x;
       vz = pz - cam.z;
@@ -144,7 +144,7 @@
         fz = vz / vlen;
       }
     }
-    return { x: px + (-fz) * side + fx * 1.55, z: pz + fx * side + fz * 1.55 };
+    return { x: px + (-fz) * side - fx * 1.85, z: pz + fx * side - fz * 1.85 };
   }
 
   function blocksCameraLine(gx, gz, px, pz, cam) {
@@ -160,7 +160,7 @@
     if (t < 0.02 || t > 1.08) return false;
     dx = gx - (cam.x + abx * t);
     dz = gz - (cam.z + abz * t);
-    return dx * dx + dz * dz < 2.55 * 2.55;
+    return dx * dx + dz * dz < 3.15 * 3.15;
   }
 
   function seedTags() {
@@ -277,9 +277,9 @@
       { shirt: 0x3d6b3a, pants: 0x2c2c2c, hat: 'none' }
     ];
     var spots = [
-      [119.6, -28.4],
-      [119.8, -5.6],
-      [130.2, -27.2]
+      [108.4, -34.8],
+      [108.6, 1.2],
+      [138.4, -34.2]
     ];
     var i;
     for (i = 0; i < spots.length; i++) homies.push(makeHomie(spots[i][0], spots[i][1], looks[i]));
