@@ -2214,7 +2214,7 @@
     layInstances(scene, 0.12, 2.5, 0.12, 0x8d9298, poles);
     var geo = new T.PlaneGeometry(0.92, 0.92);
     var mat = new T.MeshLambertMaterial({ map: stopTexture(false), transparent: true, side: T.FrontSide });
-    var backMat = new T.MeshLambertMaterial({ map: stopTexture(true), transparent: true, side: T.FrontSide });
+    var backMat = new T.MeshLambertMaterial({ map: stopTexture(false), transparent: true, side: T.FrontSide });
     var n = signs.length / 4;
     var mesh = new T.InstancedMesh(geo, mat, n);
     var back = new T.InstancedMesh(geo, backMat, n);
@@ -2223,12 +2223,12 @@
       var yaw = signs[i * 4 + 3];
       var nx = Math.sin(yaw);
       var nz = Math.cos(yaw);
-      dummy.position.set(signs[i * 4] + nx * 0.02, signs[i * 4 + 1], signs[i * 4 + 2] + nz * 0.02);
+      dummy.position.set(signs[i * 4] + nx * 0.14, signs[i * 4 + 1], signs[i * 4 + 2] + nz * 0.14);
       dummy.rotation.set(0, yaw, 0);
       dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
-      dummy.position.set(signs[i * 4] - nx * 0.02, signs[i * 4 + 1], signs[i * 4 + 2] - nz * 0.02);
+      dummy.position.set(signs[i * 4] - nx * 0.14, signs[i * 4 + 1], signs[i * 4 + 2] - nz * 0.14);
       dummy.rotation.set(0, yaw + Math.PI, 0);
       dummy.updateMatrix();
       back.setMatrixAt(i, dummy.matrix);

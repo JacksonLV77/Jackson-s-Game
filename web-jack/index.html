@@ -5038,9 +5038,9 @@
       var rx = Math.cos(player.yaw);
       var rz = -Math.sin(player.yaw);
       if (activeCar) {
-        var grip = act.handbrake ? 0.55 : 9.2;
-        if (act.handbrake && Math.abs(steerSm) > 0.05 && Math.abs(rideSpeed) > 4) {
-          rideLat += steerSm * rideSpeed * 3.4 * dt;
+        var grip = act.handbrake ? 0.22 : 9.2;
+        if (act.handbrake && Math.abs(steerSm) > 0.05 && Math.abs(rideSpeed) > 2.4) {
+          rideLat += steerSm * rideSpeed * 9.6 * dt;
         }
         rideLat += (0 - rideLat) * Math.min(1, grip * dt);
         if (rideLat > 16) rideLat = 16;
