@@ -303,7 +303,7 @@
   }
 
   var MISSIONS = [
-    { kind: 'fight', giver: 'Damien', line: 'Purple is on the east side. Run them off.', count: 4, time: 55, pay: 900, at: [8, 4] },
+    { kind: 'fight', giver: 'Damien', line: 'Purple is on the east side. Run them off.', count: 4, time: 55, pay: 220, at: [8, 4] },
     { kind: 'steal', giver: 'Lucky', line: 'That gold lowrider. Bring it back to Grove.', time: 62, pay: 1100, car: 'lowrider' },
     { kind: 'race', giver: 'Driver', line: 'Clock is running. Hit every gate.', time: 52, pay: 1200 },
     { kind: 'protect', giver: 'Small Smoke', line: 'They are coming up Grove. Keep them off the lawn.', count: 5, time: 48, pay: 1000 },

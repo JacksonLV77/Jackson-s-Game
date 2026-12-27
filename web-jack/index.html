@@ -1914,23 +1914,60 @@
     }
   }
 
+  function viewAxes(px, pz, yaw) {
+    var fx = Math.sin(yaw || 0);
+    var fz = Math.cos(yaw || 0);
+    var vx = px - camera.position.x;
+    var vz = pz - camera.position.z;
+    var vlen = Math.sqrt(vx * vx + vz * vz);
+    if (vlen > 1.4) {
+      fx = vx / vlen;
+      fz = vz / vlen;
+    }
+    return { fx: fx, fz: fz, sx: -fz, sz: fx };
+  }
+
+  function followBeside(index, count, px, pz, yaw) {
+    var ax = viewAxes(px, pz, yaw);
+    var side = (index - (count - 1) / 2) * 3.15;
+    if (Math.abs(side) < 1.35) side = side < 0 ? -3.15 : 3.15;
+    return {
+      x: px + ax.sx * side - ax.fx * 0.45,
+      z: pz + ax.sz * side - ax.fz * 0.45
+    };
+  }
+
+  function blocksCameraLine(gx, gz) {
+    var ax = camera.position.x;
+    var az = camera.position.z;
+    var bx = player.position.x;
+    var bz = player.position.z;
+    var abx = bx - ax;
+    var abz = bz - az;
+    var ab2 = abx * abx + abz * abz || 1;
+    var t = ((gx - ax) * abx + (gz - az) * abz) / ab2;
+    var dx;
+    var dz;
+    if (t < 0.08 || t > 0.96) return false;
+    dx = gx - (ax + abx * t);
+    dz = gz - (az + abz * t);
+    return dx * dx + dz * dz < 1.65 * 1.65;
+  }
+
   function snapFollowers() {
     var crew = world.crew || [];
     var i;
+    var slot;
     for (i = 0; i < crew.length; i++) {
       if (!crew[i].following) continue;
       if (crew[i].group.parent && crew[i].group.parent !== scene) {
         crew[i].group.parent.remove(crew[i].group);
         scene.add(crew[i].group);
       }
-      var side = (i - 1.5) * 3.55;
-      crew[i].group.position.set(
-        player.position.x + Math.sin(player.yaw) * 1.15 + Math.cos(player.yaw) * side,
-        0.22,
-        player.position.z + Math.cos(player.yaw) * 1.15 - Math.sin(player.yaw) * side
-      );
+      slot = followBeside(i, crew.length, player.position.x, player.position.z, player.yaw);
+      crew[i].group.position.set(slot.x, 0.22, slot.z);
       crew[i].group.scale.setScalar(1.48);
-      crew[i].group.visible = true;
+      crew[i].group.visible = !blocksCameraLine(slot.x, slot.z);
     }
     if (window.Drop1Play && window.Drop1Play.followSnap) window.Drop1Play.followSnap(player.position.x, player.position.z, player.yaw);
   }
@@ -1943,11 +1980,8 @@
         crew[i].group.parent.remove(crew[i].group);
         scene.add(crew[i].group);
       }
-      crew[i].group.position.set(
-        player.position.x + Math.sin(player.yaw) * 1.15 + Math.cos(player.yaw) * (i - 1.5) * 3.55,
-        0.22,
-        player.position.z + Math.cos(player.yaw) * 1.15 - Math.sin(player.yaw) * (i - 1.5) * 3.55
-      );
+      var slot = followBeside(i, crew.length, player.position.x, player.position.z, player.yaw);
+      crew[i].group.position.set(slot.x, 0.22, slot.z);
       if (crew[i].legL) crew[i].legL.rotation.x = 0;
       if (crew[i].legR) crew[i].legR.rotation.x = 0;
       crew[i].group.scale.setScalar(1.48);
@@ -3297,9 +3331,9 @@
       if (camPos.z < room.minZ + 0.55) camPos.z = room.minZ + 0.55;
       if (camPos.z > room.maxZ - 0.55) camPos.z = room.maxZ - 0.55;
       if (room.ceilingY && camPos.y > room.ceilingY - 0.3) camPos.y = room.ceilingY - 0.3;
-      camLook.set(player.position.x + fx * 2.2, player.position.y + 1.3, player.position.z + fz * 2.2);
+      camLook.set(player.position.x + fx * 2.2, player.position.y + 2.05, player.position.z + fz * 2.2);
     }
-    if (!gunCam && !shopNow) camLook.set(player.position.x + fx * 2.2, player.position.y + 1.3, player.position.z + fz * 2.2);
+    if (!gunCam && !shopNow) camLook.set(player.position.x + fx * 2.2, player.position.y + 2.05, player.position.z + fz * 2.2);
     if (!gunCam && !shopNow && camPos.y > 7) camLook.set(player.position.x, player.position.y + 1.1, player.position.z);
     camera.position.copy(camPos);
     camera.lookAt(camLook);
@@ -3322,7 +3356,7 @@
     var eye = updateCamera._e || (updateCamera._e = new T.Vector3());
     eye.set(player.position.x, player.position.y + 1.45, player.position.z);
     desired.set(player.position.x - fx * dist, player.position.y + (mounted ? (activeCar ? 3.15 : 2.55) : (indoors ? 1.65 : 2.8)), player.position.z - fz * dist);
-    look.set(player.position.x + fx * 2.2, player.position.y + 1.3, player.position.z + fz * 2.2);
+    look.set(player.position.x + fx * 2.2, player.position.y + 2.05, player.position.z + fz * 2.2);
     if (!indoors && cameraInsideBuilding(desired.x, desired.y, desired.z)) {
       desired.set(player.position.x - fx * dist, player.position.y + 5.1, player.position.z - fz * dist);
     }
@@ -3943,12 +3977,9 @@
       var tz = mate.homeZ;
       var face = Math.PI / 2;
       if (mate.following && !currentRoom()) {
-        var ahead = 1.15;
-        var side = (i - 1.5) * 3.55;
-        var fx = Math.sin(player.yaw);
-        var fz = Math.cos(player.yaw);
-        tx = player.position.x + fx * ahead + Math.cos(player.yaw) * side;
-        tz = player.position.z + fz * ahead - Math.sin(player.yaw) * side;
+        var slot = followBeside(i, crew.length, player.position.x, player.position.z, player.yaw);
+        tx = slot.x;
+        tz = slot.z;
         face = player.yaw;
       }
       var dx = tx - g.position.x;
@@ -3993,7 +4024,7 @@
       }
       var camDx = camera.position.x - g.position.x;
       var camDz = camera.position.z - g.position.z;
-      if (mate.following && camDx * camDx + camDz * camDz < 1.15 * 1.15) mate.group.visible = false;
+      if (mate.following && (camDx * camDx + camDz * camDz < 1.15 * 1.15 || blocksCameraLine(g.position.x, g.position.z))) mate.group.visible = false;
       mate.cd -= dt;
       if (mate.following && !wasted && mate.cd <= 0) {
         var cop = wanted > 0 ? nearestCop(g.position, 16) : null;

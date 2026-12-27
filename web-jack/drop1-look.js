@@ -179,7 +179,7 @@
           var glass = windowGrid(clock > 0.72);
           glass.repeat.set(2, Math.max(2, Math.round(meshHeight(obj) / 6)));
           obj.material = new T.MeshPhongMaterial({
-            color: 0x3d6d86,
+            color: 0x2a5470,
             map: glass,
             shininess: 240,
             specular: 0xffffff,
@@ -268,8 +268,8 @@
     g.add(body);
     var roofMat = new T.MeshLambertMaterial({ color: 0x6e4032, map: shingles() });
     var left = new T.Mesh(new T.BoxGeometry(w + 0.7, 0.16, d * 0.72), roofMat);
-    left.position.set(0, h + 0.55, -d * 0.22);
-    left.rotation.x = 0.48;
+    left.position.set(0, h + 0.85, -d * 0.22);
+    left.rotation.x = 0.72;
     left.castShadow = true;
     g.add(left);
     var right = left.clone();
@@ -424,7 +424,7 @@
   function tower(x, z, w, d, h, color) {
     var win = windowGrid(clock > 0.72);
     win.repeat.set(Math.max(1, Math.round(w / 4)), Math.max(2, Math.round(h / 6)));
-    var glassMat = new T.MeshPhongMaterial({ color: 0x3a6880, map: win, shininess: 240, specular: 0xffffff, emissive: 0x102838, emissiveIntensity: clock > 0.72 ? 0.62 : 0.12, transparent: true, opacity: 0.96 });
+    var glassMat = new T.MeshPhongMaterial({ color: 0x2a5470, map: win, shininess: 240, specular: 0xffffff, emissive: 0x102838, emissiveIntensity: clock > 0.72 ? 0.62 : 0.12, transparent: true, opacity: 0.96 });
     towerMats.push(glassMat);
     var base = new T.Mesh(
       new T.BoxGeometry(w, h * 0.62, d),
@@ -485,15 +485,17 @@
   function dressDowntown() {
     var i;
     var towers = [
-      [OX + 5.5 * CELL, OZ + 6.35 * CELL, 9.2, 8.4, 32, 0x4a5568],
-      [OX + 6.4 * CELL, OZ + 6.75 * CELL, 8.6, 8.8, 42, 0x3e4a58],
-      [OX + 7.25 * CELL, OZ + 6.2 * CELL, 8.0, 7.6, 28, 0x5c5348],
-      [OX + 5.15 * CELL, OZ + 5.55 * CELL, 8.4, 8.0, 26, 0x6a625c],
-      [OX + 7.65 * CELL, OZ + 6.9 * CELL, 9.0, 8.2, 36, 0x3a4452],
-      [OX + 6.15 * CELL, OZ + 7.15 * CELL, 7.6, 7.2, 24, 0x4e5966],
-      [OX + 5.85 * CELL, OZ + 5.35 * CELL, 7.2, 6.8, 22, 0x5a5048],
-      [OX + 6.05 * CELL, OZ + 5.85 * CELL, 10.2, 9.0, 50, 0x2f3a48],
-      [OX + 6.85 * CELL, OZ + 6.05 * CELL, 9.4, 8.6, 56, 0x243140]
+      [OX + 5.5 * CELL, OZ + 6.35 * CELL, 9.2, 8.4, 48, 0x2a4258],
+      [OX + 6.4 * CELL, OZ + 6.75 * CELL, 8.6, 8.8, 64, 0x24384c],
+      [OX + 7.25 * CELL, OZ + 6.2 * CELL, 8.0, 7.6, 44, 0x31485c],
+      [OX + 5.15 * CELL, OZ + 5.55 * CELL, 8.4, 8.0, 40, 0x2c4054],
+      [OX + 7.65 * CELL, OZ + 6.9 * CELL, 9.0, 8.2, 58, 0x223648],
+      [OX + 6.15 * CELL, OZ + 7.15 * CELL, 7.6, 7.2, 42, 0x2a4054],
+      [OX + 5.85 * CELL, OZ + 5.35 * CELL, 7.2, 6.8, 38, 0x314456],
+      [OX + 6.05 * CELL, OZ + 5.85 * CELL, 10.2, 9.0, 76, 0x1c3044],
+      [OX + 6.85 * CELL, OZ + 6.05 * CELL, 9.4, 8.6, 88, 0x182838],
+      [OX + 7.45 * CELL, OZ + 5.45 * CELL, 8.2, 7.4, 70, 0x203448],
+      [OX + 5.35 * CELL, OZ + 7.05 * CELL, 8.0, 7.2, 66, 0x1e3246]
     ];
     for (i = 0; i < towers.length; i++) {
       var t = towers[i];

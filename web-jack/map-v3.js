@@ -514,7 +514,7 @@
   function lotLook(kind, ix, iz, i) {
     var n = hash(ix * 17 + iz * 13 + i * 5 + 2);
     if (kind === 'downtown') {
-      return { h: 30 + Math.floor(n * 7) * 7, color: 0x243848, dScale: 0.82 + n * 0.16, pieces: 3, crown: true };
+      return { h: 14 + Math.floor(n * 5) * 3, color: 0x1c3144, dScale: 0.78 + n * 0.12, pieces: 3, crown: true };
     }
     if (kind === 'industrial') {
       var garage = n > 0.62;
