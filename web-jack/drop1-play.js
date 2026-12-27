@@ -178,6 +178,7 @@
       }
     }
     if (!best) return;
+    tag.wall = true;
     tag.x = best.x;
     tag.z = best.z;
     tag.yaw = best.yaw;
@@ -937,7 +938,15 @@
     mapTint: mapTint,
     turf: turfState,
     homies: function () { return homies; },
-    tags: function () { return { sprayed: sprayedCount(), total: tags.length }; },
+    tags: function () {
+      return {
+        sprayed: sprayedCount(),
+        total: tags.length,
+        list: tags.map(function (tag) {
+          return { id: tag.id, x: tag.x, z: tag.z, yaw: tag.yaw, grove: !!tag.grove, wall: !!tag.wall };
+        })
+      };
+    },
     war: function () { return war; },
     followSnap: function (x, z, yaw) {
       var i;
