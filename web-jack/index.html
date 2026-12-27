@@ -845,7 +845,7 @@
     font-size: 0.7rem;
   }
   body.gta-live.touch-device #tagChip {
-    top: calc(52px + env(safe-area-inset-top));
+    top: calc(64px + env(safe-area-inset-top));
     right: calc(8px + env(safe-area-inset-right));
     font-size: 0.72rem;
     padding: 2px 6px;
@@ -3325,6 +3325,7 @@
   function snapPlayCamera() {
     var room = currentRoom();
     var dist = mounted ? (activeCar ? 7.6 : 5.7) : (room ? 2.6 : 5.6);
+    if (document.body.classList.contains('portrait') && mounted && !activeCar) dist += 2.6;
     var fx = Math.sin(player.yaw);
     var fz = Math.cos(player.yaw);
     var camY = player.position.y + (mounted ? (activeCar ? 3.4 : 2.55) : (room ? 2.15 : 2.8));
@@ -3363,6 +3364,7 @@
     var room = currentRoom();
     var indoors = !!room;
     var dist = mounted ? (activeCar ? 6.8 : 5.7) : (indoors ? 3.25 : 5.6);
+    if (document.body.classList.contains('portrait') && mounted && !activeCar) dist += 2.6;
     var fx = Math.sin(player.yaw);
     var fz = Math.cos(player.yaw);
     var desired = updateCamera._d || (updateCamera._d = new T.Vector3());
