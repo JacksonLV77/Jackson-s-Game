@@ -1037,11 +1037,13 @@
   }
   body.gta-live.touch-device.portrait #touchMore {
     right: auto;
-    left: calc(128px + env(safe-area-inset-left));
+    left: calc(122px + env(safe-area-inset-left));
     bottom: calc(12px + env(safe-area-inset-bottom));
+    min-width: 56px;
+    width: 56px;
   }
   body.gta-live.touch-device.portrait.in-car #touchButtons {
-    width: min(188px, 50vw);
+    width: min(176px, 46vw);
   }
   body.gta-live.touch-device.portrait #speedo {
     right: auto;
@@ -1984,7 +1986,7 @@
     line.textContent = text;
     banner.hidden = false;
     clearTimeout(showJobBanner.tid);
-    showJobBanner.tid = setTimeout(function () { banner.hidden = true; }, 9000);
+    showJobBanner.tid = setTimeout(function () { banner.hidden = true; }, 12000);
   }
   function popup(text, color) {
     var el = document.createElement('div');
@@ -2034,9 +2036,9 @@
     player.yaw = car.group.rotation.y;
     scene.remove(jack);
     car.group.add(jack);
-    jack.position.set(-0.22, activeCar && activeCar.type === 'lowrider' ? 0.02 : 0.08, 0.04);
+    jack.position.set(-0.22, activeCar && activeCar.type === 'lowrider' ? -0.08 : 0.02, 0.04);
     jack.rotation.set(0, 0, 0);
-    jack.scale.set(0.7, 0.56, 0.7);
+    jack.scale.set(0.56, 0.44, 0.56);
     seatCrew(car.group);
     if (window.Drop1Play && window.Drop1Play.seat) window.Drop1Play.seat(car.group);
     popup('In the ' + car.type, '#f3d36b');
@@ -2051,9 +2053,9 @@
       if (!crew[i].following) continue;
       if (crew[i].group.parent) crew[i].group.parent.remove(crew[i].group);
       carGroup.add(crew[i].group);
-      crew[i].group.position.set((seat % 2 ? 0.42 : -0.42), 0.18, -0.22 - Math.floor(seat / 2) * 0.55);
+      crew[i].group.position.set((seat % 2 ? 0.42 : -0.42), -0.04, -0.22 - Math.floor(seat / 2) * 0.55);
       crew[i].group.rotation.set(0, 0, 0);
-      crew[i].group.scale.set(0.82, 0.68, 0.82);
+      crew[i].group.scale.set(0.56, 0.44, 0.56);
       if (crew[i].legL) crew[i].legL.rotation.x = -1.2;
       if (crew[i].legR) crew[i].legR.rotation.x = -1.2;
       crew[i].group.visible = true;
@@ -2531,7 +2533,7 @@
       if (legL) legL.rotation.set(-1.35, 0.12, 0.08);
       if (legR) legR.rotation.set(-1.35, -0.12, -0.08);
       jack.rotation.z = 0;
-      jack.scale.set(0.7, 0.56, 0.7);
+      jack.scale.set(0.56, 0.44, 0.56);
       return;
     }
     if (mounted) {
@@ -4227,12 +4229,22 @@
         if (mate.following && !wasted && mate.cd <= 0) {
           var copRide = wanted > 0 ? nearestCop(g.getWorldPosition(stepCrew._p || (stepCrew._p = new T.Vector3())), 18) : null;
           var foesRide = (window.Drop1Play && window.Drop1Play.war && window.Drop1Play.war()) ? [] : (window.CityLife.foes ? window.CityLife.foes() : []);
-          var foeRide = foesRide[0] || null;
+          var foeRide = null;
           var wp = g.getWorldPosition(stepCrew._p || (stepCrew._p = new T.Vector3()));
-          if (!foeRide && window.Drop1Play && window.Drop1Play.warFoes) {
+          var bestRide = 18 * 18;
+          var fr;
+          for (fr = 0; fr < foesRide.length; fr++) {
+            var frx = foesRide[fr].x - wp.x;
+            var frz = foesRide[fr].z - wp.z;
+            var frd = frx * frx + frz * frz;
+            if (frd < bestRide) {
+              bestRide = frd;
+              foeRide = foesRide[fr];
+            }
+          }
+          if (window.Drop1Play && window.Drop1Play.warFoes) {
             var warRide = window.Drop1Play.warFoes();
             var wr;
-            var bestRide = 18 * 18;
             for (wr = 0; wr < warRide.length; wr++) {
               var wrx = warRide[wr].x - wp.x;
               var wrz = warRide[wr].z - wp.z;
@@ -5330,7 +5342,7 @@
     jack.visible = !(firstPerson && !window.GtaCharacters.switching());
     if (crouchOn && !mounted) jack.scale.set(1.48, 1.05, 1.48);
     else if (!mounted) jack.scale.setScalar(1.48);
-    else if (activeCar) jack.scale.set(0.7, 0.56, 0.7);
+    else if (activeCar) jack.scale.set(0.56, 0.44, 0.56);
     if (helpEl) helpEl.hidden = playing;
     jumpBuffer = Math.max(0, jumpBuffer - dt);
     justStarted = false;
