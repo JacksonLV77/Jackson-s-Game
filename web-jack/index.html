@@ -1061,8 +1061,7 @@
   body.gta-live #btnRadio,
   body.gta-live.touch-device #gunDock { display: none !important; }
   body.gta-live.on-foot .car-only:not(.foot-only) { display: none !important; }
-  body.gta-live.in-car .foot-only:not(.car-only),
-  body.gta-live.on-bike .foot-only:not(.car-only) { display: none !important; }
+  body.gta-live.in-car .foot-only:not(.car-only) { display: none !important; }
   body.gta-live.on-bike .car-only:not(.foot-only) { display: none !important; }
   body.gta-live.on-bike #gta-jump { display: block !important; }
   body.gta-live #gta-hop { display: none !important; }
@@ -5197,9 +5196,19 @@
       if (window.Drop1Play && window.Drop1Play.hurtWar) {
         var warNear = window.Drop1Play.warFoes();
         var wi;
+        var punchBest = null;
+        var punchBestD = 1e9;
         for (wi = 0; wi < warNear.length; wi++) {
-          if (punchHit(warNear[wi].x, warNear[wi].z)) window.Drop1Play.hurtWar(warNear[wi].x, warNear[wi].z, 28);
+          if (!punchHit(warNear[wi].x, warNear[wi].z)) continue;
+          var pdx = warNear[wi].x - player.position.x;
+          var pdz = warNear[wi].z - player.position.z;
+          var pd = pdx * pdx + pdz * pdz;
+          if (pd < punchBestD) {
+            punchBestD = pd;
+            punchBest = warNear[wi];
+          }
         }
+        if (punchBest) window.Drop1Play.hurtWar(punchBest.x, punchBest.z, 28);
       }
     }
     if (activeCar && pressed.KeyE) {

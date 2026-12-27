@@ -142,12 +142,12 @@
       addCarPart(g, spec[0] * 0.7, 0.05, spec[2] * 0.16, paint, 0, 0.5, -spec[2] * 0.38, true);
       addCarPart(g, spec[0] * 0.54, 0.08, spec[2] * 0.28, seatMat, 0, 0.42, cabinZ, false);
       addCarPart(g, spec[0] * 0.54, 0.28, 0.08, seatMat, 0, 0.54, cabinZ - spec[2] * 0.1, false);
-      addCarPart(g, spec[0] * 0.62, 0.46, spec[2] * 0.28, glassMat, 0, 0.74, cabinZ, false);
-      addCarPart(g, spec[0] * 0.68, 0.06, spec[2] * 0.32, vinyl, 0, 1.0, cabinZ, false);
+      addCarPart(g, spec[0] * 0.62, 0.5, spec[2] * 0.3, glassMat, 0, 0.78, cabinZ, false);
+      addCarPart(g, spec[0] * 0.68, 0.06, spec[2] * 0.32, vinyl, 0, 1.06, cabinZ, false);
       addCarPart(g, spec[0] * 0.7, 0.04, spec[2] * 0.34, chrome, 0, 0.52, cabinZ, false);
       var windshield = addCarPart(g, spec[0] * 0.6, 0.42, 0.04, glassMat, 0, 0.74, cabinZ + spec[2] * 0.16, false);
       windshield.rotation.x = -0.58;
-      addCarPart(g, spec[0] * 0.58, 0.32, 0.04, glassMat, 0, 0.72, cabinZ - spec[2] * 0.15, false);
+      addCarPart(g, spec[0] * 0.58, 0.36, 0.05, glassMat, 0, 0.76, cabinZ - spec[2] * 0.16, false);
       addCarPart(g, 0.06, 0.44, spec[2] * 0.28, paint, -spec[0] * 0.33, 0.74, cabinZ, true);
       addCarPart(g, 0.06, 0.44, spec[2] * 0.28, paint, spec[0] * 0.33, 0.74, cabinZ, true);
       addCarPart(g, 0.04, 0.04, spec[2] * 0.3, chrome, -spec[0] * 0.34, 0.96, cabinZ, false);
