@@ -2165,7 +2165,7 @@
       var mesh = city.buildings[i];
       var bounds = buildingBounds(mesh, mesh && mesh.userData && mesh.userData.kind === 'building');
       if (!bounds) continue;
-      var pad = bounds.maxY > 10 ? 1.55 : 0.85;
+      var pad = bounds.maxY > 10 ? 2.7 : 0.85;
       if (x > bounds.minX - pad && x < bounds.maxX + pad &&
           y > bounds.minY - 0.2 && y < bounds.maxY + 0.2 &&
           z > bounds.minZ - pad && z < bounds.maxZ + pad) return true;
@@ -2173,9 +2173,10 @@
     var extras = window.Drop1Look && window.Drop1Look.solids ? window.Drop1Look.solids() : [];
     for (i = 0; i < extras.length; i++) {
       var box = extras[i];
-      if (x > box.minX - 1.15 && x < box.maxX + 1.15 &&
+      var extraPad = box.maxY > 10 ? 2.7 : 1.15;
+      if (x > box.minX - extraPad && x < box.maxX + extraPad &&
           y > box.minY - 0.08 && y < box.maxY + 0.08 &&
-          z > box.minZ - 1.15 && z < box.maxZ + 1.15) return true;
+          z > box.minZ - extraPad && z < box.maxZ + extraPad) return true;
     }
     var here = currentRoom();
     var rooms = world.rooms || [];
@@ -2240,7 +2241,7 @@
       if (best == null || carHit < best) best = carHit;
     }
     if (best == null || best > len - 0.02) return;
-    var dist = Math.max(0.85, Math.min(len, best - 1.15));
+    var dist = Math.max(0.85, Math.min(len, best - 1.7));
     pos.set(eye.x + dx * dist, eye.y + dy * dist, eye.z + dz * dist);
   }
 
