@@ -1923,11 +1923,11 @@
         crew[i].group.parent.remove(crew[i].group);
         scene.add(crew[i].group);
       }
-      var side = (i - 1.5) * 4.15;
+      var side = (i - 1.5) * 3.55;
       crew[i].group.position.set(
-        player.position.x - Math.sin(player.yaw) * 2.2 + Math.cos(player.yaw) * side,
+        player.position.x + Math.sin(player.yaw) * 1.15 + Math.cos(player.yaw) * side,
         0.22,
-        player.position.z - Math.cos(player.yaw) * 2.2 - Math.sin(player.yaw) * side
+        player.position.z + Math.cos(player.yaw) * 1.15 - Math.sin(player.yaw) * side
       );
       crew[i].group.scale.setScalar(1.48);
       crew[i].group.visible = true;
@@ -1944,9 +1944,9 @@
         scene.add(crew[i].group);
       }
       crew[i].group.position.set(
-        player.position.x - Math.sin(player.yaw) * 2.2 + Math.cos(player.yaw) * (i - 1.5) * 4.15,
+        player.position.x + Math.sin(player.yaw) * 1.15 + Math.cos(player.yaw) * (i - 1.5) * 3.55,
         0.22,
-        player.position.z - Math.cos(player.yaw) * 2.2 - Math.sin(player.yaw) * (i - 1.5) * 4.15
+        player.position.z + Math.cos(player.yaw) * 1.15 - Math.sin(player.yaw) * (i - 1.5) * 3.55
       );
       if (crew[i].legL) crew[i].legL.rotation.x = 0;
       if (crew[i].legR) crew[i].legR.rotation.x = 0;
@@ -3943,12 +3943,12 @@
       var tz = mate.homeZ;
       var face = Math.PI / 2;
       if (mate.following && !currentRoom()) {
-        var back = 2.2;
-        var side = (i - 1.5) * 4.15;
+        var ahead = 1.15;
+        var side = (i - 1.5) * 3.55;
         var fx = Math.sin(player.yaw);
         var fz = Math.cos(player.yaw);
-        tx = player.position.x - fx * back + Math.cos(player.yaw) * side;
-        tz = player.position.z - fz * back - Math.sin(player.yaw) * side;
+        tx = player.position.x + fx * ahead + Math.cos(player.yaw) * side;
+        tz = player.position.z + fz * ahead - Math.sin(player.yaw) * side;
         face = player.yaw;
       }
       var dx = tx - g.position.x;
@@ -5059,6 +5059,8 @@
       else if (mounted) dismount();
       player.position.set(x, world.floor.y, z);
       player.yaw = yaw || 0;
+      player.grounded = true;
+      player.velocity.set(0, 0, 0);
       window.CityCollide.collide(player.position, 0.55, solidBuildings());
       jack.position.copy(player.position);
       jack.rotation.y = player.yaw;

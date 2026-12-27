@@ -514,7 +514,7 @@
   function lotLook(kind, ix, iz, i) {
     var n = hash(ix * 17 + iz * 13 + i * 5 + 2);
     if (kind === 'downtown') {
-      return { h: 26 + Math.floor(n * 6) * 6, color: 0x2c4a5e, dScale: 0.82 + n * 0.16, pieces: 3, crown: true };
+      return { h: 30 + Math.floor(n * 7) * 7, color: 0x243848, dScale: 0.82 + n * 0.16, pieces: 3, crown: true };
     }
     if (kind === 'industrial') {
       var garage = n > 0.62;
@@ -2289,24 +2289,25 @@
     body.position.y = bodyY;
     body.userData.paint = true;
     g.add(body);
-    var hood = new T.Mesh(new T.BoxGeometry(spec[0] * 0.9, low ? 0.12 : 0.12, spec[2] * (low ? 0.46 : 0.28)), paint);
-    hood.position.set(0, bodyY + bodyH * 0.55, spec[2] * 0.26);
+    var hood = new T.Mesh(new T.BoxGeometry(spec[0] * 0.9, low ? 0.1 : 0.12, spec[2] * (low ? 0.5 : 0.28)), paint);
+    hood.position.set(0, bodyY + bodyH * 0.52, spec[2] * 0.28);
     hood.userData.paint = true;
     g.add(hood);
-    var trunk = new T.Mesh(new T.BoxGeometry(spec[0] * 0.88, low ? 0.16 : 0.16, spec[2] * 0.22), paint);
-    trunk.position.set(0, bodyY + bodyH * 0.7, -spec[2] * 0.34);
+    var trunk = new T.Mesh(new T.BoxGeometry(spec[0] * 0.88, low ? 0.14 : 0.16, spec[2] * 0.2), paint);
+    trunk.position.set(0, bodyY + bodyH * 0.68, -spec[2] * 0.36);
     trunk.userData.paint = true;
     g.add(trunk);
-    var cabinH = low ? 0.62 : (tall ? spec[1] * 0.95 : 0.46);
-    var cabin = new T.Mesh(new T.BoxGeometry(spec[0] * 0.74, cabinH, spec[2] * (low ? 0.34 : 0.36)), glass);
-    cabin.position.set(0, bodyY + bodyH * 0.5 + cabinH * 0.5, low ? -0.28 : -0.12);
+    var cabinH = low ? 0.58 : (tall ? spec[1] * 0.95 : 0.46);
+    var cabin = new T.Mesh(new T.BoxGeometry(spec[0] * 0.72, cabinH, spec[2] * (low ? 0.32 : 0.36)), glass);
+    cabin.position.set(0, bodyY + bodyH * 0.5 + cabinH * 0.5, low ? -0.34 : -0.12);
     g.add(cabin);
-    var roof = new T.Mesh(new T.BoxGeometry(spec[0] * 0.78, 0.06, spec[2] * (low ? 0.36 : 0.38)), paint);
-    roof.position.set(0, bodyY + bodyH * 0.5 + cabinH + 0.03, low ? -0.28 : -0.12);
+    var roof = new T.Mesh(new T.BoxGeometry(spec[0] * 0.76, 0.05, spec[2] * (low ? 0.34 : 0.38)), paint);
+    roof.position.set(0, bodyY + bodyH * 0.5 + cabinH + 0.03, low ? -0.34 : -0.12);
     roof.userData.paint = true;
     g.add(roof);
-    var shield = new T.Mesh(new T.BoxGeometry(spec[0] * 0.7, cabinH * 0.72, 0.05), darkGlass);
-    shield.position.set(0, bodyY + bodyH * 0.5 + cabinH * 0.48, (low ? -0.28 : -0.12) + spec[2] * 0.17);
+    var shield = new T.Mesh(new T.BoxGeometry(spec[0] * 0.68, cabinH * 0.78, 0.05), darkGlass);
+    shield.position.set(0, bodyY + bodyH * 0.5 + cabinH * 0.46, (low ? -0.34 : -0.12) + spec[2] * 0.16);
+    shield.rotation.x = low ? -0.42 : -0.18;
     g.add(shield);
     var bumper = new T.Mesh(new T.BoxGeometry(spec[0] * 1.06, 0.1, 0.18), chrome);
     bumper.position.set(0, 0.24, spec[2] * 0.5);

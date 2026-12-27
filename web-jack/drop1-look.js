@@ -179,12 +179,12 @@
           var glass = windowGrid(clock > 0.72);
           glass.repeat.set(2, Math.max(2, Math.round(meshHeight(obj) / 6)));
           obj.material = new T.MeshPhongMaterial({
-            color: 0x7aa8c0,
+            color: 0x3d6d86,
             map: glass,
-            shininess: 220,
+            shininess: 240,
             specular: 0xffffff,
-            emissive: 0x16344a,
-            emissiveIntensity: clock > 0.72 ? 0.55 : 0.14
+            emissive: 0x102838,
+            emissiveIntensity: clock > 0.72 ? 0.55 : 0.1
           });
           glassCityMats.push(obj.material);
         } else {
@@ -424,7 +424,7 @@
   function tower(x, z, w, d, h, color) {
     var win = windowGrid(clock > 0.72);
     win.repeat.set(Math.max(1, Math.round(w / 4)), Math.max(2, Math.round(h / 6)));
-    var glassMat = new T.MeshPhongMaterial({ color: 0x6a98b0, map: win, shininess: 230, specular: 0xffffff, emissive: 0x143044, emissiveIntensity: clock > 0.72 ? 0.62 : 0.16, transparent: true, opacity: 0.96 });
+    var glassMat = new T.MeshPhongMaterial({ color: 0x3a6880, map: win, shininess: 240, specular: 0xffffff, emissive: 0x102838, emissiveIntensity: clock > 0.72 ? 0.62 : 0.12, transparent: true, opacity: 0.96 });
     towerMats.push(glassMat);
     var base = new T.Mesh(
       new T.BoxGeometry(w, h * 0.62, d),
@@ -679,8 +679,8 @@
       scene.background = new T.Color(look.sky);
       if (scene.fog) {
         scene.fog.color.setHex(look.fog);
-        scene.fog.near = clock > 0.72 ? 70 : (clock > 0.48 ? 190 : 160);
-        scene.fog.far = clock > 0.72 ? 380 : (clock > 0.48 ? 700 : 760);
+        scene.fog.near = clock > 0.72 ? 70 : (clock > 0.48 ? 240 : 160);
+        scene.fog.far = clock > 0.72 ? 380 : (clock > 0.48 ? 820 : 760);
       }
     }
     if (sky && skyName !== look.name) {

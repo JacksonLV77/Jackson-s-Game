@@ -514,9 +514,9 @@
     var pz = api && api.z;
     var yaw = (api && api.yaw) || 0;
     var slot = homies.indexOf(h);
-    var side = (slot - 1) * 3.35;
-    var tx = h.following ? px + Math.cos(yaw) * side - Math.sin(yaw) * 2.4 : h.homeX;
-    var tz = h.following ? pz - Math.sin(yaw) * side - Math.cos(yaw) * 2.4 : h.homeZ;
+    var side = (slot - 1) * 3.45;
+    var tx = h.following ? px + Math.cos(yaw) * side + Math.sin(yaw) * 0.85 : h.homeX;
+    var tz = h.following ? pz - Math.sin(yaw) * side + Math.cos(yaw) * 0.85 : h.homeZ;
     var hx = h.group.position.x;
     var hz = h.group.position.z;
     if (h.group.parent && h.group.parent !== scene) {
@@ -670,8 +670,8 @@
           homies[i].group.parent.remove(homies[i].group);
           scene.add(homies[i].group);
         }
-        var side = (i - 1) * 3.35;
-        homies[i].group.position.set(x + Math.cos(yaw || 0) * side - Math.sin(yaw || 0) * 2.4, 0.22, z - Math.sin(yaw || 0) * side - Math.cos(yaw || 0) * 2.4);
+        var side = (i - 1) * 3.45;
+        homies[i].group.position.set(x + Math.cos(yaw || 0) * side + Math.sin(yaw || 0) * 0.85, 0.22, z - Math.sin(yaw || 0) * side + Math.cos(yaw || 0) * 0.85);
         homies[i].group.scale.setScalar(1.48);
         homies[i].group.visible = true;
         homies[i].cd = 0;
@@ -706,12 +706,13 @@
     },
     unseat: function (x, z) {
       var i;
+      var yaw = (window.CrimeCity && window.CrimeCity.player) ? (window.CrimeCity.player().yaw || 0) : 0;
       for (i = 0; i < homies.length; i++) {
         if (homies[i].group.parent && homies[i].group.parent !== scene) {
           homies[i].group.parent.remove(homies[i].group);
           scene.add(homies[i].group);
         }
-        if (homies[i].following) homies[i].group.position.set(x - 1.4, 0.22, z + 1.3 + i * 0.4);
+        if (homies[i].following) homies[i].group.position.set(x + Math.cos(yaw) * ((i - 1) * 3.45) + Math.sin(yaw) * 0.85, 0.22, z - Math.sin(yaw) * ((i - 1) * 3.45) + Math.cos(yaw) * 0.85);
         if (homies[i].legL) homies[i].legL.rotation.x = 0;
         if (homies[i].legR) homies[i].legR.rotation.x = 0;
         homies[i].group.scale.setScalar(1.48);
