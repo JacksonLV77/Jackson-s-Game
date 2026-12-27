@@ -172,7 +172,7 @@
     var signals = addSignals(scene);
     addWater(scene, bounds);
     addPalms(scene);
-    addStopSigns(scene);
+    var stopSigns = addStopSigns(scene);
     var traffic = addTraffic(scene);
 
     var cityBag = { buildings: buildings, roofs: roofs };
@@ -215,6 +215,7 @@
       ]),
       peds: peds,
       traffic: traffic,
+      stopSigns: stopSigns,
       crew: bag.crew,
       focus: { x: 0, z: 0, active: false },
       step: function (dt) {
@@ -2182,6 +2183,7 @@
   function addStopSigns(scene) {
     var poles = [];
     var signs = [];
+    var spots = [];
     var i;
     var j;
     for (i = 0; i <= COLS; i++) {
@@ -2190,12 +2192,16 @@
         var z = roadZ(j);
         poles.push(x + 3.4, 1.25, z - 6.4);
         signs.push(x + 3.4, 2.35, z - 6.4, Math.PI);
+        spots.push({ x: x + 3.4, z: z - 6.4 });
         poles.push(x - 3.4, 1.25, z + 6.4);
         signs.push(x - 3.4, 2.35, z + 6.4, 0);
+        spots.push({ x: x - 3.4, z: z + 6.4 });
         poles.push(x - 6.4, 1.25, z - 3.4);
         signs.push(x - 6.4, 2.35, z - 3.4, Math.PI / 2);
+        spots.push({ x: x - 6.4, z: z - 3.4 });
         poles.push(x + 6.4, 1.25, z + 3.4);
         signs.push(x + 6.4, 2.35, z + 3.4, -Math.PI / 2);
+        spots.push({ x: x + 6.4, z: z + 3.4 });
       }
     }
     layInstances(scene, 0.12, 2.5, 0.12, 0x8d9298, poles);
@@ -2213,6 +2219,7 @@
     }
     mesh.userData.decorative = true;
     scene.add(mesh);
+    return spots;
   }
 
   function loopLanes(ix, iz) {
@@ -2272,7 +2279,8 @@
     var g = new T.Group();
     var paint = new T.MeshPhongMaterial({ color: color, shininess: 180, specular: 0xffffff });
     var chrome = new T.MeshPhongMaterial({ color: 0xdde3ea, shininess: 140, specular: 0xffffff });
-    var glass = new T.MeshPhongMaterial({ color: 0x8ec8e0, shininess: 160, specular: 0xffffff, transparent: true, opacity: 0.6 });
+    var glass = new T.MeshPhongMaterial({ color: 0x1a3344, shininess: 180, specular: 0xffffff, transparent: true, opacity: 0.78 });
+    var darkGlass = new T.MeshPhongMaterial({ color: 0x101820, shininess: 160, specular: 0xf4fbff });
     var low = kind === 'lowrider';
     var tall = kind === 'truck' || kind === 'van';
     var bodyH = low ? 0.16 : (tall ? spec[1] * 0.72 : 0.26);
@@ -2289,13 +2297,17 @@
     trunk.position.set(0, bodyY + bodyH * 0.7, -spec[2] * 0.34);
     trunk.userData.paint = true;
     g.add(trunk);
-    var cabinH = low ? 0.52 : (tall ? spec[1] * 0.95 : 0.42);
-    var cabin = new T.Mesh(new T.BoxGeometry(spec[0] * 0.74, cabinH, spec[2] * (low ? 0.32 : 0.36)), glass);
+    var cabinH = low ? 0.58 : (tall ? spec[1] * 0.95 : 0.46);
+    var cabin = new T.Mesh(new T.BoxGeometry(spec[0] * 0.74, cabinH, spec[2] * (low ? 0.34 : 0.36)), glass);
     cabin.position.set(0, bodyY + bodyH * 0.5 + cabinH * 0.5, low ? -0.28 : -0.12);
     g.add(cabin);
-    var roof = new T.Mesh(new T.BoxGeometry(spec[0] * 0.78, 0.05, spec[2] * (low ? 0.34 : 0.38)), low ? glass : paint);
-    roof.position.set(0, bodyY + bodyH * 0.5 + cabinH + 0.02, low ? -0.28 : -0.12);
+    var roof = new T.Mesh(new T.BoxGeometry(spec[0] * 0.78, 0.06, spec[2] * (low ? 0.36 : 0.38)), paint);
+    roof.position.set(0, bodyY + bodyH * 0.5 + cabinH + 0.03, low ? -0.28 : -0.12);
+    roof.userData.paint = true;
     g.add(roof);
+    var shield = new T.Mesh(new T.BoxGeometry(spec[0] * 0.7, cabinH * 0.72, 0.05), darkGlass);
+    shield.position.set(0, bodyY + bodyH * 0.5 + cabinH * 0.48, (low ? -0.28 : -0.12) + spec[2] * 0.17);
+    g.add(shield);
     var bumper = new T.Mesh(new T.BoxGeometry(spec[0] * 1.06, 0.1, 0.18), chrome);
     bumper.position.set(0, 0.24, spec[2] * 0.5);
     g.add(bumper);

@@ -120,8 +120,8 @@
     var g = new T.Group();
     var paint = paintMat(color);
     var chrome = new T.MeshPhongMaterial({ color: 0xdde3ea, shininess: 150, specular: 0xffffff });
-    var glassMat = new T.MeshPhongMaterial({ color: 0x8ec8e0, shininess: 170, specular: 0xffffff, transparent: true, opacity: 0.58 });
-    var darkGlass = new T.MeshPhongMaterial({ color: 0x15202a, shininess: 160, specular: 0xf4fbff });
+    var glassMat = new T.MeshPhongMaterial({ color: 0x1a3344, shininess: 190, specular: 0xffffff, transparent: true, opacity: 0.78 });
+    var darkGlass = new T.MeshPhongMaterial({ color: 0x101820, shininess: 170, specular: 0xf4fbff });
     var low = type === 'lowrider';
     var tall = type === 'truck' || type === 'van';
     var bodyH = low ? 0.16 : (tall ? spec[1] * 0.72 : 0.26);
@@ -129,10 +129,11 @@
     addCarPart(g, spec[0] * (low ? 0.86 : 0.94), bodyH, spec[2] * 0.92, paint, 0, bodyY, 0, true);
     addCarPart(g, spec[0] * 0.9, low ? 0.08 : (tall ? 0.22 : 0.12), spec[2] * (low ? 0.4 : 0.28), paint, 0, bodyY + bodyH * 0.55, spec[2] * 0.28, true);
     addCarPart(g, spec[0] * 0.88, low ? 0.12 : 0.16, spec[2] * 0.2, paint, 0, bodyY + bodyH * 0.7, -spec[2] * 0.34, true);
-    var cabinH = low ? 0.52 : (tall ? spec[1] * 0.95 : 0.42);
-    var cabin = addCarPart(g, spec[0] * 0.74, cabinH, spec[2] * (low ? 0.32 : 0.36), low || !tall ? glassMat : darkGlass, 0, bodyY + bodyH * 0.5 + cabinH * 0.5, low ? -0.28 : -0.12, false);
-    cabin.material = low ? glassMat : (tall ? darkGlass : glassMat);
-    addCarPart(g, spec[0] * 0.78, 0.05, spec[2] * (low ? 0.34 : 0.38), low ? glassMat : paint, 0, bodyY + bodyH * 0.5 + cabinH + 0.02, low ? -0.28 : -0.12, !low);
+    var cabinH = low ? 0.58 : (tall ? spec[1] * 0.95 : 0.46);
+    var cabin = addCarPart(g, spec[0] * 0.74, cabinH, spec[2] * (low ? 0.34 : 0.36), glassMat, 0, bodyY + bodyH * 0.5 + cabinH * 0.5, low ? -0.28 : -0.12, false);
+    cabin.material = tall ? darkGlass : glassMat;
+    addCarPart(g, spec[0] * 0.78, 0.06, spec[2] * (low ? 0.36 : 0.38), paint, 0, bodyY + bodyH * 0.5 + cabinH + 0.03, low ? -0.28 : -0.12, true);
+    addCarPart(g, spec[0] * 0.7, cabinH * 0.72, 0.05, darkGlass, 0, bodyY + bodyH * 0.5 + cabinH * 0.48, (low ? -0.28 : -0.12) + spec[2] * 0.17, false);
     addCarPart(g, 0.07, cabinH * 0.92, spec[2] * 0.34, paint, -spec[0] * 0.38, bodyY + bodyH * 0.5 + cabinH * 0.48, low ? -0.26 : -0.1, true);
     addCarPart(g, 0.07, cabinH * 0.92, spec[2] * 0.34, paint, spec[0] * 0.38, bodyY + bodyH * 0.5 + cabinH * 0.48, low ? -0.26 : -0.1, true);
     addCarPart(g, spec[0] * 1.06, 0.1, 0.18, chrome, 0, 0.24, spec[2] * 0.5, false);
