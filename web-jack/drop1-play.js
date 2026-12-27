@@ -830,14 +830,6 @@
   function step(dt, api) {
     sprayCd = Math.max(0, sprayCd - dt);
     hop = Math.max(0, hop - dt);
-    if (nitroHeld && nitroMeter > 0) {
-      nitro = 0.12;
-      nitroMeter = Math.max(0, nitroMeter - dt * 32);
-    } else {
-      nitro = 0;
-      nitroMeter = Math.min(100, nitroMeter + dt * 14);
-    }
-    nitroHeld = false;
     stepNitroFx();
     var i;
     for (i = 0; i < homies.length; i++) stepHomie(homies[i], dt, api);
@@ -857,6 +849,17 @@
 
   function fireNitro() {
     holdNitro(true);
+  }
+
+  function tickNitro(dt) {
+    if (nitroHeld && nitroMeter > 0) {
+      nitro = 0.12;
+      nitroMeter = Math.max(0, nitroMeter - dt * 32);
+    } else {
+      nitro = 0;
+      nitroMeter = Math.min(100, nitroMeter + dt * 14);
+    }
+    if (nitroMeter <= 1) nitroHeld = false;
   }
 
   function holdNitro(on) {
@@ -932,6 +935,7 @@
     hopY: hopY,
     fireNitro: fireNitro,
     holdNitro: holdNitro,
+    tickNitro: tickNitro,
     nitroOn: nitroOn,
     nitroLevel: nitroLevel,
     endWar: failWar,

@@ -1063,6 +1063,7 @@
   body.gta-live.on-foot .car-only:not(.foot-only) { display: none !important; }
   body.gta-live.in-car .foot-only:not(.car-only),
   body.gta-live.on-bike .foot-only:not(.car-only) { display: none !important; }
+  body.gta-live.on-bike .car-only:not(.foot-only) { display: none !important; }
   body.gta-live.on-bike #gta-jump { display: block !important; }
   body.gta-live #gta-hop { display: none !important; }
   body.gta-live.lowrider #gta-hop { display: block !important; }
@@ -1976,7 +1977,7 @@
     line.textContent = text;
     banner.hidden = false;
     clearTimeout(showJobBanner.tid);
-    showJobBanner.tid = setTimeout(function () { banner.hidden = true; }, 4200);
+    showJobBanner.tid = setTimeout(function () { banner.hidden = true; }, 5600);
   }
   function popup(text, color) {
     var el = document.createElement('div');
@@ -4915,7 +4916,10 @@
     }
     if (act.enter) enterExit();
     if (act.jump && mounted && !activeCar && window.Drop1Play) window.Drop1Play.bunnyHop();
-    if (window.Drop1Play && window.Drop1Play.holdNitro) window.Drop1Play.holdNitro(!!(activeCar && act.nitro));
+    if (window.Drop1Play && window.Drop1Play.holdNitro) {
+      window.Drop1Play.holdNitro(!!(activeCar && act.nitro));
+      if (window.Drop1Play.tickNitro) window.Drop1Play.tickNitro(realDt);
+    }
     if (act.cover && !mounted) {
       if (coverPose) { coverPose = null; coverLook = 0; }
       else {
@@ -5014,9 +5018,9 @@
       var rx = Math.cos(player.yaw);
       var rz = -Math.sin(player.yaw);
       if (activeCar) {
-        var grip = act.handbrake ? 1.35 : 9.2;
-        if (act.handbrake && Math.abs(steerSm) > 0.08 && Math.abs(rideSpeed) > 6) {
-          rideLat += steerSm * rideSpeed * 1.55 * dt;
+        var grip = act.handbrake ? 0.55 : 9.2;
+        if (act.handbrake && Math.abs(steerSm) > 0.05 && Math.abs(rideSpeed) > 4) {
+          rideLat += steerSm * rideSpeed * 3.4 * dt;
         }
         rideLat += (0 - rideLat) * Math.min(1, grip * dt);
         if (rideLat > 16) rideLat = 16;
