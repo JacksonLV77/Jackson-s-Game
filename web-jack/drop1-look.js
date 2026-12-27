@@ -505,6 +505,14 @@
     );
     deck.position.set(OX + 5.55 * CELL, 6.8, OZ + 6.0 * CELL);
     add(deck, false);
+    solids.push({
+      minX: deck.position.x - 4.7,
+      maxX: deck.position.x + 4.7,
+      minY: 6.15,
+      maxY: 7.45,
+      minZ: deck.position.z - 23,
+      maxZ: deck.position.z + 23
+    });
     var railL = new T.Mesh(
       new T.BoxGeometry(0.18, 0.7, 46),
       new T.MeshLambertMaterial({ color: 0xd7deea })
@@ -522,6 +530,14 @@
       );
       pillar.position.set(OX + 5.55 * CELL, 3.3, OZ + 5.4 * CELL + p * 8.2);
       add(pillar, false);
+      solids.push({
+        minX: pillar.position.x - 0.7,
+        maxX: pillar.position.x + 0.7,
+        minY: 0,
+        maxY: 6.6,
+        minZ: pillar.position.z - 0.7,
+        maxZ: pillar.position.z + 0.7
+      });
     }
     var alley = new T.Mesh(
       new T.PlaneGeometry(3.4, 18),

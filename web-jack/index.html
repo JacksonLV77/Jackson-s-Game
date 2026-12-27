@@ -2101,6 +2101,17 @@
     return tmin < 0 ? 0 : tmin;
   }
 
+  function outdoorRoomBox(room) {
+    return {
+      minX: room.minX - 0.7,
+      maxX: room.maxX + 0.7,
+      minY: 0,
+      maxY: (room.ceilingY || 3.4) + 0.55,
+      minZ: room.minZ - 0.7,
+      maxZ: room.maxZ + 0.7
+    };
+  }
+
   function cameraInsideBuilding(x, y, z) {
     var i;
     var signs = city.stopSigns || [];
@@ -2113,9 +2124,9 @@
       var mesh = city.buildings[i];
       var bounds = buildingBounds(mesh, mesh && mesh.userData && mesh.userData.kind === 'building');
       if (!bounds) continue;
-      if (x > bounds.minX - 0.2 && x < bounds.maxX + 0.2 &&
+      if (x > bounds.minX - 0.85 && x < bounds.maxX + 0.85 &&
           y > bounds.minY - 0.2 && y < bounds.maxY + 0.2 &&
-          z > bounds.minZ - 0.2 && z < bounds.maxZ + 0.2) return true;
+          z > bounds.minZ - 0.85 && z < bounds.maxZ + 0.85) return true;
     }
     var extras = window.Drop1Look && window.Drop1Look.solids ? window.Drop1Look.solids() : [];
     for (i = 0; i < extras.length; i++) {
@@ -2123,6 +2134,15 @@
       if (x > box.minX - 1.15 && x < box.maxX + 1.15 &&
           y > box.minY - 0.08 && y < box.maxY + 0.08 &&
           z > box.minZ - 1.15 && z < box.maxZ + 1.15) return true;
+    }
+    var here = currentRoom();
+    var rooms = world.rooms || [];
+    for (i = 0; i < rooms.length; i++) {
+      if (here && rooms[i] === here) continue;
+      var roomBox = outdoorRoomBox(rooms[i]);
+      if (x > roomBox.minX && x < roomBox.maxX &&
+          y > roomBox.minY && y < roomBox.maxY &&
+          z > roomBox.minZ && z < roomBox.maxZ) return true;
     }
     var cars = window.CityLife && window.CityLife.carList ? window.CityLife.carList() : [];
     for (i = 0; i < cars.length; i++) {
@@ -2157,6 +2177,14 @@
       if (extraHit == null) continue;
       if (best == null || extraHit < best) best = extraHit;
     }
+    var here = currentRoom();
+    var rooms = world.rooms || [];
+    for (i = 0; i < rooms.length; i++) {
+      if (here && rooms[i] === here) continue;
+      var roomHit = rayBox(eye.x, eye.y, eye.z, dx, dy, dz, outdoorRoomBox(rooms[i]), len);
+      if (roomHit == null) continue;
+      if (best == null || roomHit < best) best = roomHit;
+    }
     var cars = window.CityLife && window.CityLife.carList ? window.CityLife.carList() : [];
     for (i = 0; i < cars.length; i++) {
       if (activeCar && cars[i].id === activeCar.id) continue;
@@ -2170,15 +2198,71 @@
       if (best == null || carHit < best) best = carHit;
     }
     if (best == null || best > len - 0.02) return;
-    var dist = Math.max(2.4, best - 0.45);
+    var dist = Math.max(0.85, Math.min(len, best - 0.45));
     pos.set(eye.x + dx * dist, eye.y + dy * dist, eye.z + dz * dist);
   }
 
   function cameraTooClose(eye, pos) {
     var dx = pos.x - eye.x;
-    var dy = pos.y - eye.y;
     var dz = pos.z - eye.z;
-    return dx * dx + dy * dy + dz * dz < 3.2 * 3.2;
+    return dx * dx + dz * dz < 2.4 * 2.4;
+  }
+
+  function placeHighCamera(pos) {
+    var fx = Math.sin(player.yaw);
+    var fz = Math.cos(player.yaw);
+    var tries = [
+      [player.position.x - fx * 3.2, 4.8, player.position.z - fz * 3.2],
+      [player.position.x - fz * 3.2, 4.8, player.position.z + fx * 3.2],
+      [player.position.x + fz * 3.2, 4.8, player.position.z - fx * 3.2],
+      [player.position.x - fx * 3.6, 8.8, player.position.z - fz * 3.6],
+      [player.position.x - fz * 3.6, 8.8, player.position.z + fx * 3.6],
+      [player.position.x + fz * 3.6, 8.8, player.position.z - fx * 3.6],
+      [player.position.x - fx * 2.6, 3.4, player.position.z - fz * 2.6],
+      [player.position.x, 4.8, player.position.z]
+    ];
+    var i;
+    for (i = 0; i < tries.length; i++) {
+      pos.set(tries[i][0], tries[i][1], tries[i][2]);
+      if (!cameraInsideBuilding(pos.x, pos.y, pos.z)) return;
+    }
+    pos.set(player.position.x - fx * 2.4, 4.8, player.position.z - fz * 2.4);
+  }
+
+  function findClearCamera(eye, pos) {
+    var radii = [4.4, 3.4, 2.6];
+    var ri;
+    var i;
+    var probe = findClearCamera._p || (findClearCamera._p = new T.Vector3());
+    var axis = [
+      [1, 0], [-1, 0], [0, 1], [0, -1]
+    ];
+    for (ri = 0; ri < radii.length; ri++) {
+      for (i = 0; i < 12; i++) {
+        var ox;
+        var oz;
+        if (i < 8) {
+          var ang = player.yaw + Math.PI + i * (Math.PI / 4);
+          ox = Math.sin(ang) * radii[ri];
+          oz = Math.cos(ang) * radii[ri];
+        } else {
+          ox = axis[i - 8][0] * radii[ri];
+          oz = axis[i - 8][1] * radii[ri];
+        }
+        probe.set(
+          player.position.x + ox,
+          player.position.y + 2.85,
+          player.position.z + oz
+        );
+        if (cameraInsideBuilding(probe.x, probe.y, probe.z)) continue;
+        clampCamera(eye, probe);
+        if (!cameraInsideBuilding(probe.x, probe.y, probe.z) && !cameraTooClose(eye, probe)) {
+          pos.copy(probe);
+          return true;
+        }
+      }
+    }
+    return false;
   }
 
   function shopCamPose(shop, pos, lookAt) {
@@ -3160,8 +3244,16 @@
     if (cameraInsideBuilding(camPos.x, camPos.y, camPos.z)) {
       camPos.set(player.position.x, Math.max(camY + 5.2, 8.4), player.position.z);
     }
-    if (cameraInsideBuilding(camPos.x, camPos.y, camPos.z)) {
-      camPos.set(player.position.x, 10.4, player.position.z);
+    if (cameraInsideBuilding(camPos.x, camPos.y, camPos.z) || cameraTooClose(eye, camPos)) {
+      placeHighCamera(camPos);
+    }
+    clampCamera(eye, camPos);
+    if (cameraInsideBuilding(camPos.x, camPos.y, camPos.z) || cameraTooClose(eye, camPos)) {
+      placeHighCamera(camPos);
+      clampCamera(eye, camPos);
+    }
+    if (cameraInsideBuilding(camPos.x, camPos.y, camPos.z) || cameraTooClose(eye, camPos)) {
+      findClearCamera(eye, camPos);
     }
   }
 
@@ -3189,6 +3281,7 @@
       camLook.set(player.position.x + fx * 2.2, player.position.y + 1.3, player.position.z + fz * 2.2);
     }
     if (!gunCam && !shopNow) camLook.set(player.position.x + fx * 2.2, player.position.y + 1.3, player.position.z + fz * 2.2);
+    if (!gunCam && !shopNow && camPos.y > 7) camLook.set(player.position.x, player.position.y + 1.1, player.position.z);
     camera.position.copy(camPos);
     camera.lookAt(camLook);
   }
@@ -3252,8 +3345,17 @@
       }
     }
     if (!indoors && cameraInsideBuilding(desired.x, desired.y, desired.z)) {
-      desired.set(player.position.x, 10.4, player.position.z);
+      placeHighCamera(desired);
     }
+    if (!indoors) clampCamera(eye, desired);
+    if (!indoors && (cameraInsideBuilding(desired.x, desired.y, desired.z) || cameraTooClose(eye, desired))) {
+      placeHighCamera(desired);
+      clampCamera(eye, desired);
+    }
+    if (!indoors && (cameraInsideBuilding(desired.x, desired.y, desired.z) || cameraTooClose(eye, desired))) {
+      findClearCamera(eye, desired);
+    }
+    if (!indoors && desired.y > 7) look.set(player.position.x, player.position.y + 1.1, player.position.z);
     if (desired.y < 0.6) desired.y = 0.6;
     var shopRoom = serviceShopNow(room);
     if (indoors && room.ceilingY && !shopRoom) {
@@ -3290,10 +3392,16 @@
       camPos.lerp(desired, k);
     }
     camLook.lerp(look, k);
-    if (!indoors && cameraInsideBuilding(camPos.x, camPos.y, camPos.z)) {
+    if (!indoors) clampCamera(eye, camPos);
+    if (!indoors && (cameraInsideBuilding(camPos.x, camPos.y, camPos.z) || cameraTooClose(eye, camPos))) {
       camPos.copy(desired);
-      if (cameraInsideBuilding(camPos.x, camPos.y, camPos.z)) {
-        camPos.set(player.position.x, 10.4, player.position.z);
+      clampCamera(eye, camPos);
+      if (cameraInsideBuilding(camPos.x, camPos.y, camPos.z) || cameraTooClose(eye, camPos)) {
+        placeHighCamera(camPos);
+        clampCamera(eye, camPos);
+      }
+      if (cameraInsideBuilding(camPos.x, camPos.y, camPos.z) || cameraTooClose(eye, camPos)) {
+        findClearCamera(eye, camPos);
       }
     }
     camera.position.copy(camPos);
