@@ -3484,6 +3484,10 @@
     if (!indoors && cameraInsideBuilding(camPos.x, camPos.y, camPos.z)) {
       findClearCamera(eye, camPos);
     }
+    if (!indoors && cameraInsideBuilding(camPos.x, camPos.y, camPos.z)) {
+      camPos.set(player.position.x, 9.4, player.position.z);
+      camLook.set(player.position.x + fx * 3.4, player.position.y + 1.2, player.position.z + fz * 3.4);
+    }
     camera.position.copy(camPos);
     camera.lookAt(camLook);
     if (firstPerson && playing && !shopCam && !(window.GtaCharacters && window.GtaCharacters.switching())) {
