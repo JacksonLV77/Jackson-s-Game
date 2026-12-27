@@ -105,24 +105,24 @@
 
   function windowGrid(night) {
     return canvasTex(function (g, s) {
-      g.fillStyle = night ? '#0b1624' : '#16344a';
+      g.fillStyle = night ? '#071018' : '#0d2233';
       g.fillRect(0, 0, s, s);
       var x;
       var y;
       for (y = 6; y < s - 6; y += 16) {
         for (x = 6; x < s - 6; x += 14) {
-          g.fillStyle = night || ((x + y) % 42 === 0) ? '#ffe7a8' : '#4f8eae';
+          g.fillStyle = night || ((x + y) % 42 === 0) ? '#ffe7a8' : '#7ec4e0';
           g.fillRect(x, y, 8, 10);
-          g.fillStyle = night ? 'rgba(255, 214, 140, 0.55)' : 'rgba(210, 236, 255, 0.72)';
+          g.fillStyle = night ? 'rgba(255, 214, 140, 0.7)' : 'rgba(230, 246, 255, 0.85)';
           g.fillRect(x, y, 3, 10);
-          g.strokeStyle = 'rgba(8, 18, 28, 0.7)';
+          g.strokeStyle = 'rgba(4, 10, 16, 0.85)';
           g.strokeRect(x, y, 8, 10);
         }
       }
-      g.fillStyle = 'rgba(186, 224, 255, 0.28)';
-      g.fillRect(0, 0, 14, s);
-      g.fillStyle = 'rgba(255, 186, 110, 0.16)';
-      g.fillRect(s * 0.58, 0, 8, s);
+      g.fillStyle = 'rgba(120, 180, 220, 0.18)';
+      g.fillRect(0, 0, 10, s);
+      g.fillStyle = 'rgba(255, 168, 80, 0.1)';
+      g.fillRect(s * 0.62, 0, 6, s);
     }, 128);
   }
 
@@ -179,12 +179,12 @@
           var glass = windowGrid(clock > 0.72);
           glass.repeat.set(2, Math.max(2, Math.round(meshHeight(obj) / 6)));
           obj.material = new T.MeshPhongMaterial({
-            color: 0x3a6a88,
+            color: 0x1c3a52,
             map: glass,
-            shininess: 240,
-            specular: 0xffffff,
-            emissive: 0x1a3a50,
-            emissiveIntensity: clock > 0.72 ? 0.55 : 0.22
+            shininess: 90,
+            specular: 0x88aacc,
+            emissive: 0x0c2233,
+            emissiveIntensity: clock > 0.72 ? 0.55 : 0.16
           });
           glassCityMats.push(obj.material);
         } else {
@@ -424,7 +424,7 @@
   function tower(x, z, w, d, h, color) {
     var win = windowGrid(clock > 0.72);
     win.repeat.set(Math.max(1, Math.round(w / 4)), Math.max(2, Math.round(h / 6)));
-    var glassMat = new T.MeshPhongMaterial({ color: 0x3a6a88, map: win, shininess: 240, specular: 0xffffff, emissive: 0x1a3a50, emissiveIntensity: clock > 0.72 ? 0.62 : 0.24, transparent: true, opacity: 0.96 });
+    var glassMat = new T.MeshPhongMaterial({ color: 0x1c3a52, map: win, shininess: 90, specular: 0x88aacc, emissive: 0x0c2233, emissiveIntensity: clock > 0.72 ? 0.62 : 0.18, transparent: true, opacity: 0.98 });
     towerMats.push(glassMat);
     var base = new T.Mesh(
       new T.BoxGeometry(w, h * 0.62, d),

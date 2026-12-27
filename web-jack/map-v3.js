@@ -2314,6 +2314,13 @@
       var seat = new T.Mesh(new T.BoxGeometry(spec[0] * 0.58, 0.07, spec[2] * 0.26), new T.MeshLambertMaterial({ color: 0x2a1a14 }));
       seat.position.set(0, bodyY + 0.16, -0.42);
       g.add(seat);
+      var cabinLow = new T.Mesh(new T.BoxGeometry(spec[0] * 0.7, 0.26, spec[2] * 0.3), glass);
+      cabinLow.position.set(0, bodyY + 0.28, -0.16);
+      g.add(cabinLow);
+      var roofLow = new T.Mesh(new T.BoxGeometry(spec[0] * 0.74, 0.05, spec[2] * 0.32), paint);
+      roofLow.position.set(0, bodyY + 0.43, -0.16);
+      roofLow.userData.paint = true;
+      g.add(roofLow);
     }
     var shield = new T.Mesh(new T.BoxGeometry(spec[0] * 0.64, low ? 0.34 : cabinH * 0.78, 0.05), darkGlass);
     shield.position.set(0, bodyY + (low ? 0.34 : bodyH * 0.5 + cabinH * 0.46), (low ? -0.42 : -0.12) + spec[2] * 0.16);
