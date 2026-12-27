@@ -140,10 +140,11 @@
       addCarPart(g, spec[0] * 0.82, 0.12, 0.22, paint, 0, 0.48, spec[2] * 0.02, true);
       addCarPart(g, spec[0] * 0.80, 0.16, spec[2] * 0.20, paint, 0, 0.44, -spec[2] * 0.38, true);
       addCarPart(g, spec[0] * 0.72, 0.05, spec[2] * 0.18, paint, 0, 0.54, -spec[2] * 0.38, true);
-      addCarPart(g, spec[0] * 0.50, 0.08, spec[2] * 0.24, seatMat, 0, 0.46, cabinZ, false);
-      addCarPart(g, spec[0] * 0.50, 0.26, 0.08, seatMat, 0, 0.58, cabinZ - spec[2] * 0.08, false);
-      addCarPart(g, spec[0] * 0.58, 0.46, spec[2] * 0.26, glassMat, 0, 0.80, cabinZ, false);
-      addCarPart(g, spec[0] * 0.64, 0.07, spec[2] * 0.28, paint, 0, 1.06, cabinZ, true);
+      addCarPart(g, spec[0] * 0.50, 0.08, spec[2] * 0.24, seatMat, 0, 0.42, cabinZ, false);
+      addCarPart(g, spec[0] * 0.50, 0.22, 0.08, seatMat, 0, 0.52, cabinZ - spec[2] * 0.08, false);
+      addCarPart(g, spec[0] * 0.58, 0.42, spec[2] * 0.26, glassMat, 0, 0.78, cabinZ, false);
+      var roofPaint = new T.MeshPhongMaterial({ color: 0xf3efe4, shininess: 80, specular: 0xffffff });
+      addCarPart(g, spec[0] * 0.66, 0.08, spec[2] * 0.30, roofPaint, 0, 1.04, cabinZ, false);
       addCarPart(g, spec[0] * 0.66, 0.03, spec[2] * 0.30, chrome, 0, 1.01, cabinZ, false);
       var windshield = addCarPart(g, spec[0] * 0.56, 0.40, 0.05, glassMat, 0, 0.76, cabinZ + spec[2] * 0.15, false);
       windshield.rotation.x = -0.62;

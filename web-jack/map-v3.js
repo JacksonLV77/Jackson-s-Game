@@ -2187,6 +2187,25 @@
     return tex;
   }
 
+  function unmirrorBackFaces(mat) {
+    mat.side = T.DoubleSide;
+    mat.onBeforeCompile = function (shader) {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <map_fragment>',
+        [
+          '#ifdef USE_MAP',
+          'vec2 stopUv = vMapUv;',
+          'if (!gl_FrontFacing) stopUv.x = 1.0 - stopUv.x;',
+          'vec4 sampledDiffuseColor = texture2D(map, stopUv);',
+          'diffuseColor *= sampledDiffuseColor;',
+          '#endif'
+        ].join('\n')
+      );
+    };
+    mat.customProgramCacheKey = function () { return 'stop-unmirror'; };
+    return mat;
+  }
+
   function addStopSigns(scene) {
     var poles = [];
     var signs = [];
@@ -2213,11 +2232,9 @@
     }
     layInstances(scene, 0.12, 2.5, 0.12, 0x8d9298, poles);
     var geo = new T.PlaneGeometry(0.92, 0.92);
-    var mat = new T.MeshLambertMaterial({ map: stopTexture(false), transparent: true, side: T.FrontSide });
-    var backMat = new T.MeshLambertMaterial({ map: stopTexture(true), transparent: true, side: T.FrontSide });
+    var mat = unmirrorBackFaces(new T.MeshLambertMaterial({ map: stopTexture(false), transparent: true, side: T.DoubleSide }));
     var n = signs.length / 4;
     var mesh = new T.InstancedMesh(geo, mat, n);
-    var back = new T.InstancedMesh(geo, backMat, n);
     var dummy = new T.Object3D();
     for (i = 0; i < n; i++) {
       dummy.position.set(signs[i * 4], signs[i * 4 + 1], signs[i * 4 + 2]);
@@ -2225,16 +2242,10 @@
       dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
-      dummy.rotation.set(0, signs[i * 4 + 3] + Math.PI, 0);
-      dummy.updateMatrix();
-      back.setMatrixAt(i, dummy.matrix);
     }
     mesh.instanceMatrix.needsUpdate = true;
-    back.instanceMatrix.needsUpdate = true;
     mesh.userData.decorative = true;
-    back.userData.decorative = true;
     scene.add(mesh);
-    scene.add(back);
     return spots;
   }
 
@@ -2330,9 +2341,8 @@
       var cabinLow = new T.Mesh(new T.BoxGeometry(spec[0] * 0.58, 0.46, spec[2] * 0.26), glass);
       cabinLow.position.set(0, 0.80, -0.42);
       g.add(cabinLow);
-      var roofLow = new T.Mesh(new T.BoxGeometry(spec[0] * 0.64, 0.07, spec[2] * 0.28), paint);
-      roofLow.position.set(0, 1.06, -0.42);
-      roofLow.userData.paint = true;
+      var roofLow = new T.Mesh(new T.BoxGeometry(spec[0] * 0.66, 0.08, spec[2] * 0.30), new T.MeshPhongMaterial({ color: 0xf3efe4, shininess: 80, specular: 0xffffff }));
+      roofLow.position.set(0, 1.04, -0.42);
       g.add(roofLow);
       var pillarL = new T.Mesh(new T.BoxGeometry(0.07, 0.42, spec[2] * 0.26), paint);
       pillarL.position.set(-spec[0] * 0.31, 0.78, -0.42);

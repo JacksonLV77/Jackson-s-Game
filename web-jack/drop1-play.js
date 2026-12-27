@@ -111,26 +111,24 @@
     g.font = '900 32px sans-serif';
     g.fillText(color === '#3ddc6a' ? 'GROVE' : 'VIOLET', 10, 50);
     var tex = new T.CanvasTexture(c);
-    var mat = new T.MeshBasicMaterial({ map: tex, transparent: true, side: T.FrontSide });
-    var backCanvas = document.createElement('canvas');
-    backCanvas.width = 160;
-    backCanvas.height = 80;
-    var bg = backCanvas.getContext('2d');
-    bg.translate(160, 0);
-    bg.scale(-1, 1);
-    bg.fillStyle = 'rgba(12,16,20,0.15)';
-    bg.fillRect(0, 0, 160, 80);
-    bg.fillStyle = color;
-    bg.font = '900 32px sans-serif';
-    bg.fillText(color === '#3ddc6a' ? 'GROVE' : 'VIOLET', 10, 50);
-    var backMat = new T.MeshBasicMaterial({ map: new T.CanvasTexture(backCanvas), transparent: true, side: T.FrontSide });
+    var mat = new T.MeshBasicMaterial({ map: tex, transparent: true, side: T.DoubleSide });
+    mat.onBeforeCompile = function (shader) {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <map_fragment>',
+        [
+          '#ifdef USE_MAP',
+          'vec2 tagUv = vMapUv;',
+          'if (!gl_FrontFacing) tagUv.x = 1.0 - tagUv.x;',
+          'vec4 sampledDiffuseColor = texture2D(map, tagUv);',
+          'diffuseColor *= sampledDiffuseColor;',
+          '#endif'
+        ].join('\n')
+      );
+    };
+    mat.customProgramCacheKey = function () { return 'tag-unmirror'; };
     var group = new T.Group();
     var front = new T.Mesh(new T.PlaneGeometry(2.1, 1.05), mat);
-    var back = new T.Mesh(new T.PlaneGeometry(2.1, 1.05), backMat);
-    back.rotation.y = Math.PI;
-    back.position.z = -0.02;
     group.add(front);
-    group.add(back);
     group.position.set(x, 1.55, z);
     group.rotation.y = yaw || 0;
     scene.add(group);

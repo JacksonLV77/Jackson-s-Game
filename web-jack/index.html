@@ -1984,7 +1984,7 @@
     line.textContent = text;
     banner.hidden = false;
     clearTimeout(showJobBanner.tid);
-    showJobBanner.tid = setTimeout(function () { banner.hidden = true; }, 5600);
+    showJobBanner.tid = setTimeout(function () { banner.hidden = true; }, 9000);
   }
   function popup(text, color) {
     var el = document.createElement('div');
@@ -1993,7 +1993,7 @@
     if (color) el.style.color = color;
     document.body.appendChild(el);
     if (/clean|Grove Street owns|job complete/i.test(text)) showJobBanner(text);
-    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, /clean|turf|Grove Street owns|job complete/i.test(text) ? 4200 : 2200);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, /clean|turf|Grove Street owns|job complete/i.test(text) ? 7000 : 2200);
   }
 
   function lifeApi() {
