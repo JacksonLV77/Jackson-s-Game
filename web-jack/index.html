@@ -1035,6 +1035,14 @@
     width: min(200px, 54vw);
     grid-template-columns: 1fr 1fr;
   }
+  body.gta-live.touch-device.portrait #touchMore {
+    right: auto;
+    left: calc(128px + env(safe-area-inset-left));
+    bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  body.gta-live.touch-device.portrait.in-car #touchButtons {
+    width: min(188px, 50vw);
+  }
   body.gta-live.touch-device.portrait #speedo {
     right: auto;
     left: calc(12px + env(safe-area-inset-left));
@@ -4602,7 +4610,8 @@
         var keep = {
           jump: 1, enterExit: 1, aim: 1, fire: 1, throttle: 1, brake: 1, lowriderHop: 1, nitro: 1
         };
-        if (!keep[item.action] && item.id !== 'gta-exit' && item.id !== 'gta-use') btn.classList.add('extra-touch');
+        if (item.id === 'gta-aim-car' || item.id === 'gta-fire-car') btn.classList.add('extra-touch');
+        else if (!keep[item.action] && item.id !== 'gta-exit' && item.id !== 'gta-use') btn.classList.add('extra-touch');
         box.appendChild(btn);
       }
     }
