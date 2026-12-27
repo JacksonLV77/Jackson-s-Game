@@ -277,9 +277,9 @@
       { shirt: 0x3d6b3a, pants: 0x2c2c2c, hat: 'none' }
     ];
     var spots = [
-      [118.4, -22.2],
-      [126.8, -22.4],
-      [122.6, -26.6]
+      [119.6, -28.4],
+      [119.8, -5.6],
+      [130.2, -27.2]
     ];
     var i;
     for (i = 0; i < spots.length; i++) homies.push(makeHomie(spots[i][0], spots[i][1], looks[i]));
@@ -544,6 +544,10 @@
     var px = api && api.x;
     var pz = api && api.z;
     var yaw = (api && api.yaw) || 0;
+    if (!h.following && window.CrimeCity && window.CrimeCity.cam && px != null) {
+      var idleCam = window.CrimeCity.cam();
+      if (blocksCameraLine(h.group.position.x, h.group.position.z, px, pz, idleCam)) h.group.visible = false;
+    }
     var slot = homies.indexOf(h);
     var beside = followBeside(slot, homies.length, px, pz, yaw);
     var tx = h.following ? beside.x : h.homeX;

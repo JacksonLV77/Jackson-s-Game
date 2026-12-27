@@ -5130,8 +5130,8 @@
       window.CityCollide.collide(player.position, 0.55, solidBuildings());
       jack.position.copy(player.position);
       jack.rotation.y = player.yaw;
-      snapFollowers();
       snapPlayCamera();
+      snapFollowers();
     },
     face: function (yaw) {
       player.yaw = yaw || 0;
