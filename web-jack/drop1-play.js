@@ -108,8 +108,10 @@
     g.fillStyle = 'rgba(12,16,20,0.15)';
     g.fillRect(0, 0, 160, 80);
     g.fillStyle = color;
-    g.font = '900 32px sans-serif';
-    g.fillText(color === '#3ddc6a' ? 'GROVE' : 'VIOLET', 10, 50);
+    g.font = '900 42px sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(color === '#3ddc6a' ? 'GROVE' : 'VIOLET', 80, 42);
     var tex = new T.CanvasTexture(c);
     var mat = new T.MeshBasicMaterial({ map: tex, transparent: true, side: T.FrontSide });
     var backCanvas = document.createElement('canvas');
@@ -119,17 +121,19 @@
     bg.fillStyle = 'rgba(12,16,20,0.15)';
     bg.fillRect(0, 0, 160, 80);
     bg.fillStyle = color;
-    bg.font = '900 32px sans-serif';
-    bg.fillText(color === '#3ddc6a' ? 'GROVE' : 'VIOLET', 10, 50);
+    bg.font = '900 42px sans-serif';
+    bg.textAlign = 'center';
+    bg.textBaseline = 'middle';
+    bg.fillText(color === '#3ddc6a' ? 'GROVE' : 'VIOLET', 80, 42);
     var backMat = new T.MeshBasicMaterial({ map: new T.CanvasTexture(backCanvas), transparent: true, side: T.FrontSide });
     var group = new T.Group();
-    var front = new T.Mesh(new T.PlaneGeometry(2.1, 1.05), mat);
-    var back = new T.Mesh(new T.PlaneGeometry(2.1, 1.05), backMat);
+    var front = new T.Mesh(new T.PlaneGeometry(3.2, 1.6), mat);
+    var back = new T.Mesh(new T.PlaneGeometry(3.2, 1.6), backMat);
     back.rotation.y = Math.PI;
     back.position.z = -0.03;
     group.add(front);
     group.add(back);
-    group.position.set(x, 1.55, z);
+    group.position.set(x, 1.7, z);
     group.rotation.y = yaw || 0;
     scene.add(group);
     return group;
@@ -162,6 +166,17 @@
     };
   }
 
+  function insideBuilding(x, z) {
+    var list = (world && world.buildings) || [];
+    var i;
+    for (i = 0; i < list.length; i++) {
+      var box = buildingBox(list[i]);
+      if (!box) continue;
+      if (x > box.minX && x < box.maxX && z > box.minZ && z < box.maxZ) return true;
+    }
+    return false;
+  }
+
   function snapTagToWall(tag) {
     var list = (world && world.buildings) || [];
     var best = null;
@@ -171,10 +186,10 @@
       var box = buildingBox(list[i]);
       if (!box) continue;
       var faces = [
-        { x: box.minX - 0.08, z: Math.max(box.minZ + 0.8, Math.min(box.maxZ - 0.8, tag.z)), yaw: -Math.PI / 2 },
-        { x: box.maxX + 0.08, z: Math.max(box.minZ + 0.8, Math.min(box.maxZ - 0.8, tag.z)), yaw: Math.PI / 2 },
-        { x: Math.max(box.minX + 0.8, Math.min(box.maxX - 0.8, tag.x)), z: box.minZ - 0.08, yaw: Math.PI },
-        { x: Math.max(box.minX + 0.8, Math.min(box.maxX - 0.8, tag.x)), z: box.maxZ + 0.08, yaw: 0 }
+        { x: box.minX - 0.12, z: Math.max(box.minZ + 0.8, Math.min(box.maxZ - 0.8, tag.z)), yaw: -Math.PI / 2 },
+        { x: box.maxX + 0.12, z: Math.max(box.minZ + 0.8, Math.min(box.maxZ - 0.8, tag.z)), yaw: Math.PI / 2 },
+        { x: Math.max(box.minX + 0.8, Math.min(box.maxX - 0.8, tag.x)), z: box.minZ - 0.12, yaw: Math.PI },
+        { x: Math.max(box.minX + 0.8, Math.min(box.maxX - 0.8, tag.x)), z: box.maxZ + 0.12, yaw: 0 }
       ];
       var f;
       for (f = 0; f < faces.length; f++) {
@@ -192,8 +207,19 @@
     tag.x = best.x;
     tag.z = best.z;
     tag.yaw = best.yaw;
+    var nx = Math.sin(tag.yaw);
+    var nz = Math.cos(tag.yaw);
+    if (insideBuilding(tag.x + nx * 0.7, tag.z + nz * 0.7)) {
+      tag.yaw += Math.PI;
+      nx = -nx;
+      nz = -nz;
+    }
+    if (insideBuilding(tag.x, tag.z)) {
+      tag.x += nx * 0.22;
+      tag.z += nz * 0.22;
+    }
     if (tag.mesh) {
-      tag.mesh.position.set(tag.x, 1.55, tag.z);
+      tag.mesh.position.set(tag.x, 1.7, tag.z);
       tag.mesh.rotation.y = tag.yaw;
     }
   }
@@ -455,7 +481,7 @@
 
   function nearestTag(x, z) {
     var best = null;
-    var bestD = 7.5;
+    var bestD = 6.5 * 6.5;
     var i;
     for (i = 0; i < tags.length; i++) {
       var dx = tags[i].x - x;
@@ -468,7 +494,7 @@
 
   function nearestHomie(x, z) {
     var best = null;
-    var bestD = 10;
+    var bestD = 5.5 * 5.5;
     var i;
     for (i = 0; i < homies.length; i++) {
       var dx = homies[i].group.position.x - x;
