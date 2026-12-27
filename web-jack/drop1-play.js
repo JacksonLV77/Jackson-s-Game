@@ -116,8 +116,6 @@
     backCanvas.width = 160;
     backCanvas.height = 80;
     var bg = backCanvas.getContext('2d');
-    bg.translate(160, 0);
-    bg.scale(-1, 1);
     bg.fillStyle = 'rgba(12,16,20,0.15)';
     bg.fillRect(0, 0, 160, 80);
     bg.fillStyle = color;
