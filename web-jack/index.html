@@ -1888,8 +1888,9 @@
     player.yaw = car.group.rotation.y;
     scene.remove(jack);
     car.group.add(jack);
-    jack.position.set(0, activeCar && activeCar.type === 'lowrider' ? 0.12 : 0.22, 0.02);
+    jack.position.set(-0.22, activeCar && activeCar.type === 'lowrider' ? 0.02 : 0.08, 0.04);
     jack.rotation.set(0, 0, 0);
+    jack.scale.set(0.7, 0.56, 0.7);
     seatCrew(car.group);
     if (window.Drop1Play && window.Drop1Play.seat) window.Drop1Play.seat(car.group);
     popup('In the ' + car.type, '#f3d36b');
@@ -2381,6 +2382,18 @@
     }
     if (torso) torso.rotation.set(0, 0, 0);
     if (head) head.rotation.set(0, 0, 0);
+    if (mounted && activeCar) {
+      if (hip && hip.userData.rest) hip.position.y = hip.userData.rest.py - 0.16;
+      if (torso) torso.rotation.x = 0.12;
+      if (head) head.rotation.x = -0.04;
+      if (armL) armL.rotation.set(-0.85, 0.2, 0.35);
+      if (armR) armR.rotation.set(-0.85, -0.2, -0.35);
+      if (legL) legL.rotation.set(-1.35, 0.12, 0.08);
+      if (legR) legR.rotation.set(-1.35, -0.12, -0.08);
+      jack.rotation.z = 0;
+      jack.scale.set(0.7, 0.56, 0.7);
+      return;
+    }
     if (mounted) {
       if (hip && hip.userData.rest) hip.position.y = hip.userData.rest.py - 0.08;
       if (torso) torso.rotation.x = 0.42;
@@ -4985,6 +4998,7 @@
     jack.visible = !(firstPerson && !window.GtaCharacters.switching());
     if (crouchOn && !mounted) jack.scale.set(1.48, 1.05, 1.48);
     else if (!mounted) jack.scale.setScalar(1.48);
+    else if (activeCar) jack.scale.set(0.7, 0.56, 0.7);
     if (helpEl) helpEl.hidden = playing;
     jumpBuffer = Math.max(0, jumpBuffer - dt);
     justStarted = false;

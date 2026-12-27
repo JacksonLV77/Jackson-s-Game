@@ -129,15 +129,23 @@
     addCarPart(g, spec[0] * (low ? 0.9 : 0.94), bodyH, spec[2] * 0.92, paint, 0, bodyY, 0, true);
     addCarPart(g, spec[0] * 0.9, low ? 0.1 : (tall ? 0.22 : 0.12), spec[2] * (low ? 0.5 : 0.28), paint, 0, bodyY + bodyH * 0.52, spec[2] * 0.28, true);
     addCarPart(g, spec[0] * 0.88, low ? 0.14 : 0.16, spec[2] * 0.2, paint, 0, bodyY + bodyH * 0.68, -spec[2] * 0.36, true);
-    var cabinH = low ? 0.58 : (tall ? spec[1] * 0.95 : 0.46);
-    var cabin = addCarPart(g, spec[0] * 0.72, cabinH, spec[2] * (low ? 0.32 : 0.36), glassMat, 0, bodyY + bodyH * 0.5 + cabinH * 0.5, low ? -0.34 : -0.12, false);
-    cabin.material = tall ? darkGlass : glassMat;
-    addCarPart(g, spec[0] * 0.76, 0.05, spec[2] * (low ? 0.34 : 0.38), paint, 0, bodyY + bodyH * 0.5 + cabinH + 0.03, low ? -0.34 : -0.12, true);
-    var windshield = addCarPart(g, spec[0] * 0.68, cabinH * 0.78, 0.05, darkGlass, 0, bodyY + bodyH * 0.5 + cabinH * 0.46, (low ? -0.34 : -0.12) + spec[2] * 0.16, false);
-    windshield.rotation.x = low ? -0.42 : -0.18;
-    addCarPart(g, spec[0] * 0.68, cabinH * 0.62, 0.04, darkGlass, 0, bodyY + bodyH * 0.5 + cabinH * 0.46, (low ? -0.34 : -0.12) - spec[2] * 0.16, false);
-    addCarPart(g, 0.07, cabinH * 0.92, spec[2] * 0.34, paint, -spec[0] * 0.38, bodyY + bodyH * 0.5 + cabinH * 0.48, low ? -0.26 : -0.1, true);
-    addCarPart(g, 0.07, cabinH * 0.92, spec[2] * 0.34, paint, spec[0] * 0.38, bodyY + bodyH * 0.5 + cabinH * 0.48, low ? -0.26 : -0.1, true);
+    var cabinH = low ? 0.34 : (tall ? spec[1] * 0.95 : 0.46);
+    var cabinZ = low ? -0.28 : -0.12;
+    if (!low) {
+      var cabin = addCarPart(g, spec[0] * 0.72, cabinH, spec[2] * 0.36, glassMat, 0, bodyY + bodyH * 0.5 + cabinH * 0.5, cabinZ, false);
+      cabin.material = tall ? darkGlass : glassMat;
+      addCarPart(g, spec[0] * 0.76, 0.05, spec[2] * 0.38, paint, 0, bodyY + bodyH * 0.5 + cabinH + 0.03, cabinZ, true);
+    } else {
+      var seatMat = new T.MeshLambertMaterial({ color: 0x2a1a14 });
+      addCarPart(g, spec[0] * 0.62, 0.08, spec[2] * 0.28, seatMat, 0, bodyY + bodyH * 0.42, cabinZ, false);
+      addCarPart(g, spec[0] * 0.62, 0.28, 0.08, seatMat, 0, bodyY + bodyH * 0.55, cabinZ - spec[2] * 0.12, false);
+      addCarPart(g, spec[0] * 0.7, 0.16, spec[2] * 0.3, paint, 0, bodyY + bodyH * 0.28, cabinZ, true);
+    }
+    var windshield = addCarPart(g, spec[0] * 0.68, cabinH * (low ? 0.95 : 0.78), 0.05, darkGlass, 0, bodyY + bodyH * 0.5 + cabinH * 0.46, cabinZ + spec[2] * 0.16, false);
+    windshield.rotation.x = low ? -0.48 : -0.18;
+    if (!low) addCarPart(g, spec[0] * 0.68, cabinH * 0.62, 0.04, darkGlass, 0, bodyY + bodyH * 0.5 + cabinH * 0.46, cabinZ - spec[2] * 0.16, false);
+    addCarPart(g, 0.07, cabinH * (low ? 0.7 : 0.92), spec[2] * (low ? 0.28 : 0.34), paint, -spec[0] * 0.38, bodyY + bodyH * 0.5 + cabinH * 0.42, low ? -0.22 : -0.1, true);
+    addCarPart(g, 0.07, cabinH * (low ? 0.7 : 0.92), spec[2] * (low ? 0.28 : 0.34), paint, spec[0] * 0.38, bodyY + bodyH * 0.5 + cabinH * 0.42, low ? -0.22 : -0.1, true);
     addCarPart(g, spec[0] * 1.06, 0.1, 0.18, chrome, 0, 0.24, spec[2] * 0.5, false);
     addCarPart(g, spec[0] * 1.06, 0.1, 0.18, chrome, 0, 0.24, -spec[2] * 0.5, false);
     addCarPart(g, spec[0] * 0.4, 0.14, 0.06, chrome, 0, bodyY + 0.02, spec[2] * 0.48, false);
@@ -347,7 +355,7 @@
     var spot = walk(3, 2, 0);
     if (def.kind === 'protect') spot = walk(3, 1, 0);
     else if (def.kind === 'steal') spot = walk(def.car === 'sports' ? 6 : 5, def.car === 'sports' ? 5 : 2, 0);
-    else if (def.kind === 'race') spot = walk(4, 4, 0);
+    else if (def.kind === 'race') spot = lane(4, 4, 0);
     else if (def.at) spot = walk(def.at[0], def.at[1], 0);
     marker.position.set(spot.x, 0, spot.z);
     marker.visible = !mission;
