@@ -8,6 +8,7 @@
   var T = window.THREE;
   var scene = null;
   var renderer = null;
+  var cityWorld = null;
   var sun = null;
   var hemi = null;
   var sky = null;
@@ -317,6 +318,7 @@
     scene.add(g);
     extras.push(g);
     solids.push({ minX: x - w / 2 + 0.15, maxX: x + w / 2 - 0.15, minY: 0, maxY: h + 0.6, minZ: z - d / 2 + 0.15, maxZ: z + d / 2 - 0.15 });
+    addCollider(x, z, w, d, h + 0.6);
     return g;
   }
 
@@ -463,6 +465,19 @@
     ant.position.set(x - w * 0.1, h + 1.7, z);
     add(ant, true);
     solids.push({ minX: x - w / 2, maxX: x + w / 2, minY: 0, maxY: h, minZ: z - d / 2, maxZ: z + d / 2 });
+    addCollider(x, z, w, d, h);
+  }
+
+  function addCollider(x, z, w, d, h) {
+    var hit = new T.Mesh(
+      new T.BoxGeometry(w, h, d),
+      new T.MeshBasicMaterial({ visible: false })
+    );
+    hit.position.set(x, h / 2, z);
+    hit.visible = false;
+    hit.userData.kind = 'building';
+    scene.add(hit);
+    if (cityWorld && cityWorld.buildings) cityWorld.buildings.push(hit);
   }
 
   function dressDowntown() {
@@ -735,6 +750,7 @@
   function boot(nextScene, nextRenderer, world) {
     scene = nextScene;
     renderer = nextRenderer;
+    cityWorld = world || null;
     sun = findSun(scene);
     if (sun && !sun.target.parent) scene.add(sun.target);
     applyTextures(scene);

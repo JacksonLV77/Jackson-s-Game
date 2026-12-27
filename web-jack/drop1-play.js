@@ -508,7 +508,7 @@
       var cam = window.CrimeCity.cam();
       var cdx = cam.x - h.group.position.x;
       var cdz = cam.z - h.group.position.z;
-      if (cdx * cdx + cdz * cdz < 14.4) h.group.visible = false;
+      if (cdx * cdx + cdz * cdz < 1.15 * 1.15) h.group.visible = false;
     }
     var px = api && api.x;
     var pz = api && api.z;

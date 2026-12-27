@@ -97,7 +97,15 @@
   }
 
   function paintMat(color) {
-    return new T.MeshPhongMaterial({ color: color, shininess: 148, specular: 0xf2f7ff });
+    return new T.MeshPhongMaterial({ color: color, shininess: 188, specular: 0xffffff });
+  }
+
+  function addCarPart(g, w, h, d, mat, x, y, z, paint) {
+    var mesh = new T.Mesh(new T.BoxGeometry(w, h, d), mat);
+    mesh.position.set(x, y, z);
+    if (paint) mesh.userData.paint = true;
+    g.add(mesh);
+    return mesh;
   }
 
   function makeCar(type, color, x, z, yaw) {
@@ -110,108 +118,45 @@
       super: [1.92, 0.32, 3.85, 0.46]
     }[type];
     var g = new T.Group();
-    var bodyH = type === 'lowrider' ? 0.22 : spec[1];
-    var body = new T.Mesh(new T.BoxGeometry(spec[0] * (type === 'lowrider' ? 0.9 : 1), bodyH, spec[2] * (type === 'lowrider' ? 0.98 : 1)), paintMat(color));
-    body.position.set(0, type === 'lowrider' ? 0.28 : spec[3], 0);
-    body.userData.paint = true;
-    body.userData.decorative = true;
-    g.add(body);
-    var hood = new T.Mesh(new T.BoxGeometry(spec[0] * 0.86, spec[1] * (type === 'lowrider' ? 0.16 : 0.42), spec[2] * (type === 'lowrider' ? 0.5 : 0.3)), paintMat(color));
-    hood.position.set(0, spec[3] + spec[1] * (type === 'lowrider' ? 0.22 : 0.5), spec[2] * (type === 'lowrider' ? 0.28 : 0.3));
-    hood.userData.paint = true;
-    g.add(hood);
-    var cabin = new T.Mesh(
-      new T.BoxGeometry(spec[0] * (type === 'lowrider' ? 0.72 : 0.78), type === 'lowrider' ? 0.5 : spec[1] * 0.9, spec[2] * (type === 'lowrider' ? 0.34 : 0.4)),
-      new T.MeshPhongMaterial({ color: type === 'lowrider' ? 0x8ec8e0 : 0x15202a, shininess: 160, specular: 0xf4fbff, transparent: type === 'lowrider', opacity: type === 'lowrider' ? 0.55 : 1 })
-    );
-    cabin.position.set(0, spec[3] + (type === 'lowrider' ? 0.68 : spec[1] * 0.78), type === 'lowrider' ? -0.22 : -0.08);
-    g.add(cabin);
-    if (type === 'lowrider') {
-      var roof = new T.Mesh(
-        new T.BoxGeometry(spec[0] * 0.8, 0.06, spec[2] * 0.38),
-        new T.MeshPhongMaterial({ color: 0x9fd4ee, shininess: 170, specular: 0xffffff, transparent: true, opacity: 0.45 })
-      );
-      roof.position.set(0, spec[3] + 1.02, -0.22);
-      g.add(roof);
-      var pillarL = new T.Mesh(new T.BoxGeometry(0.08, 0.66, spec[2] * 0.42), paintMat(color));
-      pillarL.position.set(-spec[0] * 0.4, spec[3] + 0.72, -0.18);
-      pillarL.userData.paint = true;
-      g.add(pillarL);
-      var pillarR = pillarL.clone();
-      pillarR.position.x = spec[0] * 0.4;
-      g.add(pillarR);
+    var paint = paintMat(color);
+    var chrome = new T.MeshPhongMaterial({ color: 0xdde3ea, shininess: 150, specular: 0xffffff });
+    var glassMat = new T.MeshPhongMaterial({ color: 0x8ec8e0, shininess: 170, specular: 0xffffff, transparent: true, opacity: 0.58 });
+    var darkGlass = new T.MeshPhongMaterial({ color: 0x15202a, shininess: 160, specular: 0xf4fbff });
+    var low = type === 'lowrider';
+    var tall = type === 'truck' || type === 'van';
+    var bodyH = low ? 0.16 : (tall ? spec[1] * 0.72 : 0.26);
+    var bodyY = low ? 0.26 : (tall ? spec[3] * 0.72 : 0.4);
+    addCarPart(g, spec[0] * (low ? 0.86 : 0.94), bodyH, spec[2] * 0.92, paint, 0, bodyY, 0, true);
+    addCarPart(g, spec[0] * 0.9, low ? 0.08 : (tall ? 0.22 : 0.12), spec[2] * (low ? 0.4 : 0.28), paint, 0, bodyY + bodyH * 0.55, spec[2] * 0.28, true);
+    addCarPart(g, spec[0] * 0.88, low ? 0.12 : 0.16, spec[2] * 0.2, paint, 0, bodyY + bodyH * 0.7, -spec[2] * 0.34, true);
+    var cabinH = low ? 0.52 : (tall ? spec[1] * 0.95 : 0.42);
+    var cabin = addCarPart(g, spec[0] * 0.74, cabinH, spec[2] * (low ? 0.32 : 0.36), low || !tall ? glassMat : darkGlass, 0, bodyY + bodyH * 0.5 + cabinH * 0.5, low ? -0.28 : -0.12, false);
+    cabin.material = low ? glassMat : (tall ? darkGlass : glassMat);
+    addCarPart(g, spec[0] * 0.78, 0.05, spec[2] * (low ? 0.34 : 0.38), low ? glassMat : paint, 0, bodyY + bodyH * 0.5 + cabinH + 0.02, low ? -0.28 : -0.12, !low);
+    addCarPart(g, 0.07, cabinH * 0.92, spec[2] * 0.34, paint, -spec[0] * 0.38, bodyY + bodyH * 0.5 + cabinH * 0.48, low ? -0.26 : -0.1, true);
+    addCarPart(g, 0.07, cabinH * 0.92, spec[2] * 0.34, paint, spec[0] * 0.38, bodyY + bodyH * 0.5 + cabinH * 0.48, low ? -0.26 : -0.1, true);
+    addCarPart(g, spec[0] * 1.06, 0.1, 0.18, chrome, 0, 0.24, spec[2] * 0.5, false);
+    addCarPart(g, spec[0] * 1.06, 0.1, 0.18, chrome, 0, 0.24, -spec[2] * 0.5, false);
+    addCarPart(g, spec[0] * 0.4, 0.14, 0.06, chrome, 0, bodyY + 0.02, spec[2] * 0.48, false);
+    var lampMat = new T.MeshLambertMaterial({ color: 0xfff1c2, emissive: 0xffe08a, emissiveIntensity: 0.5 });
+    addCarPart(g, 0.24, 0.12, 0.08, lampMat, -spec[0] * 0.32, bodyY + 0.04, spec[2] * 0.48, false);
+    addCarPart(g, 0.24, 0.12, 0.08, lampMat, spec[0] * 0.32, bodyY + 0.04, spec[2] * 0.48, false);
+    var tailMat = new T.MeshLambertMaterial({ color: 0xff3344, emissive: 0xaa1122, emissiveIntensity: 0.45 });
+    addCarPart(g, 0.26, 0.1, 0.06, tailMat, -spec[0] * 0.32, bodyY + 0.04, -spec[2] * 0.48, false);
+    addCarPart(g, 0.26, 0.1, 0.06, tailMat, spec[0] * 0.32, bodyY + 0.04, -spec[2] * 0.48, false);
+    if (low) {
+      addCarPart(g, spec[0] * 1.02, 0.06, spec[2] * 0.8, paint, 0, 0.16, 0, true);
+      addCarPart(g, 0.05, 0.05, spec[2] * 0.86, chrome, -spec[0] * 0.5, bodyY, 0, false);
+      addCarPart(g, 0.05, 0.05, spec[2] * 0.86, chrome, spec[0] * 0.5, bodyY, 0, false);
+      addCarPart(g, 0.18, 0.2, spec[2] * 0.7, paint, -spec[0] * 0.5, bodyY, 0, true);
+      addCarPart(g, 0.18, 0.2, spec[2] * 0.7, paint, spec[0] * 0.5, bodyY, 0, true);
     }
-    if (type === 'lowrider' || type === 'sports' || type === 'super') {
-      var lampL = new T.Mesh(new T.BoxGeometry(0.22, 0.12, 0.08), new T.MeshLambertMaterial({ color: 0xfff1c2, emissive: 0xffe08a, emissiveIntensity: 0.45 }));
-      lampL.position.set(-spec[0] * 0.32, spec[3], spec[2] * 0.5);
-      g.add(lampL);
-      var lampR = lampL.clone();
-      lampR.position.x = spec[0] * 0.32;
-      g.add(lampR);
-    }
-    var chrome = new T.MeshPhongMaterial({ color: 0xdde3ea, shininess: 130, specular: 0xffffff });
-    var bumperF = new T.Mesh(new T.BoxGeometry(spec[0] * 1.04, 0.12, 0.16), chrome);
-    bumperF.position.set(0, 0.26, spec[2] * 0.5);
-    g.add(bumperF);
-    var bumperB = bumperF.clone();
-    bumperB.position.z = -spec[2] * 0.5;
-    g.add(bumperB);
-    if (type === 'lowrider') {
-      var skirt = new T.Mesh(new T.BoxGeometry(spec[0] * 1.04, 0.07, spec[2] * 0.78), paintMat(color));
-      skirt.position.set(0, 0.18, 0);
-      skirt.userData.paint = true;
-      g.add(skirt);
-      var trimL = new T.Mesh(new T.BoxGeometry(0.05, 0.06, spec[2] * 0.86), chrome);
-      trimL.position.set(-spec[0] * 0.52, spec[3] + 0.02, 0);
-      g.add(trimL);
-      var trimR = trimL.clone();
-      trimR.position.x = spec[0] * 0.52;
-      g.add(trimR);
-      var grille = new T.Mesh(new T.BoxGeometry(spec[0] * 0.42, 0.16, 0.06), chrome);
-      grille.position.set(0, spec[3] + 0.02, spec[2] * 0.51);
-      g.add(grille);
-      var tailL = new T.Mesh(new T.BoxGeometry(0.28, 0.1, 0.06), new T.MeshLambertMaterial({ color: 0xff3344, emissive: 0xaa1122, emissiveIntensity: 0.4 }));
-      tailL.position.set(-spec[0] * 0.32, spec[3], -spec[2] * 0.51);
-      g.add(tailL);
-      var tailR = tailL.clone();
-      tailR.position.x = spec[0] * 0.32;
-      g.add(tailR);
-      var glass = new T.Mesh(
-        new T.BoxGeometry(spec[0] * 0.68, 0.48, 0.04),
-        new T.MeshPhongMaterial({ color: 0x9fd4ee, shininess: 160, specular: 0xffffff, transparent: true, opacity: 0.62 })
-      );
-      glass.position.set(0, spec[3] + 0.74, -0.16);
-      g.add(glass);
-      var rearGlass = glass.clone();
-      rearGlass.position.z = -0.62;
-      g.add(rearGlass);
-      var sideGlassL = new T.Mesh(
-        new T.BoxGeometry(0.04, 0.44, spec[2] * 0.3),
-        new T.MeshPhongMaterial({ color: 0x9fd4ee, shininess: 150, specular: 0xffffff, transparent: true, opacity: 0.62 })
-      );
-      sideGlassL.position.set(-spec[0] * 0.38, spec[3] + 0.72, -0.38);
-      g.add(sideGlassL);
-      var sideGlassR = sideGlassL.clone();
-      sideGlassR.position.x = spec[0] * 0.4;
-      g.add(sideGlassR);
-      var trunk = new T.Mesh(new T.BoxGeometry(spec[0] * 0.92, 0.16, spec[2] * 0.24), paintMat(color));
-      trunk.position.set(0, spec[3] + 0.28, -spec[2] * 0.36);
-      trunk.userData.paint = true;
-      g.add(trunk);
-      var fenderL = new T.Mesh(new T.BoxGeometry(0.16, 0.18, spec[2] * 0.72), paintMat(color));
-      fenderL.position.set(-spec[0] * 0.52, spec[3] - 0.02, 0);
-      fenderL.userData.paint = true;
-      g.add(fenderL);
-      var fenderR = fenderL.clone();
-      fenderR.position.x = spec[0] * 0.52;
-      g.add(fenderR);
-    }
-    var wheelR = type === 'lowrider' ? 0.46 : 0.34;
-    var wheelGeo = new T.CylinderGeometry(wheelR, wheelR, 0.22, 14);
+    var wheelR = low ? 0.48 : 0.34;
+    var wheelGeo = new T.CylinderGeometry(wheelR, wheelR, low ? 0.26 : 0.22, 16);
     var wheelMat = new T.MeshLambertMaterial({ color: 0x161616 });
     var wallMat = new T.MeshLambertMaterial({ color: 0xf4f1ea });
-    var rimMat = new T.MeshPhongMaterial({ color: type === 'lowrider' ? 0xf0d36a : 0xf0f3f6, shininess: 140, specular: 0xfff4c8 });
-    var wx = [-spec[0] * (type === 'lowrider' ? 0.56 : 0.5), spec[0] * (type === 'lowrider' ? 0.56 : 0.5)];
+    var rimMat = new T.MeshPhongMaterial({ color: low ? 0xf0d36a : 0xf0f3f6, shininess: 150, specular: 0xfff4c8 });
+    var wx = [-spec[0] * (low ? 0.58 : 0.5), spec[0] * (low ? 0.58 : 0.5)];
     var wz = [-spec[2] * 0.32, spec[2] * 0.32];
     var a;
     var b;
@@ -221,23 +166,23 @@
         wheel.rotation.z = Math.PI / 2;
         wheel.position.set(wx[a], wheelR, wz[b]);
         g.add(wheel);
-        if (type === 'lowrider') {
-          var wall = new T.Mesh(new T.CylinderGeometry(wheelR * 0.96, wheelR * 0.96, 0.12, 16), wallMat);
+        if (low) {
+          var wall = new T.Mesh(new T.CylinderGeometry(wheelR * 0.98, wheelR * 0.98, 0.14, 16), wallMat);
           wall.rotation.z = Math.PI / 2;
           wall.position.copy(wheel.position);
           g.add(wall);
         }
-        var rim = new T.Mesh(new T.CylinderGeometry(wheelR * 0.52, wheelR * 0.52, 0.24, 10), rimMat);
+        var rim = new T.Mesh(new T.CylinderGeometry(wheelR * 0.5, wheelR * 0.5, 0.28, 12), rimMat);
         rim.rotation.z = Math.PI / 2;
         rim.position.copy(wheel.position);
         g.add(rim);
-        if (type === 'lowrider') {
+        if (low) {
           var spoke;
-          for (spoke = 0; spoke < 6; spoke++) {
-            var bar = new T.Mesh(new T.BoxGeometry(0.03, wheelR * 0.9, 0.03), rimMat);
+          for (spoke = 0; spoke < 8; spoke++) {
+            var bar = new T.Mesh(new T.BoxGeometry(0.035, wheelR * 0.92, 0.035), rimMat);
             bar.position.copy(wheel.position);
             bar.rotation.z = Math.PI / 2;
-            bar.rotation.y = spoke * Math.PI / 6;
+            bar.rotation.y = spoke * Math.PI / 8;
             g.add(bar);
           }
         }

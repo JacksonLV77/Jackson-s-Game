@@ -1888,7 +1888,7 @@
     player.yaw = car.group.rotation.y;
     scene.remove(jack);
     car.group.add(jack);
-    jack.position.set(0, 0.28, 0.12);
+    jack.position.set(0, activeCar && activeCar.type === 'lowrider' ? 0.12 : 0.22, 0.02);
     jack.rotation.set(0, 0, 0);
     seatCrew(car.group);
     if (window.Drop1Play && window.Drop1Play.seat) window.Drop1Play.seat(car.group);
@@ -2114,9 +2114,9 @@
     var extras = window.Drop1Look && window.Drop1Look.solids ? window.Drop1Look.solids() : [];
     for (i = 0; i < extras.length; i++) {
       var box = extras[i];
-      if (x > box.minX - 0.08 && x < box.maxX + 0.08 &&
+      if (x > box.minX - 1.15 && x < box.maxX + 1.15 &&
           y > box.minY - 0.08 && y < box.maxY + 0.08 &&
-          z > box.minZ - 0.08 && z < box.maxZ + 0.08) return true;
+          z > box.minZ - 1.15 && z < box.maxZ + 1.15) return true;
     }
     var cars = window.CityLife && window.CityLife.carList ? window.CityLife.carList() : [];
     for (i = 0; i < cars.length; i++) {
@@ -2179,13 +2179,13 @@
     var face = shop.face || 1;
     var room = shop.room;
     var camX = shop.clerk.x;
-    var camZ = shop.clerk.z + face * 3.55;
+    var camZ = shop.clerk.z + face * 4.05;
     if (camX < room.minX + 0.7) camX = room.minX + 0.7;
     if (camX > room.maxX - 0.7) camX = room.maxX - 0.7;
     if (camZ < room.minZ + 0.7) camZ = room.minZ + 0.7;
     if (camZ > room.maxZ - 0.7) camZ = room.maxZ - 0.7;
-    pos.set(camX, 1.78, camZ);
-    lookAt.set(shop.clerk.x, 1.38, shop.clerk.z);
+    pos.set(camX, 2.86, camZ);
+    lookAt.set(shop.clerk.x, 1.42, shop.clerk.z);
   }
 
   function serviceShopNow(room) {
@@ -3150,6 +3150,9 @@
     if (cameraInsideBuilding(camPos.x, camPos.y, camPos.z)) {
       camPos.set(player.position.x, Math.max(camY + 5.2, 8.4), player.position.z);
     }
+    if (cameraInsideBuilding(camPos.x, camPos.y, camPos.z)) {
+      camPos.set(player.position.x, 10.4, player.position.z);
+    }
   }
 
   function snapPlayCamera() {
@@ -3235,6 +3238,9 @@
         if (!cameraInsideBuilding(desired.x, desired.y, desired.z) && !cameraTooClose(eye, desired)) break;
       }
     }
+    if (!indoors && cameraInsideBuilding(desired.x, desired.y, desired.z)) {
+      desired.set(player.position.x, 10.4, player.position.z);
+    }
     if (desired.y < 0.6) desired.y = 0.6;
     var shopRoom = serviceShopNow(room);
     if (indoors && room.ceilingY && !shopRoom) {
@@ -3265,8 +3271,18 @@
       camLook.copy(look);
     }
     var k = 1 - Math.pow(0.001, dt);
-    camPos.lerp(desired, k);
+    if (!indoors && cameraInsideBuilding(camPos.x, camPos.y, camPos.z) && !cameraInsideBuilding(desired.x, desired.y, desired.z)) {
+      camPos.copy(desired);
+    } else {
+      camPos.lerp(desired, k);
+    }
     camLook.lerp(look, k);
+    if (!indoors && cameraInsideBuilding(camPos.x, camPos.y, camPos.z)) {
+      camPos.copy(desired);
+      if (cameraInsideBuilding(camPos.x, camPos.y, camPos.z)) {
+        camPos.set(player.position.x, 10.4, player.position.z);
+      }
+    }
     camera.position.copy(camPos);
     camera.lookAt(camLook);
     if (firstPerson && playing && !shopCam && !(window.GtaCharacters && window.GtaCharacters.switching())) {
@@ -3837,7 +3853,7 @@
       }
       var camDx = camera.position.x - g.position.x;
       var camDz = camera.position.z - g.position.z;
-      if (mate.following && camDx * camDx + camDz * camDz < 3.8 * 3.8) mate.group.visible = false;
+      if (mate.following && camDx * camDx + camDz * camDz < 1.15 * 1.15) mate.group.visible = false;
       mate.cd -= dt;
       if (mate.following && !wasted && mate.cd <= 0) {
         var cop = wanted > 0 ? nearestCop(g.position, 16) : null;
@@ -4903,6 +4919,7 @@
       else if (mounted) dismount();
       player.position.set(x, world.floor.y, z);
       player.yaw = yaw || 0;
+      window.CityCollide.collide(player.position, 0.55, solidBuildings());
       jack.position.copy(player.position);
       jack.rotation.y = player.yaw;
       snapFollowers();
