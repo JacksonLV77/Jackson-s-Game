@@ -495,7 +495,10 @@
       [OX + 6.05 * CELL, OZ + 5.85 * CELL, 10.2, 9.0, 76, 0x1c3044],
       [OX + 6.85 * CELL, OZ + 6.05 * CELL, 9.4, 8.6, 88, 0x182838],
       [OX + 7.45 * CELL, OZ + 5.45 * CELL, 8.2, 7.4, 70, 0x203448],
-      [OX + 5.35 * CELL, OZ + 7.05 * CELL, 8.0, 7.2, 66, 0x1e3246]
+      [OX + 5.35 * CELL, OZ + 7.05 * CELL, 8.0, 7.2, 66, 0x1e3246],
+      [OX + 6.55 * CELL, OZ + 6.45 * CELL, 7.4, 7.0, 92, 0x152838],
+      [OX + 7.05 * CELL, OZ + 5.75 * CELL, 7.8, 7.2, 54, 0x24384c],
+      [OX + 5.65 * CELL, OZ + 6.55 * CELL, 7.2, 6.8, 80, 0x1a3044]
     ];
     for (i = 0; i < towers.length; i++) {
       var t = towers[i];

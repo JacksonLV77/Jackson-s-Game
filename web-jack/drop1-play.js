@@ -133,8 +133,8 @@
     var vx;
     var vz;
     var vlen;
-    var side = (index - (count - 1) / 2) * 3.2;
-    if (Math.abs(side) < 1.35) side = side < 0 ? -3.2 : 3.2;
+    var side = (index - (count - 1) / 2) * 3.9;
+    if (Math.abs(side) < 1.8) side = side < 0 ? -3.9 : 3.9;
     if (cam) {
       vx = px - cam.x;
       vz = pz - cam.z;
@@ -144,7 +144,7 @@
         fz = vz / vlen;
       }
     }
-    return { x: px + (-fz) * side - fx * 0.45, z: pz + fx * side - fz * 0.45 };
+    return { x: px + (-fz) * side + fx * 1.35, z: pz + fx * side + fz * 1.35 };
   }
 
   function blocksCameraLine(gx, gz, px, pz, cam) {
@@ -154,10 +154,13 @@
     var t = ((gx - cam.x) * abx + (gz - cam.z) * abz) / ab2;
     var dx;
     var dz;
-    if (t < 0.08 || t > 0.96) return false;
+    var camDx = gx - cam.x;
+    var camDz = gz - cam.z;
+    if (camDx * camDx + camDz * camDz < 2.05 * 2.05) return true;
+    if (t < 0.02 || t > 1.08) return false;
     dx = gx - (cam.x + abx * t);
     dz = gz - (cam.z + abz * t);
-    return dx * dx + dz * dz < 1.65 * 1.65;
+    return dx * dx + dz * dz < 2.15 * 2.15;
   }
 
   function seedTags() {
@@ -549,7 +552,7 @@
       var cam = window.CrimeCity.cam();
       var cdx = cam.x - h.group.position.x;
       var cdz = cam.z - h.group.position.z;
-      if (cdx * cdx + cdz * cdz < 1.15 * 1.15 || blocksCameraLine(h.group.position.x, h.group.position.z, px, pz, cam)) h.group.visible = false;
+      if (cdx * cdx + cdz * cdz < 2.05 * 2.05 || blocksCameraLine(h.group.position.x, h.group.position.z, px, pz, cam)) h.group.visible = false;
     }
     var hx = h.group.position.x;
     var hz = h.group.position.z;
@@ -707,7 +710,8 @@
         var beside = followBeside(i, homies.length, x, z, yaw || 0);
         homies[i].group.position.set(beside.x, 0.22, beside.z);
         homies[i].group.scale.setScalar(1.48);
-        homies[i].group.visible = true;
+        var cam = window.CrimeCity && window.CrimeCity.cam ? window.CrimeCity.cam() : null;
+        homies[i].group.visible = !(cam && blocksCameraLine(beside.x, beside.z, x, z, cam));
         homies[i].cd = 0;
       }
     },
@@ -753,7 +757,8 @@
         if (homies[i].legL) homies[i].legL.rotation.x = 0;
         if (homies[i].legR) homies[i].legR.rotation.x = 0;
         homies[i].group.scale.setScalar(1.48);
-        homies[i].group.visible = true;
+        var cam = window.CrimeCity && window.CrimeCity.cam ? window.CrimeCity.cam() : null;
+        homies[i].group.visible = !(homies[i].following && cam && blocksCameraLine(homies[i].group.position.x, homies[i].group.position.z, x, z, cam));
       }
     }
   };

@@ -124,46 +124,71 @@
     var darkGlass = new T.MeshPhongMaterial({ color: 0x101820, shininess: 170, specular: 0xf4fbff });
     var low = type === 'lowrider';
     var tall = type === 'truck' || type === 'van';
-    var bodyH = low ? 0.36 : (tall ? spec[1] * 0.72 : 0.26);
-    var bodyY = low ? 0.46 : (tall ? spec[3] * 0.72 : 0.4);
-    addCarPart(g, spec[0] * (low ? 0.9 : 0.94), bodyH, spec[2] * 0.92, paint, 0, bodyY, 0, true);
-    addCarPart(g, spec[0] * 0.9, low ? 0.1 : (tall ? 0.22 : 0.12), spec[2] * (low ? 0.5 : 0.28), paint, 0, bodyY + bodyH * 0.52, spec[2] * 0.28, true);
-    addCarPart(g, spec[0] * 0.88, low ? 0.14 : 0.16, spec[2] * 0.2, paint, 0, bodyY + bodyH * 0.68, -spec[2] * 0.36, true);
-    var cabinH = low ? 0.34 : (tall ? spec[1] * 0.95 : 0.46);
-    var cabinZ = low ? -0.28 : -0.12;
-    if (!low) {
+    var bodyH = low ? 0.28 : (tall ? spec[1] * 0.72 : 0.26);
+    var bodyY = low ? 0.38 : (tall ? spec[3] * 0.72 : 0.4);
+    var cabinH = low ? 0.32 : (tall ? spec[1] * 0.95 : 0.46);
+    var cabinZ = low ? -0.42 : -0.12;
+    var lampMat = new T.MeshLambertMaterial({ color: 0xfff1c2, emissive: 0xffe08a, emissiveIntensity: 0.5 });
+    var tailMat = new T.MeshLambertMaterial({ color: 0xff3344, emissive: 0xaa1122, emissiveIntensity: 0.45 });
+    if (low) {
+      var seatMat = new T.MeshLambertMaterial({ color: 0x2a1a14 });
+      addCarPart(g, spec[0] * 0.86, 0.22, spec[2] * 0.9, paint, 0, bodyY, 0, true);
+      var hood = addCarPart(g, spec[0] * 0.78, 0.08, spec[2] * 0.46, paint, 0, bodyY + 0.16, spec[2] * 0.24, true);
+      hood.rotation.x = 0.08;
+      addCarPart(g, spec[0] * 0.62, 0.07, spec[2] * 0.16, paint, 0, bodyY + 0.1, spec[2] * 0.46, true);
+      addCarPart(g, spec[0] * 0.8, 0.12, spec[2] * 0.18, paint, 0, bodyY + 0.16, -spec[2] * 0.4, true);
+      addCarPart(g, spec[0] * 0.58, 0.07, spec[2] * 0.26, seatMat, 0, bodyY + 0.16, cabinZ, false);
+      addCarPart(g, spec[0] * 0.58, 0.26, 0.07, seatMat, 0, bodyY + 0.28, cabinZ - spec[2] * 0.1, false);
+      addCarPart(g, spec[0] * 0.7, 0.12, spec[2] * 0.28, paint, 0, bodyY + 0.08, cabinZ, true);
+      var windshield = addCarPart(g, spec[0] * 0.64, 0.34, 0.04, darkGlass, 0, bodyY + 0.34, cabinZ + spec[2] * 0.14, false);
+      windshield.rotation.x = -0.52;
+      addCarPart(g, 0.06, 0.22, spec[2] * 0.26, paint, -spec[0] * 0.36, bodyY + 0.28, cabinZ, true);
+      addCarPart(g, 0.06, 0.22, spec[2] * 0.26, paint, spec[0] * 0.36, bodyY + 0.28, cabinZ, true);
+      addCarPart(g, spec[0] * 1.08, 0.09, 0.16, chrome, 0, 0.22, spec[2] * 0.5, false);
+      addCarPart(g, spec[0] * 1.08, 0.09, 0.16, chrome, 0, 0.22, -spec[2] * 0.5, false);
+      addCarPart(g, spec[0] * 0.58, 0.18, 0.07, chrome, 0, bodyY + 0.02, spec[2] * 0.51, false);
+      var bar;
+      for (bar = -2; bar <= 2; bar++) addCarPart(g, 0.035, 0.16, 0.04, chrome, bar * 0.12, bodyY + 0.02, spec[2] * 0.53, false);
+      addCarPart(g, 0.28, 0.1, 0.07, lampMat, -spec[0] * 0.3, bodyY + 0.04, spec[2] * 0.49, false);
+      addCarPart(g, 0.28, 0.1, 0.07, lampMat, spec[0] * 0.3, bodyY + 0.04, spec[2] * 0.49, false);
+      addCarPart(g, 0.3, 0.09, 0.06, tailMat, -spec[0] * 0.3, bodyY + 0.05, -spec[2] * 0.49, false);
+      addCarPart(g, 0.3, 0.09, 0.06, tailMat, spec[0] * 0.3, bodyY + 0.05, -spec[2] * 0.49, false);
+      addCarPart(g, spec[0] * 1.04, 0.06, spec[2] * 0.82, paint, 0, 0.18, 0, true);
+      addCarPart(g, 0.04, 0.04, spec[2] * 0.88, chrome, -spec[0] * 0.48, bodyY + 0.02, 0, false);
+      addCarPart(g, 0.04, 0.04, spec[2] * 0.88, chrome, spec[0] * 0.48, bodyY + 0.02, 0, false);
+      var wells = [
+        [-spec[0] * 0.5, spec[2] * 0.32],
+        [spec[0] * 0.5, spec[2] * 0.32],
+        [-spec[0] * 0.5, -spec[2] * 0.32],
+        [spec[0] * 0.5, -spec[2] * 0.32]
+      ];
+      var wi;
+      for (wi = 0; wi < wells.length; wi++) {
+        var fender = new T.Mesh(new T.CylinderGeometry(0.46, 0.46, 0.2, 14), paint);
+        fender.rotation.z = Math.PI / 2;
+        fender.position.set(wells[wi][0], 0.46, wells[wi][1]);
+        fender.userData.paint = true;
+        g.add(fender);
+      }
+    } else {
+      addCarPart(g, spec[0] * 0.94, bodyH, spec[2] * 0.92, paint, 0, bodyY, 0, true);
+      addCarPart(g, spec[0] * 0.9, tall ? 0.22 : 0.12, spec[2] * 0.28, paint, 0, bodyY + bodyH * 0.52, spec[2] * 0.28, true);
+      addCarPart(g, spec[0] * 0.88, 0.16, spec[2] * 0.2, paint, 0, bodyY + bodyH * 0.68, -spec[2] * 0.36, true);
       var cabin = addCarPart(g, spec[0] * 0.72, cabinH, spec[2] * 0.36, glassMat, 0, bodyY + bodyH * 0.5 + cabinH * 0.5, cabinZ, false);
       cabin.material = tall ? darkGlass : glassMat;
       addCarPart(g, spec[0] * 0.76, 0.05, spec[2] * 0.38, paint, 0, bodyY + bodyH * 0.5 + cabinH + 0.03, cabinZ, true);
-    } else {
-      var seatMat = new T.MeshLambertMaterial({ color: 0x2a1a14 });
-      addCarPart(g, spec[0] * 0.62, 0.08, spec[2] * 0.28, seatMat, 0, bodyY + bodyH * 0.42, cabinZ, false);
-      addCarPart(g, spec[0] * 0.62, 0.28, 0.08, seatMat, 0, bodyY + bodyH * 0.55, cabinZ - spec[2] * 0.12, false);
-      addCarPart(g, spec[0] * 0.7, 0.16, spec[2] * 0.3, paint, 0, bodyY + bodyH * 0.28, cabinZ, true);
-    }
-    var windshield = addCarPart(g, spec[0] * 0.68, cabinH * (low ? 0.95 : 0.78), 0.05, darkGlass, 0, bodyY + bodyH * 0.5 + cabinH * 0.46, cabinZ + spec[2] * 0.16, false);
-    windshield.rotation.x = low ? -0.48 : -0.18;
-    if (!low) addCarPart(g, spec[0] * 0.68, cabinH * 0.62, 0.04, darkGlass, 0, bodyY + bodyH * 0.5 + cabinH * 0.46, cabinZ - spec[2] * 0.16, false);
-    addCarPart(g, 0.07, cabinH * (low ? 0.7 : 0.92), spec[2] * (low ? 0.28 : 0.34), paint, -spec[0] * 0.38, bodyY + bodyH * 0.5 + cabinH * 0.42, low ? -0.22 : -0.1, true);
-    addCarPart(g, 0.07, cabinH * (low ? 0.7 : 0.92), spec[2] * (low ? 0.28 : 0.34), paint, spec[0] * 0.38, bodyY + bodyH * 0.5 + cabinH * 0.42, low ? -0.22 : -0.1, true);
-    addCarPart(g, spec[0] * 1.06, 0.1, 0.18, chrome, 0, 0.24, spec[2] * 0.5, false);
-    addCarPart(g, spec[0] * 1.06, 0.1, 0.18, chrome, 0, 0.24, -spec[2] * 0.5, false);
-    addCarPart(g, spec[0] * 0.4, 0.14, 0.06, chrome, 0, bodyY + 0.02, spec[2] * 0.48, false);
-    if (low) addCarPart(g, spec[0] * 0.62, 0.16, 0.08, chrome, 0, bodyY + 0.04, spec[2] * 0.5, false);
-    var lampMat = new T.MeshLambertMaterial({ color: 0xfff1c2, emissive: 0xffe08a, emissiveIntensity: 0.5 });
-    addCarPart(g, 0.24, 0.12, 0.08, lampMat, -spec[0] * 0.32, bodyY + 0.04, spec[2] * 0.48, false);
-    addCarPart(g, 0.24, 0.12, 0.08, lampMat, spec[0] * 0.32, bodyY + 0.04, spec[2] * 0.48, false);
-    var tailMat = new T.MeshLambertMaterial({ color: 0xff3344, emissive: 0xaa1122, emissiveIntensity: 0.45 });
-    addCarPart(g, 0.26, 0.1, 0.06, tailMat, -spec[0] * 0.32, bodyY + 0.04, -spec[2] * 0.48, false);
-    addCarPart(g, 0.26, 0.1, 0.06, tailMat, spec[0] * 0.32, bodyY + 0.04, -spec[2] * 0.48, false);
-    if (low) {
-      addCarPart(g, spec[0] * 1.02, 0.08, spec[2] * 0.8, paint, 0, 0.2, 0, true);
-      addCarPart(g, 0.05, 0.05, spec[2] * 0.86, chrome, -spec[0] * 0.5, bodyY, 0, false);
-      addCarPart(g, 0.05, 0.05, spec[2] * 0.86, chrome, spec[0] * 0.5, bodyY, 0, false);
-      addCarPart(g, 0.22, 0.42, 1.15, paint, -spec[0] * 0.52, 0.52, spec[2] * 0.32, true);
-      addCarPart(g, 0.22, 0.42, 1.15, paint, spec[0] * 0.52, 0.52, spec[2] * 0.32, true);
-      addCarPart(g, 0.22, 0.42, 1.15, paint, -spec[0] * 0.52, 0.52, -spec[2] * 0.32, true);
-      addCarPart(g, 0.22, 0.42, 1.15, paint, spec[0] * 0.52, 0.52, -spec[2] * 0.32, true);
+      var windshield = addCarPart(g, spec[0] * 0.68, cabinH * 0.78, 0.05, darkGlass, 0, bodyY + bodyH * 0.5 + cabinH * 0.46, cabinZ + spec[2] * 0.16, false);
+      windshield.rotation.x = -0.18;
+      addCarPart(g, spec[0] * 0.68, cabinH * 0.62, 0.04, darkGlass, 0, bodyY + bodyH * 0.5 + cabinH * 0.46, cabinZ - spec[2] * 0.16, false);
+      addCarPart(g, 0.07, cabinH * 0.92, spec[2] * 0.34, paint, -spec[0] * 0.38, bodyY + bodyH * 0.5 + cabinH * 0.42, -0.1, true);
+      addCarPart(g, 0.07, cabinH * 0.92, spec[2] * 0.34, paint, spec[0] * 0.38, bodyY + bodyH * 0.5 + cabinH * 0.42, -0.1, true);
+      addCarPart(g, spec[0] * 1.06, 0.1, 0.18, chrome, 0, 0.24, spec[2] * 0.5, false);
+      addCarPart(g, spec[0] * 1.06, 0.1, 0.18, chrome, 0, 0.24, -spec[2] * 0.5, false);
+      addCarPart(g, spec[0] * 0.4, 0.14, 0.06, chrome, 0, bodyY + 0.02, spec[2] * 0.48, false);
+      addCarPart(g, 0.24, 0.12, 0.08, lampMat, -spec[0] * 0.32, bodyY + 0.04, spec[2] * 0.48, false);
+      addCarPart(g, 0.24, 0.12, 0.08, lampMat, spec[0] * 0.32, bodyY + 0.04, spec[2] * 0.48, false);
+      addCarPart(g, 0.26, 0.1, 0.06, tailMat, -spec[0] * 0.32, bodyY + 0.04, -spec[2] * 0.48, false);
+      addCarPart(g, 0.26, 0.1, 0.06, tailMat, spec[0] * 0.32, bodyY + 0.04, -spec[2] * 0.48, false);
     }
     var wheelR = low ? 0.4 : 0.34;
     var wheelGeo = new T.CylinderGeometry(wheelR, wheelR, low ? 0.26 : 0.22, 16);

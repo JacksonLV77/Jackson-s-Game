@@ -1930,11 +1930,11 @@
 
   function followBeside(index, count, px, pz, yaw) {
     var ax = viewAxes(px, pz, yaw);
-    var side = (index - (count - 1) / 2) * 3.15;
-    if (Math.abs(side) < 1.35) side = side < 0 ? -3.15 : 3.15;
+    var side = (index - (count - 1) / 2) * 3.9;
+    if (Math.abs(side) < 1.8) side = side < 0 ? -3.9 : 3.9;
     return {
-      x: px + ax.sx * side - ax.fx * 0.45,
-      z: pz + ax.sz * side - ax.fz * 0.45
+      x: px + ax.sx * side + ax.fx * 1.35,
+      z: pz + ax.sz * side + ax.fz * 1.35
     };
   }
 
@@ -1949,10 +1949,13 @@
     var t = ((gx - ax) * abx + (gz - az) * abz) / ab2;
     var dx;
     var dz;
-    if (t < 0.08 || t > 0.96) return false;
+    var camDx = gx - ax;
+    var camDz = gz - az;
+    if (camDx * camDx + camDz * camDz < 2.05 * 2.05) return true;
+    if (t < 0.02 || t > 1.08) return false;
     dx = gx - (ax + abx * t);
     dz = gz - (az + abz * t);
-    return dx * dx + dz * dz < 1.65 * 1.65;
+    return dx * dx + dz * dz < 2.15 * 2.15;
   }
 
   function snapFollowers() {
@@ -1969,6 +1972,9 @@
       crew[i].group.position.set(slot.x, 0.22, slot.z);
       crew[i].group.scale.setScalar(1.48);
       crew[i].group.visible = !blocksCameraLine(slot.x, slot.z);
+      var camDx = camera.position.x - slot.x;
+      var camDz = camera.position.z - slot.z;
+      if (camDx * camDx + camDz * camDz < 2.05 * 2.05) crew[i].group.visible = false;
     }
     if (window.Drop1Play && window.Drop1Play.followSnap) window.Drop1Play.followSnap(player.position.x, player.position.z, player.yaw);
   }
@@ -1986,7 +1992,7 @@
       if (crew[i].legL) crew[i].legL.rotation.x = 0;
       if (crew[i].legR) crew[i].legR.rotation.x = 0;
       crew[i].group.scale.setScalar(1.48);
-      crew[i].group.visible = true;
+      crew[i].group.visible = !blocksCameraLine(slot.x, slot.z);
     }
   }
 
@@ -3470,6 +3476,9 @@
         findClearCamera(eye, camPos);
       }
     }
+    if (!indoors && cameraInsideBuilding(camPos.x, camPos.y, camPos.z)) {
+      findClearCamera(eye, camPos);
+    }
     camera.position.copy(camPos);
     camera.lookAt(camLook);
     if (firstPerson && playing && !shopCam && !(window.GtaCharacters && window.GtaCharacters.switching())) {
@@ -4037,7 +4046,8 @@
       }
       var camDx = camera.position.x - g.position.x;
       var camDz = camera.position.z - g.position.z;
-      if (mate.following && (camDx * camDx + camDz * camDz < 1.15 * 1.15 || blocksCameraLine(g.position.x, g.position.z))) mate.group.visible = false;
+      if (mate.following && (camDx * camDx + camDz * camDz < 2.05 * 2.05 || blocksCameraLine(g.position.x, g.position.z))) mate.group.visible = false;
+      else if (mate.following) mate.group.visible = true;
       mate.cd -= dt;
       if (mate.following && !wasted && mate.cd <= 0) {
         var cop = wanted > 0 ? nearestCop(g.position, 16) : null;
