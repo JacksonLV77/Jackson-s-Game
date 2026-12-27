@@ -342,6 +342,12 @@
     note: 'Tap Left Ctrl. On a pad, tap A / Cross. Holding that button is duck.'
   }));
 
+  put(inCar, act('nitro', 'Nitro', 'hold', 'gta-nitro', {
+    keyboard: keys(['ShiftLeft', 'ShiftRight']),
+    pad: padButtons([11], false),
+    note: 'Hold Shift, R3, or the NITRO touch button.'
+  }));
+
   put(inCar, act('enterExit', 'Exit vehicle', 'press', 'gta-exit', {
     keyboard: keys(['KeyF']),
     pad: padButtons([3], false)

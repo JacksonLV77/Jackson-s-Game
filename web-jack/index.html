@@ -453,10 +453,121 @@
   }
   #playBtn { background: #f3d36b; color: #1c2430; }
   #newGameBtn { background: #1c2430; color: #f4f1ea; }
-  #gfxPick, #todChip {
+  #startCard label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 8px 0 2px;
+    font: 800 0.95rem "Trebuchet MS", "Segoe UI", sans-serif;
+    color: #f4f1ea;
+  }
+  #gfxPick {
+    appearance: none;
+    min-height: 44px;
+    min-width: 148px;
+    margin: 0;
+    padding: 6px 14px;
+    border: 3px solid #f3d36b;
+    border-radius: 10px;
+    background: #1c2430;
+    color: #f3d36b;
+    font: 800 0.95rem "Trebuchet MS", "Segoe UI", sans-serif;
+    cursor: pointer;
+  }
+  #todChip {
     margin: 6px 4px 0;
     font: 800 0.85rem "Trebuchet MS", "Segoe UI", sans-serif;
   }
+  #nitroChip {
+    position: absolute;
+    right: 18px;
+    bottom: 128px;
+    width: 132px;
+    z-index: 6;
+    background: rgba(18, 24, 32, 0.9);
+    border: 3px solid #ff8a3a;
+    border-radius: 10px;
+    padding: 6px 8px 8px;
+    font-weight: 900;
+    color: #ffb15a;
+    text-align: center;
+  }
+  #nitroChip[hidden] { display: none !important; }
+  #nitroTrack {
+    margin-top: 4px;
+    height: 10px;
+    border-radius: 999px;
+    background: #2a3340;
+    border: 2px solid #d7deea;
+    overflow: hidden;
+  }
+  #nitroFill { height: 100%; width: 100%; background: #ff8a3a; }
+  #jobBanner {
+    position: absolute;
+    left: 50%;
+    top: 28%;
+    transform: translateX(-50%);
+    z-index: 22;
+    min-width: min(420px, 86vw);
+    padding: 14px 22px;
+    background: rgba(18, 24, 32, 0.94);
+    border: 4px solid #3ddc6a;
+    border-radius: 14px;
+    color: #f4f1ea;
+    text-align: center;
+    font-weight: 900;
+  }
+  #jobBanner[hidden] { display: none !important; }
+  #jobBanner strong {
+    display: block;
+    color: #3ddc6a;
+    font-size: clamp(1.4rem, 4vw, 2.1rem);
+    letter-spacing: 0.08em;
+  }
+  #shopPick {
+    background: rgba(12, 16, 22, 0.42);
+    align-items: center;
+    padding: 16px;
+  }
+  #shopPick .pause-card {
+    width: min(520px, 100%);
+    max-height: min(92vh, 100%);
+    overflow: auto;
+  }
+  #shopPick h2 { font-size: clamp(1.6rem, 5vw, 2.4rem); }
+  #shopPickNote { color: #d7deea; font-weight: 700; }
+  #shopPreview {
+    display: block;
+    width: 148px;
+    height: 188px;
+    margin: 8px auto 12px;
+    background: #1c2430;
+    border: 3px solid #f3d36b;
+    border-radius: 12px;
+  }
+  #shopPickActions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  #shopPickActions button, #shopPickClose {
+    appearance: none;
+    min-height: 52px;
+    padding: 10px 12px;
+    border: 3px solid #f3d36b;
+    border-radius: 12px;
+    background: #1c2430;
+    color: #f4f1ea;
+    font: 800 1.05rem "Trebuchet MS", "Segoe UI", sans-serif;
+    cursor: pointer;
+  }
+  #shopPickActions button.on, #shopPickActions button:focus {
+    background: #f3d36b;
+    color: #1c2430;
+    outline: none;
+  }
+  #shopPickClose { margin-top: 12px; min-width: 140px; }
   body:not(.playing) #touchUi,
   body:not(.playing) #hud,
   body:not(.playing) #gtaAbility,
@@ -484,10 +595,10 @@
     inset: 0;
     z-index: 48;
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: center;
-    padding: 0 12px 16px;
-    background: rgba(12, 16, 22, 0.08);
+    padding: 16px;
+    background: rgba(12, 16, 22, 0.42);
     pointer-events: auto;
   }
   #shopPick[hidden] { display: none !important; }
@@ -1005,6 +1116,8 @@
   <div id="helpbar">WASD move · Shift sprint · Space jump · Ctrl crouch · Q cover · Right mouse aims, left fires · Hold Tab weapons · F vehicle · E use · Esc pause</div>
   <div id="minimapWrap" hidden><canvas id="minimap" width="256" height="256"></canvas></div>
   <div id="speedo" hidden><div id="speedNum">0</div><div id="speedUnit">MPH</div></div>
+  <div id="nitroChip" hidden>NITRO<div id="nitroTrack"><div id="nitroFill"></div></div></div>
+  <div id="jobBanner" hidden><strong>JOB COMPLETE</strong><span id="jobBannerText"></span></div>
 </div>
 <div id="touchUi">
   <div id="lookCatcher" data-zone="look"></div>
@@ -1058,11 +1171,11 @@
     <div id="touchHelp">
       <div>Left stick walks or drives. Right side looks.</div>
       <div>On foot: JUMP, USE, RIDE, AIM, FIRE. MORE shows the rest.</div>
-      <div>On a bike or in a car: GAS, BRAKE, LEFT, RIGHT, EXIT. JUMP hops the BMX.</div>
+      <div>On a bike or in a car: GAS, BRAKE, LEFT, RIGHT, EXIT, NITRO. JUMP hops the BMX.</div>
       <div>Pause opens the map. Ride out starts on Grove Street.</div>
     </div>
     <div id="controlsHelp">
-      <div>W A S D — move. Hold Shift to sprint, tap it to jog</div>
+      <div>W A S D — move. Hold Shift to sprint on foot, or nitro in a car</div>
       <div>Mouse — look. Right mouse aims, left fires</div>
       <div>Space — jump or climb. Ctrl — crouch. Q — cover</div>
       <div>R — reload. G — grenade. H — flashlight</div>
@@ -1122,7 +1235,8 @@
   <div class="pause-card">
     <h2 id="shopPickTitle">Shop</h2>
     <p id="shopPickNote"></p>
-    <div class="pause-actions" id="shopPickActions"></div>
+    <canvas id="shopPreview" width="148" height="188" aria-label="JJ preview"></canvas>
+    <div id="shopPickActions"></div>
     <button type="button" id="shopPickClose">Close</button>
   </div>
 </div>
@@ -1289,6 +1403,7 @@
   var steerSm = 0;
   var bikeLean = 0;
   var rideSpeed = 0;
+  var rideLat = 0;
   var wheelSpin = 0;
   var playing = false;
   var paused = false;
@@ -1391,9 +1506,16 @@
   window.addEventListener('keydown', function (e) {
     if (e.code === 'Escape') {
       if (makerOpen) return;
+      if (shopPickOpen()) { closeShopPick(); return; }
       if (window.StoreWorld && window.StoreWorld.menuOpen()) { window.StoreWorld.close(); return; }
       if (mapOpen) { closeCityMap(); return; }
       if (playing) setPaused(!paused);
+      return;
+    }
+    if (shopPickOpen()) {
+      if (e.code === 'ArrowRight' || e.code === 'ArrowDown' || e.code === 'KeyD' || e.code === 'KeyS') { e.preventDefault(); moveShopSel(1); return; }
+      if (e.code === 'ArrowLeft' || e.code === 'ArrowUp' || e.code === 'KeyA' || e.code === 'KeyW') { e.preventDefault(); moveShopSel(-1); return; }
+      if (e.code === 'Enter' || e.code === 'KeyE' || e.code === 'Space') { e.preventDefault(); confirmShopSel(); return; }
       return;
     }
     if (e.code === 'Tab' || e.code === 'AltLeft' || e.code === 'AltRight') e.preventDefault();
@@ -1847,13 +1969,23 @@
     } catch (err) {}
   }
 
+  function showJobBanner(text) {
+    var banner = document.getElementById('jobBanner');
+    var line = document.getElementById('jobBannerText');
+    if (!banner || !line) return;
+    line.textContent = text;
+    banner.hidden = false;
+    clearTimeout(showJobBanner.tid);
+    showJobBanner.tid = setTimeout(function () { banner.hidden = true; }, 4200);
+  }
   function popup(text, color) {
     var el = document.createElement('div');
-    el.className = /clean|turf|Grove Street owns/i.test(text) ? 'pop pop-win' : 'pop';
+    el.className = /clean|turf|Grove Street owns|job complete/i.test(text) ? 'pop pop-win' : 'pop';
     el.textContent = text;
     if (color) el.style.color = color;
     document.body.appendChild(el);
-    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, /clean|turf|Grove Street owns/i.test(text) ? 4200 : 2200);
+    if (/clean|Grove Street owns|job complete/i.test(text)) showJobBanner(text);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, /clean|turf|Grove Street owns|job complete/i.test(text) ? 4200 : 2200);
   }
 
   function lifeApi() {
@@ -1888,6 +2020,7 @@
     window.CityLife.occupy(car, true);
     if (window.CityLife.copsNear(player.position, copPool.concat(cruiserPool))) addWanted(1);
     rideSpeed = 0;
+    rideLat = 0;
     steerSm = 0;
     player.position.set(car.group.position.x, world.floor.y, car.group.position.z);
     player.yaw = car.group.rotation.y;
@@ -1976,10 +2109,7 @@
       slot = followBeside(i, crew.length, player.position.x, player.position.z, player.yaw);
       crew[i].group.position.set(slot.x, 0.22, slot.z);
       crew[i].group.scale.setScalar(1.48);
-      crew[i].group.visible = !blocksCameraLine(slot.x, slot.z);
-      var camDx = camera.position.x - slot.x;
-      var camDz = camera.position.z - slot.z;
-      if (camDx * camDx + camDz * camDz < 2.05 * 2.05) crew[i].group.visible = false;
+      crew[i].group.visible = true;
     }
     if (window.Drop1Play && window.Drop1Play.followSnap) window.Drop1Play.followSnap(player.position.x, player.position.z, player.yaw);
   }
@@ -1997,7 +2127,7 @@
       if (crew[i].legL) crew[i].legL.rotation.x = 0;
       if (crew[i].legR) crew[i].legR.rotation.x = 0;
       crew[i].group.scale.setScalar(1.48);
-      crew[i].group.visible = !blocksCameraLine(slot.x, slot.z);
+      crew[i].group.visible = true;
     }
   }
 
@@ -2014,6 +2144,7 @@
     player.position.set(car.group.position.x + sideX, world.floor.y, car.group.position.z + sideZ);
     player.velocity.set(0, 0, 0);
     rideSpeed = 0;
+    rideLat = 0;
     jack.position.copy(player.position);
     jack.rotation.set(0, player.yaw, 0);
     jack.scale.setScalar(1.48);
@@ -2036,6 +2167,7 @@
     }
     mounted = true;
     rideSpeed = 0;
+    rideLat = 0;
     steerSm = 0;
     bikeLean = 0;
     player.position.copy(world.bike.position);
@@ -2059,6 +2191,7 @@
     player.velocity.set(0, 0, 0);
     player.grounded = true;
     rideSpeed = 0;
+    rideLat = 0;
     jack.position.copy(player.position);
     jack.rotation.set(0, player.yaw, 0);
     jack.scale.setScalar(1.48);
@@ -2316,10 +2449,12 @@
   function shopCamPose(shop, pos, lookAt) {
     var face = shop.face || 1;
     var room = shop.room;
-    var camX = shop.clerk.x;
-    var camZ = face > 0 ? room.maxZ + 6.3 : room.minZ - 6.3;
-    pos.set(camX, 2.82, camZ);
-    lookAt.set(shop.clerk.x, 1.52, shop.clerk.z);
+    var doorZ = face > 0 ? room.maxZ - 0.85 : room.minZ + 0.85;
+    var camX = shop.clerk.x + 1.15;
+    if (camX > room.maxX - 0.55) camX = room.maxX - 0.55;
+    if (camX < room.minX + 0.55) camX = room.minX + 0.55;
+    pos.set(camX, Math.min((room.ceilingY || 3.2) - 0.35, 2.18), doorZ);
+    lookAt.set(shop.clerk.x, 1.42, shop.clerk.z);
   }
 
   function robberyNow() {
@@ -2922,6 +3057,12 @@
     if (streetEl) streetEl.textContent = placeLabel();
     if (speedoEl) speedoEl.hidden = !activeCar;
     if (speedNumEl) speedNumEl.textContent = String(Math.round(Math.abs(rideSpeed) * 2.15));
+    var nitroChip = document.getElementById('nitroChip');
+    var nitroFill = document.getElementById('nitroFill');
+    if (nitroChip) nitroChip.hidden = !activeCar;
+    if (nitroFill && window.Drop1Play && window.Drop1Play.nitroLevel) {
+      nitroFill.style.width = Math.round(window.Drop1Play.nitroLevel()) + '%';
+    }
   }
 
   function mapFocus() {
@@ -3113,31 +3254,121 @@
     popup('New outfit', '#f3d36b');
     window.CityLife.noteOutfit(fitI);
   }
+  var shopChoices = [];
+  var shopSel = 0;
+  var shopPadLock = 0;
+  var FIT_NAMES = ['Blood red', 'Harbor blue', 'White tank', 'Grove green', 'Gold chain', 'Violet night'];
+  function shopPickOpen() {
+    var el = document.getElementById('shopPick');
+    return !!(el && !el.hidden);
+  }
   function closeShopPick() {
     var el = document.getElementById('shopPick');
     if (el) el.hidden = true;
+    shopChoices = [];
+  }
+  function paintShopPreview(hex, hairScale) {
+    var canvas = document.getElementById('shopPreview');
+    if (!canvas) return;
+    var g = canvas.getContext('2d');
+    var shirt = '#' + ('000000' + (hex >>> 0).toString(16)).slice(-6);
+    var hairH = 18 * (hairScale || 0.55);
+    g.clearRect(0, 0, 148, 188);
+    g.fillStyle = '#1c2430';
+    g.fillRect(0, 0, 148, 188);
+    g.fillStyle = '#5a3828';
+    g.beginPath();
+    g.arc(74, 52, 22, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#140e0c';
+    g.beginPath();
+    g.ellipse(74, 40, 24, hairH, 0, Math.PI, 0);
+    g.fill();
+    g.fillStyle = shirt;
+    g.fillRect(46, 78, 56, 52);
+    g.fillStyle = '#1a3c86';
+    g.fillRect(50, 128, 20, 42);
+    g.fillRect(78, 128, 20, 42);
+    g.fillStyle = '#5a3828';
+    g.fillRect(28, 82, 16, 40);
+    g.fillRect(104, 82, 16, 40);
+    g.fillStyle = '#f4f1ea';
+    g.font = '800 13px Trebuchet MS, sans-serif';
+    g.textAlign = 'center';
+    g.fillText('JJ', 74, 182);
+  }
+  function markShopSel() {
+    var actions = document.getElementById('shopPickActions');
+    if (!actions) return;
+    var buttons = actions.querySelectorAll('button');
+    var i;
+    for (i = 0; i < buttons.length; i++) buttons[i].classList.toggle('on', i === shopSel);
+    if (buttons[shopSel]) buttons[shopSel].focus();
+    var choice = shopChoices[shopSel];
+    if (choice) paintShopPreview(choice.hex != null ? choice.hex : FIT_COLORS[Math.max(0, fitI - 1) % FIT_COLORS.length], choice.hair != null ? choice.hair : HAIR_STYLES[hairI].sy);
+  }
+  function moveShopSel(dir) {
+    if (!shopChoices.length) return;
+    shopSel = (shopSel + dir + shopChoices.length) % shopChoices.length;
+    markShopSel();
+  }
+  function confirmShopSel() {
+    var choice = shopChoices[shopSel];
+    if (!choice) return;
+    choice.pick();
+    closeShopPick();
   }
   function openShopPick(title, note, choices) {
     var root = document.getElementById('shopPick');
     var actions = document.getElementById('shopPickActions');
     if (!root || !actions) return;
+    shopChoices = choices || [];
+    shopSel = 0;
     document.getElementById('shopPickTitle').textContent = title;
     document.getElementById('shopPickNote').textContent = note;
     actions.innerHTML = '';
     var i;
-    for (i = 0; i < choices.length; i++) {
-      (function (choice) {
+    for (i = 0; i < shopChoices.length; i++) {
+      (function (choice, idx) {
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.textContent = choice.label;
         btn.addEventListener('click', function () {
-          choice.pick();
-          closeShopPick();
+          shopSel = idx;
+          confirmShopSel();
+        });
+        btn.addEventListener('focus', function () {
+          shopSel = idx;
+          markShopSel();
         });
         actions.appendChild(btn);
-      })(choices[i]);
+      })(shopChoices[i], i);
     }
     root.hidden = false;
+    markShopSel();
+  }
+  function stepShopPad() {
+    if (!shopPickOpen()) return;
+    var pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    var pad = pads && pads[0];
+    if (!pad) return;
+    var now = Date.now();
+    if (now - shopPadLock < 180) return;
+    var ax = pad.axes && pad.axes[0] || 0;
+    var ay = pad.axes && pad.axes[1] || 0;
+    if (pad.buttons[15] && pad.buttons[15].pressed || ax > 0.55 || pad.buttons[13] && pad.buttons[13].pressed || ay > 0.55) {
+      shopPadLock = now;
+      moveShopSel(1);
+    } else if (pad.buttons[14] && pad.buttons[14].pressed || ax < -0.55 || pad.buttons[12] && pad.buttons[12].pressed || ay < -0.55) {
+      shopPadLock = now;
+      moveShopSel(-1);
+    } else if (pad.buttons[0] && pad.buttons[0].pressed) {
+      shopPadLock = now;
+      confirmShopSel();
+    } else if (pad.buttons[1] && pad.buttons[1].pressed) {
+      shopPadLock = now;
+      closeShopPick();
+    }
   }
 
   function useStation(st) {
@@ -3171,9 +3402,11 @@
     } else if (kind === 'bank') {
       popup('The vault is on a timer', '#f3d36b');
     } else if (kind === 'barber') {
-      openShopPick('Barber — $20', 'Pick a cut. It stays after you sleep.', HAIR_STYLES.map(function (style, idx) {
+      openShopPick('Barber — $20', 'Arrows or the stick move. Enter or A buys the cut.', HAIR_STYLES.map(function (style, idx) {
         return {
           label: style.name,
+          hair: style.sy,
+          hex: FIT_COLORS[Math.max(0, fitI - 1) % FIT_COLORS.length],
           pick: function () {
             if (!window.CityLife.trySpend(20)) { popup('Cut costs $20', '#ff6644'); return; }
             applyHair(idx);
@@ -3183,15 +3416,17 @@
         };
       }));
     } else if (kind === 'clothes') {
-      openShopPick('Clothes — $75', 'Pick an outfit.', FIT_COLORS.map(function (hex, idx) {
+      openShopPick('Clothes — $75', 'Arrows or the stick move. Enter or A buys the outfit.', FIT_COLORS.map(function (hex, idx) {
         return {
-          label: 'Outfit ' + (idx + 1),
+          label: FIT_NAMES[idx] || ('Look ' + (idx + 1)),
+          hex: hex,
+          hair: HAIR_STYLES[hairI].sy,
           pick: function () {
             if (!window.CityLife.trySpend(75)) { popup('Clothes cost $75', '#ff6644'); return; }
             fitI = idx + 1;
             applyOutfit(hex);
             window.CityLife.noteOutfit(fitI);
-            popup('New outfit', '#f3d36b');
+            popup(FIT_NAMES[idx] || 'New outfit', '#f3d36b');
           }
         };
       }));
@@ -3763,6 +3998,7 @@
       document.body.classList.add('wasted-now');
       var overlay = document.getElementById('wastedOverlay');
       if (overlay) overlay.hidden = false;
+      if (window.Drop1Play && window.Drop1Play.endWar) window.Drop1Play.endWar(lifeApi(), 'Turf war ended');
     }
   }
   function chase(unit, speed, dt, radius) {
@@ -3873,11 +4109,21 @@
     if (window.Drop1Play && window.Drop1Play.hurtWar) {
       var wi;
       var wf = window.Drop1Play.warFoes();
+      var bestWar = null;
+      var bestWarD = 1e9;
       for (wi = 0; wi < wf.length; wi++) {
-        if (alongSide(wf[wi].x, wf[wi].z)) {
-          window.Drop1Play.hurtWar(wf[wi].x, wf[wi].z, dmg);
-          hit = true;
+        if (!alongSide(wf[wi].x, wf[wi].z)) continue;
+        var wdx = wf[wi].x - ox;
+        var wdz = wf[wi].z - oz;
+        var wd = wdx * wdx + wdz * wdz;
+        if (wd < bestWarD) {
+          bestWarD = wd;
+          bestWar = wf[wi];
         }
+      }
+      if (bestWar) {
+        window.Drop1Play.hurtWar(bestWar.x, bestWar.z, dmg);
+        hit = true;
       }
     }
     var carsNear = window.CityLife.carList ? window.CityLife.carList() : [];
@@ -3906,6 +4152,7 @@
     mounted = false;
     activeCar = null;
     rideSpeed = 0;
+    rideLat = 0;
     player.position.set(spawn.x, spawn.y, spawn.z);
     player.velocity.set(0, 0, 0);
     player.yaw = spawn.yaw;
@@ -3929,6 +4176,7 @@
   document.getElementById('newGameYes').addEventListener('click', function () {
     document.getElementById('newGameAsk').hidden = true;
     window.CityLife.reset();
+    if (window.Drop1Play && window.Drop1Play.reset) window.Drop1Play.reset();
     try { localStorage.removeItem('crimeCityDrop1'); } catch (err) {}
     playing = false;
     document.body.classList.remove('playing');
@@ -3975,7 +4223,17 @@
           var wp = g.getWorldPosition(stepCrew._p || (stepCrew._p = new T.Vector3()));
           if (!foeRide && window.Drop1Play && window.Drop1Play.warFoes) {
             var warRide = window.Drop1Play.warFoes();
-            if (warRide.length) foeRide = { x: warRide[0].x, z: warRide[0].z, war: true };
+            var wr;
+            var bestRide = 18 * 18;
+            for (wr = 0; wr < warRide.length; wr++) {
+              var wrx = warRide[wr].x - wp.x;
+              var wrz = warRide[wr].z - wp.z;
+              var wrd = wrx * wrx + wrz * wrz;
+              if (wrd < bestRide) {
+                bestRide = wrd;
+                foeRide = { x: warRide[wr].x, z: warRide[wr].z, war: true };
+              }
+            }
           }
           if (foeRide) {
             mate.cd = 0.7;
@@ -4010,12 +4268,27 @@
         tx = slot.x;
         tz = slot.z;
         face = player.yaw;
+        if (blocksCameraLine(tx, tz) || blocksCameraLine(g.position.x, g.position.z)) {
+          var ax = player.position.x - camera.position.x;
+          var az = player.position.z - camera.position.z;
+          var al = Math.sqrt(ax * ax + az * az) || 1;
+          var leftX = tx + (-az / al) * 3.8;
+          var leftZ = tz + (ax / al) * 3.8;
+          var rightX = tx - (-az / al) * 3.8;
+          var rightZ = tz - (ax / al) * 3.8;
+          var dl = (leftX - g.position.x) * (leftX - g.position.x) + (leftZ - g.position.z) * (leftZ - g.position.z);
+          var dr = (rightX - g.position.x) * (rightX - g.position.x) + (rightZ - g.position.z) * (rightZ - g.position.z);
+          if (dl <= dr) { tx = leftX; tz = leftZ; }
+          else { tx = rightX; tz = rightZ; }
+        }
       }
       var dx = tx - g.position.x;
       var dz = tz - g.position.z;
       var len = Math.sqrt(dx * dx + dz * dz) || 0;
-      if (mate.following && (len > 24 || blocksCameraLine(g.position.x, g.position.z))) {
+      if (mate.following && len > 28) {
         g.position.set(tx, 0.22, tz);
+        window.CityCollide.collide(g.position, 0.4, solidBuildings());
+        g.position.y = 0.22;
         dx = 0;
         dz = 0;
         len = 0;
@@ -4051,10 +4324,7 @@
         var cdz = camera.position.z - g.position.z;
         mate.tag.visible = playing && !mate.following && (pdx * pdx + pdz * pdz) < 64 && (cdx * cdx + cdz * cdz) > 9;
       }
-      var camDx = camera.position.x - g.position.x;
-      var camDz = camera.position.z - g.position.z;
-      if (mate.following && (camDx * camDx + camDz * camDz < 2.05 * 2.05 || blocksCameraLine(g.position.x, g.position.z))) mate.group.visible = false;
-      else if (mate.following) mate.group.visible = true;
+      mate.group.visible = true;
       mate.cd -= dt;
       if (mate.following && !wasted && mate.cd <= 0) {
         var cop = wanted > 0 ? nearestCop(g.position, 16) : null;
@@ -4231,6 +4501,7 @@
       horn: false,
       duck: false,
       handbrake: false,
+      nitro: false,
       hop: false,
       use: false,
       pause: !!snap.edge[9],
@@ -4282,6 +4553,7 @@
       out.duck = codeDown(car('duck'), bag) || touchOn(car('duck'), heldTouch) || padA.held;
       out.hop = holdTrack('hopKey', codeDown(car('lowriderHop'), bag), dt).tap || touchOn(car('lowriderHop'), edgeTouch) || padA.tap;
       out.handbrake = codeDown(car('handbrake'), bag) || !!(snap.now[5] && !snap.now[4]) || touchOn(car('handbrake'), heldTouch);
+      out.nitro = codeDown(car('nitro'), bag) || !!snap.now[11] || touchOn(car('nitro'), heldTouch);
       out.horn = codeDown(car('horn'), bag) || !!snap.now[10] || touchOn(car('horn'), heldTouch);
       out.radioWheel = codeDown(car('radioWheel'), bag) || !!snap.now[14] || touchOn(car('radioWheel'), heldTouch);
       out.aim = !!(mouseBag.aim || snap.now[4] || touchOn(car('aim'), heldTouch));
@@ -4307,7 +4579,7 @@
       camera: 'VIEW', aim: 'AIM', fire: 'FIRE', reload: 'RELOAD',
       weaponWheel: 'GUNS', weaponNext: 'NEXT', weaponPrev: 'PREV', grenade: 'NADE',
       flashlight: 'LIGHT', enterExit: 'RIDE', throttle: 'GAS', brake: 'BRAKE',
-      handbrake: 'HOLD', duck: 'DUCK', horn: 'HORN', radioWheel: 'RADIO', lowriderHop: 'HOP'
+      handbrake: 'HOLD', duck: 'DUCK', horn: 'HORN', radioWheel: 'RADIO', lowriderHop: 'HOP', nitro: 'NITRO'
     };
     function add(list, cls, context) {
       var i;
@@ -4328,7 +4600,7 @@
         if (item.id === 'gta-exit') label = 'EXIT';
         btn.textContent = label;
         var keep = {
-          jump: 1, enterExit: 1, aim: 1, fire: 1, throttle: 1, brake: 1, lowriderHop: 1
+          jump: 1, enterExit: 1, aim: 1, fire: 1, throttle: 1, brake: 1, lowriderHop: 1, nitro: 1
         };
         if (!keep[item.action] && item.id !== 'gta-exit' && item.id !== 'gta-use') btn.classList.add('extra-touch');
         box.appendChild(btn);
@@ -4554,6 +4826,7 @@
     player.yaw = spot.yaw || player.yaw;
     player.velocity.set(0, 0, 0);
     rideSpeed = 0;
+    rideLat = 0;
     jack.position.copy(player.position);
     jack.rotation.set(0, player.yaw, 0);
     tintHero(id);
@@ -4642,7 +4915,7 @@
     }
     if (act.enter) enterExit();
     if (act.jump && mounted && !activeCar && window.Drop1Play) window.Drop1Play.bunnyHop();
-    if (act.sprint && activeCar && window.Drop1Play) window.Drop1Play.fireNitro();
+    if (window.Drop1Play && window.Drop1Play.holdNitro) window.Drop1Play.holdNitro(!!(activeCar && act.nitro));
     if (act.cover && !mounted) {
       if (coverPose) { coverPose = null; coverLook = 0; }
       else {
@@ -4726,18 +4999,35 @@
       var accel = 0;
       var boost = activeCar ? 1 : ((world.bike.userData && world.bike.userData.turbo) || 1);
       var TOP = (activeCar ? window.CityLife.topSpeed(activeCar) : 28) * boost;
-      if (window.Drop1Play && window.Drop1Play.nitroOn()) TOP *= 1.35;
+      var nitroNow = !!(activeCar && window.Drop1Play && window.Drop1Play.nitroOn());
+      if (nitroNow) TOP *= 1.28;
       if (throttle > 0.12) accel = 17 * boost * throttle * (1 - Math.max(0, rideSpeed) / (TOP * 1.2));
       else if (throttle < -0.12) accel = -62;
       else accel = rideSpeed > 0 ? -(6.2 + rideSpeed * 0.2) : (rideSpeed < 0 ? 6.2 : 0);
+      if (nitroNow) accel += 26;
       rideSpeed += accel * dt;
-      if (act.handbrake) rideSpeed -= rideSpeed * Math.min(1, dt * 4.5);
+      if (act.handbrake) rideSpeed -= rideSpeed * Math.min(1, dt * 2.4);
       if (rideSpeed > TOP) rideSpeed = TOP;
       if (rideSpeed < -9) rideSpeed = -9;
       fx = Math.sin(player.yaw);
       fz = Math.cos(player.yaw);
-      player.velocity.x = fx * rideSpeed;
-      player.velocity.z = fz * rideSpeed;
+      var rx = Math.cos(player.yaw);
+      var rz = -Math.sin(player.yaw);
+      if (activeCar) {
+        var grip = act.handbrake ? 1.35 : 9.2;
+        if (act.handbrake && Math.abs(steerSm) > 0.08 && Math.abs(rideSpeed) > 6) {
+          rideLat += steerSm * rideSpeed * 1.55 * dt;
+        }
+        rideLat += (0 - rideLat) * Math.min(1, grip * dt);
+        if (rideLat > 16) rideLat = 16;
+        if (rideLat < -16) rideLat = -16;
+        player.velocity.x = fx * rideSpeed + rx * rideLat;
+        player.velocity.z = fz * rideSpeed + rz * rideLat;
+      } else {
+        rideLat = 0;
+        player.velocity.x = fx * rideSpeed;
+        player.velocity.z = fz * rideSpeed;
+      }
       player.velocity.y = 0;
       var expectX = player.position.x + player.velocity.x * dt;
       var expectZ = player.position.z + player.velocity.z * dt;
@@ -4746,7 +5036,10 @@
       player.position.y = world.floor.y;
       window.CityCollide.collide(player.position, activeCar ? 1.25 : 1.05, solidBuildings());
       var slammed = Math.abs(player.position.x - expectX) + Math.abs(player.position.z - expectZ) > 0.12;
-      if (slammed) rideSpeed *= 0.4;
+      if (slammed) {
+        rideSpeed *= 0.4;
+        rideLat *= 0.3;
+      }
       if (slammed && activeCar) carHit = true;
       player.grounded = true;
       var rig = activeCar ? activeCar.group : world.bike;
@@ -5111,7 +5404,8 @@
   }
   window.CrimeCity = {
     state: function () { return window.CityLife.state(); },
-    player: function () { return { x: player.position.x, y: player.position.y, z: player.position.z, yaw: player.yaw, hp: playerHp, mounted: mounted, car: !!activeCar, gun: equipped, speed: rideSpeed }; },
+    player: function () { return { x: player.position.x, y: player.position.y, z: player.position.z, yaw: player.yaw, hp: playerHp, mounted: mounted, car: !!activeCar, gun: equipped, speed: rideSpeed, vx: player.velocity.x, vz: player.velocity.z }; },
+    car: function () { return activeCar; },
     pose: function () { return { crouch: !!crouchOn, cover: !!coverPose, flash: !!(flash && flash.on), sprint: !!sprinting, wheel: !!(window.GtaHud && window.GtaHud.wheelOpen && window.GtaHud.wheelOpen()), camY: camera.position.y, hair: hairI, outfit: fitI, radio: window.CityLife.radioName ? window.CityLife.radioName() : '' }; },
     cam: function () { return { x: camera.position.x, y: camera.position.y, z: camera.position.z }; },
     warp: function (x, z, yaw) {
@@ -5246,6 +5540,7 @@
     document.body.classList.toggle('wasted-now', !!wasted);
     window.__crimeDriving = !!(mounted && activeCar);
     if (window.Drop1Look) window.Drop1Look.step(Math.min(dt, 0.05), player.position);
+    stepShopPad();
     if (window.Drop1Play && playing && !paused) {
       window.Drop1Play.step(Math.min(dt, 0.05), {
         x: player.position.x,
@@ -5255,7 +5550,8 @@
         fire: !!(lastAct && lastAct.fire),
         shot: addShot,
         hurt: hurtPlayer,
-        popup: popup
+        popup: popup,
+        wasted: !!wasted
       });
     }
     if (playing && window.CityLife.saveNow && ((frame.autosave = (frame.autosave || 0) + dt) > 8)) {
@@ -5267,6 +5563,7 @@
       mounted = false;
       activeCar = null;
       rideSpeed = 0;
+      rideLat = 0;
     }
     if (makerOpen) {
       if (dt > 0.05) dt = 0.05;

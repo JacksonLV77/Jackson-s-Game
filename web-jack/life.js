@@ -132,47 +132,47 @@
     var tailMat = new T.MeshLambertMaterial({ color: 0xff3344, emissive: 0xaa1122, emissiveIntensity: 0.45 });
     if (low) {
       var seatMat = new T.MeshLambertMaterial({ color: 0x2a1a14 });
-      addCarPart(g, spec[0] * 0.86, 0.22, spec[2] * 0.9, paint, 0, bodyY, 0, true);
-      var hood = addCarPart(g, spec[0] * 0.78, 0.08, spec[2] * 0.46, paint, 0, bodyY + 0.16, spec[2] * 0.24, true);
-      hood.rotation.x = 0.08;
-      addCarPart(g, spec[0] * 0.62, 0.07, spec[2] * 0.16, paint, 0, bodyY + 0.1, spec[2] * 0.46, true);
-      addCarPart(g, spec[0] * 0.8, 0.12, spec[2] * 0.18, paint, 0, bodyY + 0.16, -spec[2] * 0.4, true);
-      addCarPart(g, spec[0] * 0.58, 0.07, spec[2] * 0.26, seatMat, 0, bodyY + 0.16, cabinZ, false);
-      addCarPart(g, spec[0] * 0.58, 0.26, 0.07, seatMat, 0, bodyY + 0.28, cabinZ - spec[2] * 0.1, false);
-      addCarPart(g, spec[0] * 0.7, 0.12, spec[2] * 0.28, paint, 0, bodyY + 0.08, cabinZ, true);
-      addCarPart(g, spec[0] * 0.68, 0.38, spec[2] * 0.32, glassMat, 0, bodyY + 0.35, cabinZ, false);
-      addCarPart(g, spec[0] * 0.72, 0.06, spec[2] * 0.34, paint, 0, bodyY + 0.56, cabinZ, true);
-      var windshield = addCarPart(g, spec[0] * 0.64, 0.38, 0.04, darkGlass, 0, bodyY + 0.38, cabinZ + spec[2] * 0.15, false);
-      windshield.rotation.x = -0.46;
-      addCarPart(g, spec[0] * 0.64, 0.28, 0.04, darkGlass, 0, bodyY + 0.36, cabinZ - spec[2] * 0.15, false);
-      addCarPart(g, 0.06, 0.36, spec[2] * 0.3, paint, -spec[0] * 0.34, bodyY + 0.35, cabinZ, true);
-      addCarPart(g, 0.06, 0.36, spec[2] * 0.3, paint, spec[0] * 0.34, bodyY + 0.35, cabinZ, true);
-      addCarPart(g, spec[0] * 1.08, 0.09, 0.16, chrome, 0, 0.22, spec[2] * 0.5, false);
-      addCarPart(g, spec[0] * 1.08, 0.09, 0.16, chrome, 0, 0.22, -spec[2] * 0.5, false);
-      addCarPart(g, spec[0] * 0.58, 0.18, 0.07, chrome, 0, bodyY + 0.02, spec[2] * 0.51, false);
+      var vinyl = new T.MeshLambertMaterial({ color: 0x1a1210 });
+      addCarPart(g, spec[0] * 0.92, 0.18, spec[2] * 0.94, paint, 0, 0.34, 0, true);
+      addCarPart(g, spec[0] * 0.78, 0.1, spec[2] * 0.5, paint, 0, 0.48, spec[2] * 0.2, true);
+      var hood = addCarPart(g, spec[0] * 0.7, 0.06, spec[2] * 0.42, paint, 0, 0.54, spec[2] * 0.24, true);
+      hood.rotation.x = 0.06;
+      addCarPart(g, spec[0] * 0.62, 0.05, spec[2] * 0.14, paint, 0, 0.5, spec[2] * 0.44, true);
+      addCarPart(g, spec[0] * 0.86, 0.16, spec[2] * 0.2, paint, 0, 0.46, -spec[2] * 0.38, true);
+      addCarPart(g, spec[0] * 0.72, 0.05, spec[2] * 0.16, paint, 0, 0.56, -spec[2] * 0.38, true);
+      addCarPart(g, spec[0] * 0.54, 0.08, spec[2] * 0.28, seatMat, 0, 0.46, cabinZ, false);
+      addCarPart(g, spec[0] * 0.54, 0.28, 0.08, seatMat, 0, 0.58, cabinZ - spec[2] * 0.1, false);
+      addCarPart(g, spec[0] * 0.7, 0.42, spec[2] * 0.3, glassMat, 0, 0.7, cabinZ, false);
+      addCarPart(g, spec[0] * 0.74, 0.07, spec[2] * 0.34, vinyl, 0, 0.94, cabinZ, false);
+      var windshield = addCarPart(g, spec[0] * 0.66, 0.4, 0.04, darkGlass, 0, 0.72, cabinZ + spec[2] * 0.16, false);
+      windshield.rotation.x = -0.52;
+      addCarPart(g, spec[0] * 0.64, 0.3, 0.04, darkGlass, 0, 0.7, cabinZ - spec[2] * 0.15, false);
+      addCarPart(g, 0.07, 0.4, spec[2] * 0.3, paint, -spec[0] * 0.36, 0.7, cabinZ, true);
+      addCarPart(g, 0.07, 0.4, spec[2] * 0.3, paint, spec[0] * 0.36, 0.7, cabinZ, true);
+      addCarPart(g, spec[0] * 1.1, 0.1, 0.18, chrome, 0, 0.2, spec[2] * 0.5, false);
+      addCarPart(g, spec[0] * 1.1, 0.1, 0.18, chrome, 0, 0.2, -spec[2] * 0.5, false);
+      addCarPart(g, spec[0] * 0.6, 0.2, 0.08, chrome, 0, 0.4, spec[2] * 0.51, false);
       var bar;
-      for (bar = -2; bar <= 2; bar++) addCarPart(g, 0.035, 0.16, 0.04, chrome, bar * 0.12, bodyY + 0.02, spec[2] * 0.53, false);
-      addCarPart(g, 0.28, 0.1, 0.07, lampMat, -spec[0] * 0.3, bodyY + 0.04, spec[2] * 0.49, false);
-      addCarPart(g, 0.28, 0.1, 0.07, lampMat, spec[0] * 0.3, bodyY + 0.04, spec[2] * 0.49, false);
-      addCarPart(g, 0.3, 0.09, 0.06, tailMat, -spec[0] * 0.3, bodyY + 0.05, -spec[2] * 0.49, false);
-      addCarPart(g, 0.3, 0.09, 0.06, tailMat, spec[0] * 0.3, bodyY + 0.05, -spec[2] * 0.49, false);
-      addCarPart(g, spec[0] * 0.72, 0.05, 0.18, chrome, 0, bodyY + 0.28, -spec[2] * 0.46, false);
-      addCarPart(g, 0.05, 0.16, 0.05, chrome, -spec[0] * 0.28, bodyY + 0.2, -spec[2] * 0.44, false);
-      addCarPart(g, 0.05, 0.16, 0.05, chrome, spec[0] * 0.28, bodyY + 0.2, -spec[2] * 0.44, false);
-      addCarPart(g, spec[0] * 1.04, 0.06, spec[2] * 0.82, paint, 0, 0.18, 0, true);
-      addCarPart(g, 0.04, 0.04, spec[2] * 0.88, chrome, -spec[0] * 0.48, bodyY + 0.02, 0, false);
-      addCarPart(g, 0.04, 0.04, spec[2] * 0.88, chrome, spec[0] * 0.48, bodyY + 0.02, 0, false);
+      for (bar = -3; bar <= 3; bar++) addCarPart(g, 0.03, 0.18, 0.04, chrome, bar * 0.1, 0.4, spec[2] * 0.54, false);
+      addCarPart(g, 0.3, 0.11, 0.07, lampMat, -spec[0] * 0.32, 0.4, spec[2] * 0.49, false);
+      addCarPart(g, 0.3, 0.11, 0.07, lampMat, spec[0] * 0.32, 0.4, spec[2] * 0.49, false);
+      addCarPart(g, 0.32, 0.1, 0.06, tailMat, -spec[0] * 0.32, 0.42, -spec[2] * 0.49, false);
+      addCarPart(g, 0.32, 0.1, 0.06, tailMat, spec[0] * 0.32, 0.42, -spec[2] * 0.49, false);
+      addCarPart(g, spec[0] * 0.96, 0.05, spec[2] * 0.78, paint, 0, 0.16, 0, true);
+      addCarPart(g, 0.05, 0.05, spec[2] * 0.9, chrome, -spec[0] * 0.48, 0.36, 0, false);
+      addCarPart(g, 0.05, 0.05, spec[2] * 0.9, chrome, spec[0] * 0.48, 0.36, 0, false);
       var wells = [
-        [-spec[0] * 0.5, spec[2] * 0.32],
-        [spec[0] * 0.5, spec[2] * 0.32],
-        [-spec[0] * 0.5, -spec[2] * 0.32],
-        [spec[0] * 0.5, -spec[2] * 0.32]
+        [-spec[0] * 0.52, spec[2] * 0.32],
+        [spec[0] * 0.52, spec[2] * 0.32],
+        [-spec[0] * 0.52, -spec[2] * 0.32],
+        [spec[0] * 0.52, -spec[2] * 0.32]
       ];
       var wi;
       for (wi = 0; wi < wells.length; wi++) {
-        var fender = new T.Mesh(new T.CylinderGeometry(0.46, 0.46, 0.2, 14), paint);
-        fender.rotation.z = Math.PI / 2;
-        fender.position.set(wells[wi][0], 0.46, wells[wi][1]);
+        var fender = new T.Mesh(new T.TorusGeometry(0.42, 0.09, 8, 16, Math.PI), paint);
+        fender.rotation.y = Math.PI / 2;
+        fender.rotation.z = wells[wi][0] < 0 ? Math.PI : 0;
+        fender.position.set(wells[wi][0], 0.42, wells[wi][1]);
         fender.userData.paint = true;
         g.add(fender);
       }
@@ -196,8 +196,8 @@
       addCarPart(g, 0.26, 0.1, 0.06, tailMat, -spec[0] * 0.32, bodyY + 0.04, -spec[2] * 0.48, false);
       addCarPart(g, 0.26, 0.1, 0.06, tailMat, spec[0] * 0.32, bodyY + 0.04, -spec[2] * 0.48, false);
     }
-    var wheelR = low ? 0.4 : 0.34;
-    var wheelGeo = new T.CylinderGeometry(wheelR, wheelR, low ? 0.26 : 0.22, 16);
+    var wheelR = low ? 0.38 : 0.34;
+    var wheelGeo = new T.CylinderGeometry(wheelR, wheelR, low ? 0.28 : 0.22, 18);
     var wheelMat = new T.MeshLambertMaterial({ color: 0x161616 });
     var wallMat = new T.MeshLambertMaterial({ color: 0xf4f1ea });
     var rimMat = new T.MeshPhongMaterial({ color: low ? 0xf0d36a : 0xf0f3f6, shininess: 150, specular: 0xfff4c8 });
@@ -212,22 +212,26 @@
         wheel.position.set(wx[a], wheelR, wz[b]);
         g.add(wheel);
         if (low) {
-          var wall = new T.Mesh(new T.CylinderGeometry(wheelR * 0.98, wheelR * 0.98, 0.14, 16), wallMat);
-          wall.rotation.z = Math.PI / 2;
+          var wall = new T.Mesh(new T.TorusGeometry(wheelR * 0.78, 0.07, 8, 18), wallMat);
+          wall.rotation.y = Math.PI / 2;
           wall.position.copy(wheel.position);
           g.add(wall);
         }
-        var rim = new T.Mesh(new T.CylinderGeometry(wheelR * 0.5, wheelR * 0.5, 0.28, 12), rimMat);
+        var rim = new T.Mesh(new T.CylinderGeometry(wheelR * 0.52, wheelR * 0.52, low ? 0.3 : 0.28, 14), rimMat);
         rim.rotation.z = Math.PI / 2;
         rim.position.copy(wheel.position);
         g.add(rim);
         if (low) {
+          var hub = new T.Mesh(new T.CylinderGeometry(0.08, 0.08, 0.32, 10), chrome);
+          hub.rotation.z = Math.PI / 2;
+          hub.position.copy(wheel.position);
+          g.add(hub);
           var spoke;
-          for (spoke = 0; spoke < 8; spoke++) {
-            var bar = new T.Mesh(new T.BoxGeometry(0.035, wheelR * 0.92, 0.035), rimMat);
+          for (spoke = 0; spoke < 12; spoke++) {
+            var bar = new T.Mesh(new T.BoxGeometry(0.028, wheelR * 0.95, 0.028), rimMat);
             bar.position.copy(wheel.position);
             bar.rotation.z = Math.PI / 2;
-            bar.rotation.y = spoke * Math.PI / 8;
+            bar.rotation.y = spoke * Math.PI / 12;
             g.add(bar);
           }
         }
@@ -317,23 +321,23 @@
     var g = new T.Group();
     var m = new T.Mesh(
       new T.SphereGeometry(0.45, 10, 8),
-      new T.MeshLambertMaterial({ color: color, emissive: color, emissiveIntensity: 1.15 })
+      new T.MeshLambertMaterial({ color: color, emissive: color, emissiveIntensity: 1.35 })
     );
-    m.position.set(0, 1.35, 0);
-    m.scale.setScalar(2.1);
+    m.position.set(0, 1.55, 0);
+    m.scale.setScalar(2.6);
     g.add(m);
     var ring = new T.Mesh(
-      new T.TorusGeometry(2.55, 0.28, 8, 28),
+      new T.TorusGeometry(3.15, 0.34, 8, 28),
       new T.MeshBasicMaterial({ color: color })
     );
     ring.rotation.x = Math.PI / 2;
-    ring.position.y = 0.16;
+    ring.position.y = 0.18;
     g.add(ring);
     var beam = new T.Mesh(
-      new T.CylinderGeometry(0.18, 0.34, 5.2, 10),
-      new T.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.72 })
+      new T.CylinderGeometry(0.22, 0.42, 8.4, 10),
+      new T.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.82 })
     );
-    beam.position.y = 2.3;
+    beam.position.y = 4.1;
     g.add(beam);
     g.position.set(x, 0, z);
     g.userData.decorative = true;
@@ -643,7 +647,7 @@
     if (!g) return;
     if (!objective) objective = glowAt(g.x, g.z, 0x7dffe1);
     objective.position.set(g.x, 0, g.z);
-    objective.scale.setScalar(2.4);
+    objective.scale.setScalar(3.1);
     objective.visible = true;
   }
 
@@ -670,7 +674,7 @@
     var def = mission.def;
     var pay = def.pay + save.crewRank * 150;
     save.money += pay;
-    if (api && api.popup) api.popup(def.giver + ': clean. +$' + pay, '#3ddc6a');
+    if (api && api.popup) api.popup('Job complete — ' + def.giver + ': clean. +$' + pay, '#3ddc6a');
     mission = null;
     markerArmed = false;
     hideEnemies();

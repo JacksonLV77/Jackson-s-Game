@@ -2209,17 +2209,21 @@
     }
     layInstances(scene, 0.12, 2.5, 0.12, 0x8d9298, poles);
     var geo = new T.PlaneGeometry(0.92, 0.92);
-    var mat = new T.MeshLambertMaterial({ map: stopTexture(), transparent: true, side: T.DoubleSide });
+    var mat = new T.MeshLambertMaterial({ map: stopTexture(), transparent: true, side: T.FrontSide });
     var n = signs.length / 4;
-    var mesh = new T.InstancedMesh(geo, mat, n);
+    var mesh = new T.InstancedMesh(geo, mat, n * 2);
     var dummy = new T.Object3D();
     for (i = 0; i < n; i++) {
       dummy.position.set(signs[i * 4], signs[i * 4 + 1], signs[i * 4 + 2]);
       dummy.rotation.set(0, signs[i * 4 + 3], 0);
       dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
+      mesh.setMatrixAt(i * 2, dummy.matrix);
+      dummy.rotation.set(0, signs[i * 4 + 3] + Math.PI, 0);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i * 2 + 1, dummy.matrix);
     }
+    mesh.instanceMatrix.needsUpdate = true;
     mesh.userData.decorative = true;
     scene.add(mesh);
     return spots;
@@ -2288,17 +2292,17 @@
     var tall = kind === 'truck' || kind === 'van';
     var bodyH = low ? 0.28 : (tall ? spec[1] * 0.72 : 0.26);
     var bodyY = low ? 0.38 : (tall ? spec[3] * 0.72 : 0.4);
-    var body = new T.Mesh(new T.BoxGeometry(spec[0] * (low ? 0.86 : 0.94), low ? 0.22 : bodyH, spec[2] * 0.9), paint);
-    body.position.y = bodyY;
+    var body = new T.Mesh(new T.BoxGeometry(spec[0] * (low ? 0.92 : 0.94), low ? 0.18 : bodyH, spec[2] * (low ? 0.94 : 0.9)), paint);
+    body.position.y = low ? 0.34 : bodyY;
     body.userData.paint = true;
     g.add(body);
-    var hood = new T.Mesh(new T.BoxGeometry(spec[0] * (low ? 0.78 : 0.9), low ? 0.08 : 0.12, spec[2] * (low ? 0.46 : 0.28)), paint);
-    hood.position.set(0, bodyY + (low ? 0.16 : bodyH * 0.52), spec[2] * (low ? 0.24 : 0.28));
-    if (low) hood.rotation.x = 0.08;
+    var hood = new T.Mesh(new T.BoxGeometry(spec[0] * (low ? 0.7 : 0.9), low ? 0.06 : 0.12, spec[2] * (low ? 0.42 : 0.28)), paint);
+    hood.position.set(0, low ? 0.54 : bodyY + bodyH * 0.52, spec[2] * (low ? 0.24 : 0.28));
+    if (low) hood.rotation.x = 0.06;
     hood.userData.paint = true;
     g.add(hood);
-    var trunk = new T.Mesh(new T.BoxGeometry(spec[0] * (low ? 0.8 : 0.88), low ? 0.12 : 0.16, spec[2] * (low ? 0.18 : 0.2)), paint);
-    trunk.position.set(0, bodyY + (low ? 0.16 : bodyH * 0.68), -spec[2] * (low ? 0.4 : 0.36));
+    var trunk = new T.Mesh(new T.BoxGeometry(spec[0] * (low ? 0.86 : 0.88), low ? 0.16 : 0.16, spec[2] * (low ? 0.2 : 0.2)), paint);
+    trunk.position.set(0, low ? 0.46 : bodyY + bodyH * 0.68, -spec[2] * (low ? 0.38 : 0.36));
     trunk.userData.paint = true;
     g.add(trunk);
     var cabinH = low ? 0.32 : (tall ? spec[1] * 0.95 : 0.46);
@@ -2311,27 +2315,26 @@
       roof.userData.paint = true;
       g.add(roof);
     } else {
-      var seat = new T.Mesh(new T.BoxGeometry(spec[0] * 0.58, 0.07, spec[2] * 0.26), new T.MeshLambertMaterial({ color: 0x2a1a14 }));
-      seat.position.set(0, bodyY + 0.16, -0.42);
+      var seat = new T.Mesh(new T.BoxGeometry(spec[0] * 0.54, 0.08, spec[2] * 0.28), new T.MeshLambertMaterial({ color: 0x2a1a14 }));
+      seat.position.set(0, 0.46, -0.42);
       g.add(seat);
-      var cabinLow = new T.Mesh(new T.BoxGeometry(spec[0] * 0.68, 0.4, spec[2] * 0.34), glass);
-      cabinLow.position.set(0, bodyY + 0.36, -0.18);
+      var cabinLow = new T.Mesh(new T.BoxGeometry(spec[0] * 0.7, 0.42, spec[2] * 0.3), glass);
+      cabinLow.position.set(0, 0.7, -0.42);
       g.add(cabinLow);
-      var roofLow = new T.Mesh(new T.BoxGeometry(spec[0] * 0.72, 0.06, spec[2] * 0.36), paint);
-      roofLow.position.set(0, bodyY + 0.58, -0.18);
-      roofLow.userData.paint = true;
+      var roofLow = new T.Mesh(new T.BoxGeometry(spec[0] * 0.74, 0.07, spec[2] * 0.34), new T.MeshLambertMaterial({ color: 0x1a1210 }));
+      roofLow.position.set(0, 0.94, -0.42);
       g.add(roofLow);
-      var pillarL = new T.Mesh(new T.BoxGeometry(0.06, 0.38, spec[2] * 0.32), paint);
-      pillarL.position.set(-spec[0] * 0.32, bodyY + 0.36, -0.18);
+      var pillarL = new T.Mesh(new T.BoxGeometry(0.07, 0.4, spec[2] * 0.3), paint);
+      pillarL.position.set(-spec[0] * 0.36, 0.7, -0.42);
       pillarL.userData.paint = true;
       g.add(pillarL);
       var pillarR = pillarL.clone();
-      pillarR.position.x = spec[0] * 0.32;
+      pillarR.position.x = spec[0] * 0.36;
       g.add(pillarR);
     }
     var shield = new T.Mesh(new T.BoxGeometry(spec[0] * 0.64, low ? 0.4 : cabinH * 0.78, 0.05), darkGlass);
-    shield.position.set(0, bodyY + (low ? 0.4 : bodyH * 0.5 + cabinH * 0.46), (low ? -0.42 : -0.12) + spec[2] * 0.16);
-    shield.rotation.x = low ? -0.48 : -0.18;
+    shield.position.set(0, low ? 0.72 : bodyY + bodyH * 0.5 + cabinH * 0.46, (low ? -0.42 : -0.12) + spec[2] * 0.16);
+    shield.rotation.x = low ? -0.52 : -0.18;
     g.add(shield);
     var bumper = new T.Mesh(new T.BoxGeometry(spec[0] * 1.06, 0.1, 0.18), chrome);
     bumper.position.set(0, 0.24, spec[2] * 0.5);
@@ -2351,25 +2354,26 @@
     lampR.position.x = spec[0] * 0.32;
     g.add(lampR);
     if (low) {
-      var skirt = new T.Mesh(new T.BoxGeometry(spec[0] * 1.04, 0.06, spec[2] * 0.82), paint);
-      skirt.position.set(0, 0.18, 0);
+      var skirt = new T.Mesh(new T.BoxGeometry(spec[0] * 0.96, 0.05, spec[2] * 0.78), paint);
+      skirt.position.set(0, 0.16, 0);
       g.add(skirt);
       var well;
       var wells = [
-        [-spec[0] * 0.5, spec[2] * 0.32],
-        [spec[0] * 0.5, spec[2] * 0.32],
-        [-spec[0] * 0.5, -spec[2] * 0.32],
-        [spec[0] * 0.5, -spec[2] * 0.32]
+        [-spec[0] * 0.52, spec[2] * 0.32],
+        [spec[0] * 0.52, spec[2] * 0.32],
+        [-spec[0] * 0.52, -spec[2] * 0.32],
+        [spec[0] * 0.52, -spec[2] * 0.32]
       ];
       for (well = 0; well < wells.length; well++) {
-        var fender = new T.Mesh(new T.CylinderGeometry(0.46, 0.46, 0.2, 14), paint);
-        fender.rotation.z = Math.PI / 2;
-        fender.position.set(wells[well][0], 0.46, wells[well][1]);
+        var fender = new T.Mesh(new T.TorusGeometry(0.42, 0.09, 8, 16, Math.PI), paint);
+        fender.rotation.y = Math.PI / 2;
+        fender.rotation.z = wells[well][0] < 0 ? Math.PI : 0;
+        fender.position.set(wells[well][0], 0.42, wells[well][1]);
         fender.userData.paint = true;
         g.add(fender);
       }
     }
-    var wheelR = kind === 'lowrider' ? 0.4 : 0.34;
+    var wheelR = kind === 'lowrider' ? 0.38 : 0.34;
     var wheelGeo = new T.CylinderGeometry(wheelR, wheelR, 0.24, 14);
     var wheelMat = new T.MeshLambertMaterial({ color: 0x1a1a1a });
     var rimMat = new T.MeshPhongMaterial({ color: 0xf0d36a, shininess: 120, specular: 0xfff4c8 });
@@ -2388,16 +2392,20 @@
         rim.position.copy(wheel.position);
         g.add(rim);
         if (kind === 'lowrider') {
-          var wall = new T.Mesh(new T.CylinderGeometry(wheelR * 0.96, wheelR * 0.96, 0.12, 16), new T.MeshLambertMaterial({ color: 0xf4f1ea }));
-          wall.rotation.z = Math.PI / 2;
+          var wall = new T.Mesh(new T.TorusGeometry(wheelR * 0.78, 0.07, 8, 18), new T.MeshLambertMaterial({ color: 0xf4f1ea }));
+          wall.rotation.y = Math.PI / 2;
           wall.position.copy(wheel.position);
           g.add(wall);
+          var hub = new T.Mesh(new T.CylinderGeometry(0.08, 0.08, 0.3, 10), chrome);
+          hub.rotation.z = Math.PI / 2;
+          hub.position.copy(wheel.position);
+          g.add(hub);
           var spoke;
-          for (spoke = 0; spoke < 6; spoke++) {
-            var bar = new T.Mesh(new T.BoxGeometry(0.03, wheelR * 0.9, 0.03), rimMat);
+          for (spoke = 0; spoke < 12; spoke++) {
+            var bar = new T.Mesh(new T.BoxGeometry(0.028, wheelR * 0.95, 0.028), rimMat);
             bar.position.copy(wheel.position);
             bar.rotation.z = Math.PI / 2;
-            bar.rotation.y = spoke * Math.PI / 6;
+            bar.rotation.y = spoke * Math.PI / 12;
             g.add(bar);
           }
         }
