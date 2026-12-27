@@ -276,13 +276,14 @@
   }
   body.touch-device #speedo { right: 8px; bottom: 8px; width: 84px; padding: 14px 4px; }
   body.gta-live.touch-device #speedo {
-    right: auto;
-    left: 50%;
-    bottom: calc(16px + env(safe-area-inset-bottom));
-    transform: translateX(-50%);
-    width: 84px;
-    padding: 12px 4px;
+    right: calc(178px + env(safe-area-inset-right));
+    left: auto;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    transform: none;
+    width: 64px;
+    padding: 8px 2px;
   }
+  body.gta-live.touch-device #speedNum { font-size: 1.15rem; }
   body.touch-device #titleChip { font-size: 0.95rem; top: calc(8px + env(safe-area-inset-top)); left: 8px; }
   body.touch-device #hpChip { top: calc(56px + env(safe-area-inset-top)); left: 8px; min-width: 132px; }
   body.touch-device #weaponChip { top: calc(104px + env(safe-area-inset-top)); left: 8px; min-width: 132px; }
@@ -304,13 +305,16 @@
     font-size: 0.82rem;
   }
   body.gta-live.touch-device #prompt {
-    top: calc(58px + env(safe-area-inset-top));
+    top: calc(108px + env(safe-area-inset-top));
     bottom: auto;
     left: 50%;
     right: auto;
     transform: translateX(-50%);
-    max-width: min(280px, 42vw);
+    max-width: min(240px, 46vw);
+    font-size: 0.72rem;
+    padding: 4px 8px;
   }
+  body.gta-live.touch-device #prompt:empty { display: none; }
   body.touch-device #pauseBtn { top: calc(8px + env(safe-area-inset-top)); }
   #lookCatcher {
     position: fixed; top: 0; right: 0; bottom: 0; width: 54%; z-index: 24; touch-action: none;
@@ -798,6 +802,11 @@
   body.gta-live.touch-device.portrait #touchButtons {
     width: min(200px, 54vw);
     grid-template-columns: 1fr 1fr;
+  }
+  body.gta-live.touch-device.portrait #speedo {
+    right: auto;
+    left: calc(12px + env(safe-area-inset-left));
+    bottom: calc(128px + env(safe-area-inset-bottom));
   }
   body.gta-live.touch-device.portrait #stickBase {
     width: 108px;
@@ -2716,7 +2725,7 @@
     if (radioBtn) radioBtn.hidden = !(touchDevice && activeCar);
     if (mounted && activeCar) promptEl.textContent = window.CityLife.radioName() + (tip ? ' · ' + tip : (touchDevice ? ' · EXIT · RADIO' : ' · F exits · Q radio'));
     else if (mounted) promptEl.textContent = touchDevice
-      ? (activeCar ? 'GAS drives. BRAKE stops. EXIT gets out.' : 'GAS rides. JUMP hops. EXIT gets off.')
+      ? ''
       : 'W accelerates. S brakes. A and D steer. F gets off.';
     else if (openCar) promptEl.textContent = 'Press F to get in';
     else if (station) promptEl.textContent = (touchDevice ? 'Tap USE — ' : 'Press E — ') + station.label;

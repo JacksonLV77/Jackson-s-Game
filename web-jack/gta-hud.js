@@ -436,14 +436,16 @@
       '.gta-wheel { position: absolute; inset: 0; pointer-events: auto; touch-action: none; }',
       '.gta-wheel canvas { width: 100%; height: 100%; display: block; }',
       '@media (max-width: 900px) {',
-      '  .gta-stack { width: 78px; left: calc(8px + env(safe-area-inset-left)); bottom: calc(118px + env(safe-area-inset-bottom)); }',
+      '  .gta-stack { width: 68px; left: calc(8px + env(safe-area-inset-left)); bottom: calc(118px + env(safe-area-inset-bottom)); }',
       '  .gta-wanted { font-size: 1.15rem; }',
       '  .gta-money { font-size: 1.15rem; }',
       '  .gta-left { top: calc(8px + env(safe-area-inset-top)); }',
       '}',
       '@media (max-height: 520px) {',
-      '  .gta-stack { width: 70px; bottom: calc(108px + env(safe-area-inset-bottom)); }',
-      '}'
+      '  .gta-stack { width: 62px; left: calc(8px + env(safe-area-inset-left)); bottom: calc(112px + env(safe-area-inset-bottom)); }',
+      '}',
+      'body.touch-device .gta-stack { left: calc(8px + env(safe-area-inset-left)); right: auto; top: auto; bottom: calc(112px + env(safe-area-inset-bottom)); width: 64px; }',
+      'body.touch-device.portrait .gta-stack { width: 72px; bottom: calc(128px + env(safe-area-inset-bottom)); }'
     ].join('\n');
     document.head.appendChild(styleEl);
   }

@@ -87,7 +87,7 @@
 
   function asphalt() {
     return canvasTex(function (g, s) {
-      g.fillStyle = '#3a3e44';
+      g.fillStyle = '#5c6168';
       g.fillRect(0, 0, s, s);
       var i;
       for (i = 0; i < 800; i++) {
@@ -100,15 +100,15 @@
 
   function windowGrid(night) {
     return canvasTex(function (g, s) {
-      g.fillStyle = '#3d4a5c';
+      g.fillStyle = night ? '#2a3344' : '#6a7384';
       g.fillRect(0, 0, s, s);
       var x;
       var y;
       for (y = 6; y < s - 6; y += 16) {
         for (x = 6; x < s - 6; x += 14) {
-          g.fillStyle = night || ((x + y) % 42 === 0) ? '#ffe08a' : '#c5e4f2';
+          g.fillStyle = night || ((x + y) % 42 === 0) ? '#ffe08a' : '#d7eef8';
           g.fillRect(x, y, 8, 10);
-          g.strokeStyle = 'rgba(20,24,30,0.7)';
+          g.strokeStyle = 'rgba(20,24,30,0.55)';
           g.strokeRect(x, y, 8, 10);
         }
       }
@@ -153,7 +153,7 @@
         obj.receiveShadow = true;
         if (!obj.userData.dropGround) {
           var gmap = obj.material.map || road;
-          obj.material = new T.MeshPhongMaterial({ color: 0x3a3e44, map: gmap, shininess: 4 });
+          obj.material = new T.MeshPhongMaterial({ color: 0x5a5e64, map: gmap, shininess: 4 });
           obj.userData.dropGround = 1;
         }
       }
@@ -272,6 +272,17 @@
     g.add(door);
     windowPane(g, -w * 0.28, 1.7, d / 2 + 0.05, 0);
     windowPane(g, w * 0.28, 1.7, d / 2 + 0.05, 0);
+    windowPane(g, w / 2 + 0.05, 1.7, 0, Math.PI / 2);
+    windowPane(g, -w / 2 - 0.05, 1.7, 0, Math.PI / 2);
+    var bush = new T.Mesh(
+      new T.SphereGeometry(0.42, 8, 6),
+      new T.MeshLambertMaterial({ color: 0x2f7a3a })
+    );
+    bush.position.set(-w * 0.38, 0.42, d / 2 + 1.15);
+    g.add(bush);
+    var bushR = bush.clone();
+    bushR.position.x = w * 0.38;
+    g.add(bushR);
     var chim = new T.Mesh(
       new T.BoxGeometry(0.45, 1.1, 0.45),
       new T.MeshLambertMaterial({ color: 0x8d4b3c, map: stucco(0x8d4b3c) })
@@ -493,12 +504,26 @@
     add(fire, true);
     lamp(OX + 6.0 * CELL, OZ + 6.0 * CELL - 8);
     lamp(OX + 6.6 * CELL, OZ + 6.0 * CELL + 8);
-    var awning = new T.Mesh(
-      new T.BoxGeometry(6.4, 0.12, 1.6),
-      new T.MeshLambertMaterial({ color: 0x1d4e89 })
-    );
-    awning.position.set(OX + 6.5 * CELL, 3.4, OZ + 6.0 * CELL - 7.2);
-    add(awning, true);
+    var shopColors = [0x1d4e89, 0xc0392b, 0x1f7a4c, 0xb8860b];
+    var s;
+    for (s = 0; s < 4; s++) {
+      var awning = new T.Mesh(
+        new T.BoxGeometry(5.6, 0.14, 1.7),
+        new T.MeshLambertMaterial({ color: shopColors[s] })
+      );
+      awning.position.set(OX + 5.35 * CELL + s * 8.4, 3.35, OZ + 6.0 * CELL - 7.4);
+      add(awning, true);
+      var sign = new T.Mesh(
+        new T.BoxGeometry(2.4, 0.7, 0.12),
+        new T.MeshLambertMaterial({ color: 0xf4f1ea, emissive: 0xf3d36b, emissiveIntensity: 0.18 })
+      );
+      sign.position.set(OX + 5.35 * CELL + s * 8.4, 4.15, OZ + 6.0 * CELL - 6.5);
+      add(sign, true);
+      neonMats.push(sign.material);
+    }
+    palm(OX + 5.2 * CELL, OZ + 6.0 * CELL - 9.5, 5.4);
+    palm(OX + 7.1 * CELL, OZ + 6.0 * CELL - 9.2, 5.1);
+    palm(OX + 6.2 * CELL, OZ + 6.0 * CELL + 10.4, 5.6);
   }
 
   function dressPalms() {
@@ -575,7 +600,7 @@
   function todColors(t) {
     if (t < 0.22) return { sky: 0x7ea0c4, fog: 0xb7c4d0, sun: 0xfff1d6, sunI: 0.85, hemi: 0.7, name: 'Morning' };
     if (t < 0.48) return { sky: 0x8eb4c9, fog: 0xc5d2da, sun: 0xfff6e0, sunI: 1.05, hemi: 0.78, name: 'Day' };
-    if (t < 0.72) return { sky: 0xf0a060, fog: 0xe0a070, sun: 0xffb060, sunI: 1.7, hemi: 0.2, name: 'Golden sunset' };
+    if (t < 0.72) return { sky: 0xf0a060, fog: 0xf2c09a, sun: 0xffc078, sunI: 1.45, hemi: 0.62, name: 'Golden sunset' };
     return { sky: 0x12182a, fog: 0x1a2238, sun: 0x6a7cff, sunI: 0.28, hemi: 0.32, name: 'Neon night' };
   }
 
@@ -585,8 +610,8 @@
       scene.background = new T.Color(look.fog);
       if (scene.fog) {
         scene.fog.color.setHex(look.fog);
-        scene.fog.near = clock > 0.72 ? 90 : 150;
-        scene.fog.far = clock > 0.72 ? 420 : 680;
+        scene.fog.near = clock > 0.72 ? 90 : 180;
+        scene.fog.far = clock > 0.72 ? 420 : 760;
       }
     }
     if (sky && skyName !== look.name) {
@@ -600,7 +625,7 @@
     if (sun) {
       sun.color.setHex(look.sun);
       sun.intensity = look.sunI;
-      var elev = (clock > 0.48 && clock < 0.72) ? 8.5 : (12 + Math.max(0, Math.sin(ang)) * 34);
+      var elev = (clock > 0.48 && clock < 0.72) ? 14 : (12 + Math.max(0, Math.sin(ang)) * 34);
       sun.position.set(focus.x + Math.cos(ang) * 52, elev, focus.z + 22);
       if (sun.target) {
         sun.target.position.set(focus.x, 0, focus.z);

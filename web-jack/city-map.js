@@ -74,40 +74,82 @@
     return spots;
   }
 
+  var DISTRICT_FILL = {
+    beach: '#d9c39a', hills: '#3d8f4a', grove: '#7ea36e', downtown: '#6d675f',
+    strip: '#c4a574', industrial: '#5c5c62', harbor: '#4a6a78', neighborhood: '#8d877c'
+  };
+
+  function paintRoads(g, project, thick, lane) {
+    var i;
+    g.lineCap = 'butt';
+    g.strokeStyle = '#2a3038';
+    g.lineWidth = thick;
+    for (i = 0; i <= N; i++) {
+      var hz = project(roadX(0), roadZ(i));
+      var he = project(roadX(N), roadZ(i));
+      g.beginPath();
+      g.moveTo(hz.x, hz.y);
+      g.lineTo(he.x, he.y);
+      g.stroke();
+      var vx = project(roadX(i), roadZ(N));
+      var vb = project(roadX(i), roadZ(0));
+      g.beginPath();
+      g.moveTo(vx.x, vx.y);
+      g.lineTo(vb.x, vb.y);
+      g.stroke();
+    }
+    if (!lane) return;
+    g.strokeStyle = 'rgba(243, 211, 107, 0.55)';
+    g.lineWidth = Math.max(1, thick * 0.12);
+    g.setLineDash([Math.max(4, thick * 0.7), Math.max(3, thick * 0.45)]);
+    for (i = 0; i <= N; i++) {
+      var hz2 = project(roadX(0), roadZ(i));
+      var he2 = project(roadX(N), roadZ(i));
+      g.beginPath();
+      g.moveTo(hz2.x, hz2.y);
+      g.lineTo(he2.x, he2.y);
+      g.stroke();
+      var vx2 = project(roadX(i), roadZ(N));
+      var vb2 = project(roadX(i), roadZ(0));
+      g.beginPath();
+      g.moveTo(vx2.x, vx2.y);
+      g.lineTo(vb2.x, vb2.y);
+      g.stroke();
+    }
+    g.setLineDash([]);
+  }
+
   function paintBase(g) {
     var w = base.width;
     var h = base.height;
-    g.fillStyle = '#2a3038';
+    g.fillStyle = '#243028';
     g.fillRect(0, 0, w, h);
-    var tint = {
-      beach: '#d9c39a', hills: '#3d8f4a', grove: '#8faf86', downtown: '#6a625c',
-      strip: '#c4a574', industrial: '#5c5c62', harbor: '#4a6a78', neighborhood: '#8d877c'
-    };
     var i;
     for (i = 0; i < blocks.length; i++) {
       var block = blocks[i];
-      var a = worldToBase(block.x - block.w / 2, block.z + block.d / 2, w, h);
-      var c = worldToBase(block.x + block.w / 2, block.z - block.d / 2, w, h);
-      g.fillStyle = block.color || tint[block.district] || '#8d877c';
-      g.fillRect(Math.min(a.x, c.x), Math.min(a.y, c.y), Math.abs(c.x - a.x), Math.abs(c.y - a.y));
+      var a = worldToBase(block.x - CELL / 2, block.z + CELL / 2, w, h);
+      var c = worldToBase(block.x + CELL / 2, block.z - CELL / 2, w, h);
+      var x = Math.min(a.x, c.x);
+      var y = Math.min(a.y, c.y);
+      var bw = Math.abs(c.x - a.x);
+      var bh = Math.abs(c.y - a.y);
+      g.fillStyle = DISTRICT_FILL[block.district] || '#8d877c';
+      g.fillRect(x, y, bw + 0.6, bh + 0.6);
     }
-    g.fillStyle = '#1c2228';
-    if (graph && graph.nodes.length) {
-      for (i = 0; i < graph.nodes.length; i++) {
-        var node = graph.nodes[i];
-        var ra = worldToBase(node.x - 8, node.z + 8, w, h);
-        var rb = worldToBase(node.x + 8, node.z - 8, w, h);
-        g.fillRect(Math.min(ra.x, rb.x), Math.min(ra.y, rb.y), Math.abs(rb.x - ra.x), Math.abs(rb.y - ra.y));
-      }
-    } else for (i = 0; i <= N; i++) {
-      var hz = worldToBase(roadX(0), roadZ(i), w, h);
-      var he = worldToBase(roadX(N), roadZ(i), w, h);
-      var thick = Math.max(3, Math.abs(worldToBase(0, 0, w, h).y - worldToBase(0, 6, w, h).y));
-      g.fillRect(Math.min(hz.x, he.x), hz.y - thick / 2, Math.abs(he.x - hz.x), thick);
-      var vx = worldToBase(roadX(i), roadZ(N), w, h);
-      var vb = worldToBase(roadX(i), roadZ(0), w, h);
-      g.fillRect(vx.x - thick / 2, Math.min(vx.y, vb.y), thick, Math.abs(vb.y - vx.y));
+    for (i = 0; i < blocks.length; i++) {
+      var lot = blocks[i];
+      var la = worldToBase(lot.x - lot.w / 2, lot.z + lot.d / 2, w, h);
+      var lc = worldToBase(lot.x + lot.w / 2, lot.z - lot.d / 2, w, h);
+      var lx = Math.min(la.x, lc.x);
+      var ly = Math.min(la.y, lc.y);
+      var lw = Math.abs(lc.x - la.x);
+      var lh = Math.abs(lc.y - la.y);
+      g.fillStyle = 'rgba(28, 34, 40, 0.22)';
+      g.fillRect(lx + lw * 0.16, ly + lh * 0.16, lw * 0.3, lh * 0.28);
+      g.fillRect(lx + lw * 0.54, ly + lh * 0.2, lw * 0.28, lh * 0.3);
+      g.fillRect(lx + lw * 0.22, ly + lh * 0.56, lw * 0.52, lh * 0.24);
     }
+    paintRoads(g, function (x, z) { return worldToBase(x, z, w, h); }, Math.max(4, Math.abs(worldToBase(0, 0, w, h).y - worldToBase(0, 5.4, w, h).y)), true);
   }
 
   function worldToBase(x, z, w, h) {
@@ -719,29 +761,20 @@
     var spanZ = bounds.maxZ - bounds.minZ;
     g.drawImage(base, layout.ox, layout.oy, spanX * layout.scale, spanZ * layout.scale);
     function project(x, z) { return fullPoint(layout, x, z); }
-    drawRoute(g, pts, project, Math.max(4, layout.scale * 5));
     var i;
     if (window.Drop1Play && window.Drop1Play.mapTint) {
       var di;
       for (di = 0; di < blocks.length; di++) {
         var tint = window.Drop1Play.mapTint(blocks[di].district);
         if (!tint) continue;
-        var a2 = project(blocks[di].x - blocks[di].w / 2, blocks[di].z + blocks[di].d / 2);
-        var c2 = project(blocks[di].x + blocks[di].w / 2, blocks[di].z - blocks[di].d / 2);
-        g.fillStyle = tint;
-        g.fillRect(Math.min(a2.x, c2.x), Math.min(a2.y, c2.y), Math.abs(c2.x - a2.x), Math.abs(c2.y - a2.y));
+        var a2 = project(blocks[di].x - CELL / 2, blocks[di].z + CELL / 2);
+        var c2 = project(blocks[di].x + CELL / 2, blocks[di].z - CELL / 2);
+        g.fillStyle = tint.replace('0.72', '0.42').replace('0.62', '0.36');
+        g.fillRect(Math.min(a2.x, c2.x), Math.min(a2.y, c2.y), Math.abs(c2.x - a2.x) + 1, Math.abs(c2.y - a2.y) + 1);
       }
     }
-    g.fillStyle = '#1c2228';
-    var roadThick = Math.max(4, layout.scale * 6.2);
-    for (i = 0; i <= N; i++) {
-      var hz = project(roadX(0), roadZ(i));
-      var he = project(roadX(N), roadZ(i));
-      g.fillRect(Math.min(hz.x, he.x), hz.y - roadThick / 2, Math.abs(he.x - hz.x), roadThick);
-      var vx = project(roadX(i), roadZ(N));
-      var vb = project(roadX(i), roadZ(0));
-      g.fillRect(vx.x - roadThick / 2, Math.min(vx.y, vb.y), roadThick, Math.abs(vb.y - vx.y));
-    }
+    paintRoads(g, project, Math.max(4, layout.scale * 5.2), true);
+    drawRoute(g, pts, project, Math.max(4, layout.scale * 5));
     var iconSize = Math.max(7, layout.scale * 5.2);
     var kept = [];
     var taken = [];
@@ -754,7 +787,7 @@
       var clash = false;
       var t;
       for (t = 0; t < taken.length; t++) {
-        if (Math.abs(taken[t].x - ip.x) < iconSize * 2.6 && Math.abs(taken[t].y - ip.y) < iconSize * 2.6) clash = true;
+        if (Math.abs(taken[t].x - ip.x) < iconSize * 3.2 && Math.abs(taken[t].y - ip.y) < iconSize * 3.2) clash = true;
       }
       if (clash && sorted[i].kind !== 'mission' && sorted[i].kind !== 'player') continue;
       kept.push(sorted[i]);
